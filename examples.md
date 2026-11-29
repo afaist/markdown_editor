@@ -310,6 +310,7 @@ $$x_{1,2} = \frac{-b \pm \sqrt{D}}{2a}$$
 ```python
 import math
 
+
 def solve_quadratic(a, b, c):
     """Решает квадратное уравнение ax^2 + bx + c = 0."""
     D = b**2 - 4 * a * c
@@ -323,6 +324,7 @@ def solve_quadratic(a, b, c):
         return x
     else:
         return None  # Действительных корней нет
+
 
 # Пример
 roots = solve_quadratic(2, -5, 2)

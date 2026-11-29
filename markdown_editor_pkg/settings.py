@@ -44,7 +44,21 @@ class Settings:
 
     All values are read from disk once (on first ``get``/``set``) and
     cached in memory.  Changes are written back to disk immediately.
+
+    Singleton: all callers share the same instance.
     """
+
+    _instance: Settings | None = None
+    _instance_id: int | None = None
+
+    def __new__(cls, config_path: Path | None = None) -> Settings:
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+            cls._instance_id = id(cls._instance)
+            logger.debug("Settings singleton created (id=%d)", cls._instance_id)
+        else:
+            logger.debug("Settings singleton reused (id=%d)", cls._instance_id)
+        return cls._instance
 
     def __init__(self, config_path: Path | None = None) -> None:
         """Инициализация менеджера настроек.
@@ -52,6 +66,9 @@ class Settings:
         Args:
             config_path: Путь к файлу конфигурации; по умолчанию ~/.markdown_editor_config.json.
         """
+        # Singleton: skip re-init if already initialized
+        if hasattr(self, "_path"):
+            return
         self._path: Path = config_path or CONFIG_FILE
         self._data: dict[str, Any] = dict(DEFAULTS)
         self._loaded = False
