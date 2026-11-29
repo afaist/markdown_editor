@@ -6,16 +6,16 @@
 
 ## 📋 Описание
 
-Markdown Editor — это desktop-приложение для создания и редактирования документов в формате Markdown с мгновенным предпросмотром. Поддерживает встроенные и блочные LaTeX-формулы через библиотеку KaTeX, несколько тем оформления, экспорт в HTML и PDF, GitHub Callouts, зачёркнутый текст, списки задач и множество инструментов форматирования.
+Markdown Editor — это desktop-приложение для создания и редактирования документов в формате Markdown с мгновенным предпросмотром. Поддерживает встроенные и блочные LaTeX-формулы через библиотеку MathJax, несколько тем оформления, экспорт в HTML и PDF, GitHub Callouts, зачёркнутый текст, списки задач и множество инструментов форматирования.
 
 **Версия:** 1.1.2  
-**Технологии:** Python 3.12+, PyQt6, QtWebEngine, KaTeX, Python-Markdown, Prism.js
+**Технологии:** Python 3.12+, PyQt6, QtWebEngine, MathJax, Python-Markdown, Prism.js
 
 ## ✨ Особенности
 
 - ✏️ **Редактор Markdown** — удобный текстовый редактор на базе QTextEdit с поддержкой форматирования
 - 👀 **Предпросмотр в реальном времени** — автоматическое обновление HTML-предпросмотра при вводе текста (с задержкой 300 мс)
-- 📐 **LaTeX-формулы** — поддержка встроенных (`$...$`) и блочных (`$$...$$`) формул через KaTeX
+- 📐 **LaTeX-формулы** — поддержка встроенных (`$...$`) и блочных (`$$...$$`) формул через MathJax
 - 📤 **Экспорт** — сохранение в HTML и PDF форматы с настраиваемыми колонтитулами
 - 🖼️ **Изображения** — вставка изображений через диалог выбора файла
 - 🎨 **Темы оформления** — восемь тем для предпросмотра и восемь тем для редактора (светлая, тёмная, контрастная, monokai, dracula, one-dark, github-dark, solarized-dark)
@@ -34,7 +34,7 @@ Markdown Editor — это desktop-приложение для создания 
 - 📝 **Блоки кода по языкам** — быстрые шаблоны для Python, Bash, Markdown, C++, Rust
 - 🌍 **Интернационализация (i18n)** — поддержка английского и русского языков через Qt QTranslator
 - ⚙️ **Настройки** — централизованное хранилище настроек (язык, тема, шрифт) с JSON-персистентностью в `~/.markdown_editor_config.json`
-- 🖥️ **Распознавание ресурсов** — корректная работа путей к ресурсам (katex/, prism/) в режиме разработки и в собранном PyInstaller-бинарнике
+- 🖥️ **Распознавание ресурсов** — корректная работа путей к ресурсам (mathjax/, prism/) в режиме разработки и в собранном PyInstaller-бинарнике
 - 😀 **Выбор emoji** — диалог поиска и вставки emoji с категориями и сеточным отображением, доступен через панель инструментов
 - 📏 **Номера строк** — включаемые номера строк в редакторе, отображаемые в левой панели
 - ✅ **Валидация Markdown** — проверка синтаксиса с детальным отчётом об ошибках/предупреждениях/информации
@@ -299,18 +299,16 @@ markdown_editor/
 │   ├── find_replace.py          # FindReplaceDialog — диалог поиска
 │   ├── session_manager.py       # SessionManager — менеджмент сессий
 │   ├── header_footer_dialog.py  # HeaderFooterDialog — колонтитулы PDF
-│   ├── download_katex.py        # Скрипт для загрузки KaTeX (Python)
-│   ├── get_katex.sh             # Скрипт для загрузки KaTeX (bash)
+│   ├── download_mathjax.py        # Скрипт для загрузки MathJax (Python)
+│   ├── get_mathjax.sh             # Скрипт для загрузки MathJax (bash)
 │   ├── download_prism.py        # Скрипт для загрузки Prism.js
 │   ├── i18n.py                  # Internationalization (i18n) — Qt QTranslator
 │   ├── i18n_build.py            # i18n build script (lupdate/lrelease)
 │   ├── resource_path.py         # Resource path resolver (PyInstaller-aware)
 │   ├── settings.py              # Centralized settings manager (JSON-backed)
 │   ├── emoji_picker.py          # EmojiPickerDialog — диалог выбора emoji
-│   ├── katex/                   # Библиотека KaTeX
-│   │   ├── katex.min.css
-│   │   ├── katex.min.js
-│   │   └── auto-render.min.js
+│   ├── mathjax/                 # Библиотека MathJax
+│   │   └── tex-mml-chtml.js
 │   └── prism/                   # Prism.js для подсветки синтаксиса
 │       ├── prism.min.js
 │       ├── components/          # Локализации языков
@@ -617,19 +615,19 @@ build.bat clean            # Очистка артефактов
 | Проблема | Решение |
 | ---------- | --------- |
 | Модуль PyQt6 не найден | `pip install PyQt6 PyQt6-WebEngine` |
-| LaTeX-формулы не отображаются | Проверьте наличие файлов в папке `markdown_editor_pkg/katex/` (`katex.min.css`, `katex.min.js`, `auto-render.min.js`) |
+| LaTeX-формулы не отображаются | Проверьте наличие файлов в папке `markdown_editor_pkg/mathjax/` (`tex-mml-chtml.js`) |
 | Ошибка при экспорте в PDF | Убедитесь, что `PyQt6-WebEngine` установлен |
-| Предпросмотр не обновляется | Проверьте, что JavaScript KaTeX загружен корректно |
+| Предпросмотр не обновляется | Проверьте, что JavaScript MathJax загружен корректно |
 | Ошибки GIO/GVFS в AppImage | Используйте релиз `tar.gz` вместо AppImage, или установите `libglib2.0-0` соответствующей версии |
 | Подсветка синтаксиса не работает | Проверьте наличие файлов в папке `markdown_editor_pkg/prism/` |
 
 ### Загрузка ресурсов
 
-Если файлы KaTeX или Prism.js отсутствуют, запустите соответствующие скрипты:
+Если файлы MathJax или Prism.js отсутствуют, запустите соответствующие скрипты:
 
 ```bash
-# Загрузка KaTeX (Python, загружает в markdown_editor_pkg/katex/)
-python markdown_editor_pkg/download_katex.py
+# Загрузка MathJax (Python, загружает в markdown_editor_pkg/mathjax/)
+python markdown_editor_pkg/download_mathjax.py
 
 # Загрузка Prism.js (Python, загружает в markdown_editor_pkg/prism/)
 python markdown_editor_pkg/download_prism.py
@@ -643,4 +641,4 @@ MIT License
 
 Александр Зиновьев (<afaist@gmail.com>)
 
-Markdown Editor (PyQt6) — редактор Markdown с поддержкой LaTeX, созданный с использованием Python 3.12+, PyQt6, QtWebEngine, KaTeX и Prism.js.
+Markdown Editor (PyQt6) — редактор Markdown с поддержкой LaTeX, созданный с использованием Python 3.12+, PyQt6, QtWebEngine, MathJax и Prism.js.
