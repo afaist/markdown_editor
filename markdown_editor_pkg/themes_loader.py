@@ -2,40 +2,33 @@
 
 from __future__ import annotations
 
-import pkgutil
-from pathlib import Path
+import logging
+from importlib import resources
+
+logger = logging.getLogger(__name__)
 
 
 def _read_theme_file(package: str, filename: str) -> str:
     """Read a theme file from the themes_data package.
 
-    Works both in normal Python and PyInstaller frozen mode.
+    Uses importlib.resources for reliable loading in both normal Python
+    and PyInstaller frozen mode (AppImage).
     """
-    # Try pkgutil.get_data first — most reliable for PyInstaller
     try:
-        data = pkgutil.get_data(package, filename)
-        if data is not None:
-            return data.decode("utf-8")
-    except (ImportError, FileNotFoundError):
-        pass
-
-    # Fallback: read directly from themes_data dir
-    try:
-        pkg = __import__(package, fromlist=[""])
-        pkg_file = getattr(pkg, "__file__", None)
-        if pkg_file is not None:
-            pkg_dir = Path(pkg_file).parent
-            fpath = pkg_dir / filename
-            if fpath.exists():
-                return fpath.read_text(encoding="utf-8")
-    except (ImportError, OSError):
-        pass
-
-    return ""
+        pkg = resources.files(package)
+        content = pkg.joinpath(filename).read_text(encoding="utf-8")
+        return content
+    except Exception:
+        logger.warning("Failed to read theme file: %s/%s", package, filename)
+        return ""
 
 
 def load_preview_themes() -> dict[str, str]:
-    """Load all preview CSS themes from files."""
+    """Load all preview CSS themes from files.
+
+    Returns:
+        Dictionary mapping theme names to their CSS content.
+    """
     themes: dict[str, str] = {}
     package = "markdown_editor_pkg.themes_data"
 
@@ -55,11 +48,20 @@ def load_preview_themes() -> dict[str, str]:
         if css:
             themes[theme_name] = css
 
+    if not themes:
+        logger.error("No preview themes loaded from %s", package)
+    else:
+        logger.info("Loaded %d preview themes: %s", len(themes), list(themes.keys()))
+
     return themes
 
 
 def load_editor_themes() -> dict[str, str]:
-    """Load all editor QSS themes from files."""
+    """Load all editor QSS themes from files.
+
+    Returns:
+        Dictionary mapping theme names to their QSS content.
+    """
     themes: dict[str, str] = {}
     package = "markdown_editor_pkg.themes_data"
 
@@ -78,5 +80,10 @@ def load_editor_themes() -> dict[str, str]:
         qss = _read_theme_file(package, filename)
         if qss:
             themes[theme_name] = qss
+
+    if not themes:
+        logger.error("No editor themes loaded from %s", package)
+    else:
+        logger.info("Loaded %d editor themes: %s", len(themes), list(themes.keys()))
 
     return themes
