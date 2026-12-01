@@ -7,7 +7,7 @@ name = "markdown-editor"
 description = "Простой редактор Markdown с предпросмотром и поддержкой LaTeX-формул"
 dynamic = ["version"]
 readme = "README.md"
-license = {text = "MIT"}
+license-files = ['LICENSE']
 requires-python = ">=3.12"
 authors = [
     {name = "afaist (A.Zinovev)"}
@@ -27,14 +27,14 @@ classifiers = [
 ]
 
 dependencies = [
-    "PyQt6>=6.6.0,<6.9.0",
-    "PyQt6-WebEngine>=6.6.0,<6.9.0",
-    "markdown>=3.4.0",
+    "PyQt6>=6.12.0",
+    "PyQt6-WebEngine>=6.140.0",
+    "markdown>=3.11.3",
 ]
 
 [project.optional-dependencies]
 dev = [
-    "mypy>=1.11",
+    "mypy>=2.4",
     "ruff",
     "pytest",
     "pytest-cov",
