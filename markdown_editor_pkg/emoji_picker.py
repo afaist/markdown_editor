@@ -1037,7 +1037,7 @@ class EmojiButton(QPushButton):
 class EmojiPickerDialog(QDialog):
     """Диалог выбора emoji с категориями, сеткой и поиском."""
 
-    emoji_selected = pyqtSignal(str, name="emojiSelected", arguments=())
+    emoji_selected = pyqtSignal(str)  # type: ignore
 
     def __init__(self, parent: QWidget | None = None) -> None:
         """Инициализация диалога выбора emoji.
