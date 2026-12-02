@@ -258,6 +258,102 @@ $$R(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\thet
 
 $$\det\begin{pmatrix} a & b \\ c & d \end{pmatrix} = a\cdot d - b\cdot c$$
 
+### Пакет `ams` — Выравнивание, матрицы и системы
+Многострочное выравнивание по символу `&`, рамка ответа и кусочные функции:
+
+$$
+\begin{align*}
+  f(x) &= (x + 2)^2 - 4 \\
+       &= x^2 + 4x + 4 - 4 \\
+       &= \boxed{x^2 + 4x}
+\end{align*}
+$$
+
+$$
+A = \begin{pmatrix} 
+  a_{11} & a_{12} \\ 
+  a_{21} & a_{22} 
+\end{pmatrix}, \qquad
+
+|x| = \begin{cases} 
+  x, & \text{если } x \geqslant 0 \\ 
+  -x, & \text{если } x < 0 
+\end{cases}
+$$
+
+### Пакет `color` — Цветовые акценты и плашки
+Определение собственного цвета через HEX и использование палитры `dvipsnames`:
+
+$$
+\definecolor{myblue}{RGB}{30, 114, 178}
+
+\textcolor{red}{a^2} + \textcolor{myblue}{b^2} = 
+\fcolorbox{ForestGreen}{Apricot}{c+b}
+$$
+
+### Пакет `cancel` — Сокращение и зачёркивание
+Упрощение дробей и обнуление слагаемых (`\cancel`, `\bcancel`, `\cancelto`):
+
+$$
+\frac{(x - 3)\cancel{(x + 5)}}{\cancel{(x + 5)}(x + 1)} = \frac{x - 3}{x + 1}, \qquad
+x + \bcancel{y} - \bcancel{y} = x, \qquad
+\cancelto{0}{\lim_{x \to \infty} \frac{1}{x}}
+$$
+
+
+### Пакет `physics` — Производные, векторы и скобки
+Сокращённый синтаксис для математического анализа, векторной алгебры и квантовой механики:
+
+
+$$\require{physics} \dv{f}{x}, \quad \pdv{u}{t},
+ \quad \grad \phi, \quad \div \vb{E}, \quad \curl \vb{B}$$
+
+$$
+\abs{\frac{a}{b}}, \quad \norm{\vb{v}}, \quad \braket{\psi}{\phi}
+$$
+
+## Пакет `mhchem` — Химические формулы и реакции
+Автоматическая расстановка индексов, зарядов, осадков и условий реакций:
+
+$$
+\ce{2H2 + O2 -> 2H2O}
+$$
+
+$$
+\ce{Fe^{2+} + 2OH- -> Fe(OH)2 v}, \qquad \ce{CO2 + C <=>[\text{t°}] 2CO}
+$$
+
+## 6. Пакет `bbox` — Рамки с CSS-стилями
+Выделение важных формул с настройкой отступов, рамки и фона через CSS:
+
+$$
+\bbox[8px, border: 2px solid #dc2626; background: #fef2f2]{E = mc^2}
+$$
+
+### Пакет `mathtools` — Расширенный `ams`
+Символ присваивания, стрелки с подписями и матрицы с выравниванием по правому краю:
+
+$$
+f(x) \colon x^2 + 1 \xrightarrow[\text{при } x \to 0]{\text{стремится}} 1, \qquad
+\begin{pmatrix}[r]
+  -1 & 2 \\
+   3 & -4
+\end{pmatrix}
+$$
+
+### Пакеты `upgreek` и `boldsymbol` — Типографика символов
+Прямые греческие буквы (для констант вроде числа Пи) и жирные математические символы:
+
+$$
+S = \qquad \boldsymbol{\nabla} \times \boldsymbol{E} = -\frac{\partial \boldsymbol{B}}{\partial t}
+$$
+
+### Пакет `enclose` — Геометрические обводки и пометки
+Овалы, стрелки и перечёркивания элементов внутри формулы:
+
+$$
+\enclose{circle}[mathcolor="blue"]{x^2} + \enclose{roundedbox}[mathbackground="#e0f2fe"]{2x + 1} = \enclose{updiagonalstrike}{0}
+$$
 ---
 
 ## Горизонтальная линия
