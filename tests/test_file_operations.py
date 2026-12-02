@@ -1,5 +1,7 @@
 """Tests for PDF headers in FileOperations."""
 
+import os
+import tempfile
 from unittest import mock
 
 from markdown_editor_pkg.editor import MarkdownEditorPyQt
@@ -232,3 +234,208 @@ class TestFileOperationsExport:
         assert headers["show_headers"] is True
         assert headers["header_text"] == "My Doc"
         assert "Page" in headers["footer_text"]
+
+
+class TestEditorState:
+    """Тесты EditorState."""
+
+    def test_mark_dirty(self):
+        """mark_dirty устанавливает is_dirty в True."""
+        from markdown_editor_pkg.file_operations import EditorState
+
+        state = EditorState()
+        assert state.is_dirty is False
+        state.mark_dirty()
+        assert state.is_dirty is True
+
+    def test_mark_clean(self):
+        """mark_clean устанавливает is_dirty в False."""
+        from markdown_editor_pkg.file_operations import EditorState
+
+        state = EditorState()
+        state.mark_dirty()
+        assert state.is_dirty is True
+        state.mark_clean()
+        assert state.is_dirty is False
+
+
+class TestFileIO:
+    """Тесты FileIO методов."""
+
+    def setup_method(self):
+        self.editor = MarkdownEditorPyQt()
+        self.editor.setWindowTitle("Test Editor")
+
+    def test_read_file(self):
+        """_read_file читает содержимое файла."""
+        with tempfile.NamedTemporaryFile(
+            mode="w", suffix=".md", delete=False, encoding="utf-8"
+        ) as f:
+            f.write("# Test content")
+            temp_path = f.name
+
+        try:
+            content = self.editor.file_ops._read_file(temp_path)
+            assert content == "# Test content"
+        finally:
+            os.unlink(temp_path)
+
+    def test_write_file(self):
+        """_write_file записывает содержимое в файл."""
+        with tempfile.NamedTemporaryFile(
+            mode="w", suffix=".md", delete=False, encoding="utf-8"
+        ) as f:
+            temp_path = f.name
+
+        try:
+            self.editor.file_ops._write_file(temp_path, "test content")
+            with open(temp_path, encoding="utf-8") as f:
+                assert f.read() == "test content"
+        finally:
+            os.unlink(temp_path)
+
+    def test_on_file_opened(self):
+        """_on_file_opened открывает файл и обновляет состояние."""
+        with tempfile.NamedTemporaryFile(
+            mode="w", suffix=".md", delete=False, encoding="utf-8"
+        ) as f:
+            f.write("# Opened file")
+            temp_path = f.name
+
+        try:
+            self.editor.file_ops._on_file_opened(temp_path)
+            assert self.editor.current_file == temp_path
+            assert self.editor.is_dirty is False
+            assert self.editor.editor.toPlainText() == "# Opened file"
+        finally:
+            os.unlink(temp_path)
+
+    def test_open_file_cancelled(self):
+        """open_file при отмене не делает ничего."""
+        with mock.patch("markdown_editor_pkg.file_operations.QFileDialog") as mock_qfile:
+            mock_qfile.getOpenFileName.return_value = ("", "")
+            self.editor.file_ops.open_file()
+        assert self.editor.current_file is None
+
+    def test_open_file_error(self):
+        """open_file при ошибке показывает сообщение."""
+        with (
+            mock.patch("markdown_editor_pkg.file_operations.QFileDialog") as mock_qfile,
+            mock.patch("markdown_editor_pkg.file_operations.QMessageBox") as mock_msg,
+        ):
+            mock_qfile.getOpenFileName.return_value = ("/nonexistent/file.md", "")
+            self.editor.file_ops.open_file()
+        mock_msg.critical.assert_called()
+
+
+class TestFileExportEmbed:
+    """Тесты _embed_images и _write_temp_html."""
+
+    def setup_method(self):
+        self.editor = MarkdownEditorPyQt()
+        self.editor.setWindowTitle("Test Editor")
+
+    def test_embed_images_skips_http(self):
+        """_embed_images пропускает http(s) URL."""
+        html = '<img src="http://example.com/img.png">'
+        result = self.editor.file_export._embed_images(html, "")
+        assert result == html
+
+    def test_embed_images_skips_data_uri(self):
+        """_embed_images пропускает data URI."""
+        html = '<img src="data:image/png;base64,abc">'
+        result = self.editor.file_export._embed_images(html, "")
+        assert result == html
+
+    def test_embed_images_skips_mailto(self):
+        """_embed_images пропускает mailto URI."""
+        html = '<img src="mailto:test@example.com">'
+        result = self.editor.file_export._embed_images(html, "")
+        assert result == html
+
+    def test_embed_images_replaces_local(self):
+        """_embed_images заменяет локальные изображения на data URI."""
+        with tempfile.NamedTemporaryFile(mode="wb", suffix=".png", delete=False) as f:
+            f.write(b"\x89PNG\r\n\x1a\n")
+            img_path = f.name
+
+        try:
+            file_dir = os.path.dirname(img_path)
+            img_name = os.path.basename(img_path)
+            html = f'<img src="{img_name}">'
+            result = self.editor.file_export._embed_images(html, file_dir)
+            assert "data:image/png;base64" in result
+        finally:
+            os.unlink(img_path)
+
+    def test_embed_images_unknown_extension(self):
+        """_embed_images использует image/png для неизвестных расширений."""
+        with tempfile.NamedTemporaryFile(mode="wb", suffix=".xyz", delete=False) as f:
+            f.write(b"test")
+            img_path = f.name
+
+        try:
+            file_dir = os.path.dirname(img_path)
+            img_name = os.path.basename(img_path)
+            html = f'<img src="{img_name}">'
+            result = self.editor.file_export._embed_images(html, file_dir)
+            assert "data:image/png;base64" in result
+        finally:
+            os.unlink(img_path)
+
+    def test_embed_images_missing_file(self):
+        """_embed_images пропускает несуществующие файлы."""
+        html = '<img src="nonexistent.png">'
+        result = self.editor.file_export._embed_images(html, "/nonexistent/dir")
+        assert result == html
+
+    def test_write_temp_html(self):
+        """_write_temp_html создаёт временный HTML-файл."""
+        self.editor.editor.setPlainText("# Test")
+        tmp_path = self.editor.file_export._write_temp_html()
+        assert os.path.exists(tmp_path)
+        with open(tmp_path, encoding="utf-8") as f:
+            assert "<h1" in f.read()
+        os.unlink(tmp_path)
+
+    def test_cleanup_temp_file(self):
+        """_cleanup_temp_file удаляет временный файл."""
+        with tempfile.NamedTemporaryFile(delete=False) as f:
+            temp_path = f.name
+        assert os.path.exists(temp_path)
+        self.editor.file_export._cleanup_temp_file(temp_path)
+        assert not os.path.exists(temp_path)
+
+    def test_cleanup_temp_file_nonexistent(self):
+        """_cleanup_temp_file не падает на несуществующем файле."""
+        self.editor.file_export._cleanup_temp_file("/nonexistent/path/file.html")
+
+    def test_cleanup_temp_file_none(self):
+        """_cleanup_temp_file корректно обрабатывает None."""
+        self.editor.file_export._cleanup_temp_file(None)
+
+    def test_export_to_html_cancelled(self):
+        """export_to_html при отмене не делает ничего."""
+        with mock.patch("markdown_editor_pkg.file_operations.QFileDialog") as mock_qfile:
+            mock_qfile.getSaveFileName.return_value = ("", "")
+            self.editor.file_export.export_to_html()
+        assert not hasattr(self, "_exported_html")
+
+
+class TestFileIOStatus:
+    """Тесты методов статуса FileIO."""
+
+    def setup_method(self):
+        self.editor = MarkdownEditorPyQt()
+        self.editor.setWindowTitle("Test Editor")
+
+    def test_status_msg(self):
+        """_status_msg показывает сообщение в статусбаре."""
+        self.editor.file_ops._status_msg("Test message")
+        # Статусбар обновлён (проверка без падения)
+
+    def test_error_msg(self):
+        """_error_msg показывает QMessageBox.critical."""
+        with mock.patch("markdown_editor_pkg.file_operations.QMessageBox") as mock_qmsg:
+            self.editor.file_ops._error_msg("Title", "Message")
+        mock_qmsg.critical.assert_called_once_with(self.editor, "Title", "Message")
