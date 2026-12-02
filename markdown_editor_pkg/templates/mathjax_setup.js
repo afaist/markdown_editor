@@ -12,9 +12,6 @@ window.MathJax = {
     ],
     processEscapes: true,
     processEnvironments: true,
-    packages: {
-      '[+]': ['ams', 'bbox', 'textcomp']
-    },
     tagSide: 'right',
     tagIndent: '0.8em'
   },

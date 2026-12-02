@@ -79,7 +79,7 @@ def setup_translator(app: QApplication) -> QTranslator:
     # Determine preferred language
     if not CONFIG_FILE.exists():
         # First run: try OS locale, fallback to English
-        system_locale = QLocale.system()
+        system_locale: QLocale = QLocale.system()
         lang_code = system_locale.name().split("_")[0]  # e.g. "ru" from "ru_RU"
 
         # Try to load the system locale language
@@ -132,7 +132,7 @@ def load_language(lang_code: str) -> bool:
     locales_dir = _locate_locales_dir()
 
     # Remove old translator from app
-    app = QCoreApplication.instance()
+    app: QApplication | None = QCoreApplication.instance()  # type: ignore[assignment]
     if app is not None and _translator is not None:
         app.removeTranslator(_translator)
 

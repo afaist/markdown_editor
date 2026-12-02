@@ -35,7 +35,7 @@ def _read_mathjax_lib() -> str:
     try:
         return (
             importlib.resources.files("markdown_editor_pkg.mathjax")
-            .joinpath("tex-mml-chtml.js")
+            .joinpath("tex-chtml-full.js")
             .read_text(encoding="utf-8")
         )
     except Exception:
@@ -43,7 +43,7 @@ def _read_mathjax_lib() -> str:
 
 
 # MathJax загружается из локального файла
-_MATHJAX_LOCAL_PATH = "mathjax/tex-mml-chtml.js"
+_MATHJAX_LOCAL_PATH = "mathjax/tex-chtml-full.js"
 
 
 # Встроенная конфигурация MathJax (fallback, если templates не доступны)

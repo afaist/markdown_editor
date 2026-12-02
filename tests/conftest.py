@@ -26,7 +26,7 @@ from PyQt6.QtWebEngineWidgets import QWebEngineView  # noqa: F401
 from PyQt6.QtWidgets import QApplication
 
 # Create a single QApplication instance for all tests
-qt_app = QApplication.instance()
+qt_app: QApplication | None = QApplication.instance()
 if qt_app is None:
     qt_app = QApplication(sys.argv)
 

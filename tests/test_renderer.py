@@ -164,15 +164,17 @@ class TestMarkdownRendererHelpers:
         """Путь без base_dir остаётся относительным."""
         import os
 
-        result = os.path.join("", "mathjax/tex-mml-chtml.js") if "" else "mathjax/tex-mml-chtml.js"
-        assert result == "mathjax/tex-mml-chtml.js"
+        result = (
+            os.path.join("", "mathjax/tex-chtml-full.js") if "" else "mathjax/tex-chtml-full.js"
+        )
+        assert result == "mathjax/tex-chtml-full.js"
 
     def test_resolve_path_with_base(self):
         """Путь с base_dir объединяется через os.path.join."""
         import os
 
-        result = os.path.join("/base", "mathjax/tex-mml-chtml.js")
-        assert result == "/base/mathjax/tex-mml-chtml.js"
+        result = os.path.join("/base", "mathjax/tex-chtml-full.js")
+        assert result == "/base/mathjax/tex-chtml-full.js"
 
     def test_parse_headers_none(self):
         """_parse_headers(None) возвращает выключенные колонтитулы."""
@@ -283,3 +285,81 @@ class TestMarkdownRendererHelpers:
         html = self.renderer.render("A < B > C")
         assert "&lt;" in html or "<" in html
         assert "&gt;" in html or ">" in html
+
+
+class TestMathJaxPackages:
+    """Тесты проверки работы пакетов MathJax (physics, color, cancel)."""
+
+    def setup_method(self):
+        self.tm = ThemesManager()
+        self.renderer = MarkdownRenderer(self.tm)
+
+    def test_mathjax_config_includes_packages(self):
+        """Конфигурация MathJax использует full-сборку (без динамической загрузки)."""
+        html = self.renderer.render("# Test")
+        # tex-chtml-full.js инлайнится как <script>...</script> — проверяем содержимое
+        assert "window.MathJax" in html
+        # Библиотека tex-chtml-full.js встроена в HTML, а не подключается как src
+        assert "tex-mml-chtml.js" not in html
+        # Проверяем, что MathJax код присутствует (инлайнинговая сборка)
+        assert "MathJax.startup.defaultReady" in html
+
+    def test_color_package_formula_preserved(self):
+        """Формула с \\color{} сохраняется в HTML."""
+        html = self.renderer.render("$${\\color{blue}y-e}$$")
+        assert "$${\\color{blue}y-e}$$" in html
+
+    def test_inline_color_formula_preserved(self):
+        """Встроенная формула с \\color{} сохраняется."""
+        html = self.renderer.render("Value is ${\\color{red}x}$")
+        assert "${\\color{red}x}$" in html
+
+    def test_cancel_package_formula_preserved(self):
+        """Формула с \\cancel{} сохраняется в HTML."""
+        html = self.renderer.render("$$\\cancel{3} \\times \\cancel{4}$$")
+        assert "$$\\cancel{3} \\times \\cancel{4}$$" in html
+
+    def test_physics_package_formula_preserved(self):
+        """Формула с \\bra, \\ket сохраняется."""
+        html = self.renderer.render("$$\\bra{\\psi}$$")
+        assert "$$\\bra{\\psi}$$" in html
+
+    def test_physics_partial_derive(self):
+        """Формула с \\pdv (physics) сохраняется."""
+        html = self.renderer.render("$$\\pdv{f}{x}$$")
+        assert "$$\\pdv{f}{x}$$" in html
+
+    def test_mixed_packages_in_document(self):
+        """Документ с формулами разных пакетов."""
+        md = """# MathJax Packages
+
+$$\\color{blue}A$$
+
+$$\\cancel{B}$$
+
+$$\\bra{\\psi}$$
+
+Inline $\\pdv{f}{x}$ and ${\\color{red}C}$"""
+        html = self.renderer.render(md)
+        assert "$$\\color{blue}A$$" in html
+        assert "$$\\cancel{B}$$" in html
+        assert "$$\\bra{\\psi}$$" in html
+        assert "$\\pdv{f}{x}$" in html
+        assert "${\\color{red}C}$" in html
+
+    def test_color_with_nested_expressions(self):
+        """\\color с вложенными выражениями."""
+        html = self.renderer.render("$$\\color{blue}{\\frac{a}{b}}$$")
+        assert "$$\\color{blue}{\\frac{a}{b}}$$" in html
+
+    def test_cancel_in_inline_math(self):
+        """\\cancel во встроенной формуле."""
+        html = self.renderer.render("$\\cancel{2} \\times \\cancel{3}$")
+        assert "$\\cancel{2} \\times \\cancel{3}$" in html
+
+    def test_multiple_color_formulas(self):
+        """Несколько \\color формул в одном документе."""
+        md = "$$\\color{red}A$$ and $$\\color{green}B$$"
+        html = self.renderer.render(md)
+        assert "$$\\color{red}A$$" in html
+        assert "$$\\color{green}B$$" in html

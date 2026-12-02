@@ -9,7 +9,7 @@ from markdown_editor_pkg.markdown_validator import (
 )
 
 # Shared QApplication for ValidationLabel tests
-_qapp = QApplication.instance()
+_qapp: QApplication | None = QApplication.instance()
 if _qapp is None:
     _qapp = QApplication([])
 

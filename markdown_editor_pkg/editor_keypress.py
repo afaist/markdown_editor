@@ -76,7 +76,7 @@ class LineNumberArea(QWidget):
         Args:
             editor: QPlainTextEdit, к которому привязана область номеров строк.
         """
-        super().__init__(editor)
+        super().__init__(editor)  # type: ignore[arg-type]
         self._editor: QPlainTextEdit = editor
 
     def sizeHint(self) -> QSize:  # type: ignore[override]

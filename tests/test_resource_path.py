@@ -10,12 +10,12 @@ class TestResourcePath:
 
     def test_resource_path_returns_absolute_path(self):
         """resource_path возвращает абсолютный путь в режиме разработки."""
-        result = resource_path("mathjax/tex-mml-chtml.js")
+        result = resource_path("mathjax/tex-chtml-full.js")
         assert result.startswith("/")
 
     def test_resource_path_contains_relative(self):
         """resource_path включает относительный путь."""
-        result = resource_path("mathjax/tex-mml-chtml.js")
+        result = resource_path("mathjax/tex-chtml-full.js")
         assert "mathjax" in result
 
     def test_resource_path_simple_name(self):

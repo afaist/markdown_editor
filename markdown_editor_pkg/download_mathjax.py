@@ -47,7 +47,7 @@ def main() -> None:
         print(f"Создана директория: {mathjax_dir}")
 
     files_to_download = [
-        ("tex-mml-chtml.js", f"{base_url}/tex-mml-chtml.js"),
+        ("tex-chtml-full.js", f"{base_url}/tex-chtml-full.js"),
     ]
 
     for filename, url in files_to_download:

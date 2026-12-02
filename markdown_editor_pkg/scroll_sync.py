@@ -93,7 +93,7 @@ class ScrollSyncManager(QObject):
     """
 
     def __init__(self, parent: QObject | None = None) -> None:
-        super().__init__(parent)
+        super().__init__(parent)  # type: ignore[arg-type]
         self._editor: MarkdownEditorPyQt | None = None
         self._scroll_bridge: ScrollBridge | None = None
         self._scroll_channel: QWebChannel | None = None
