@@ -106,6 +106,7 @@ except Exception:
     # Создаём обёртку для предотвращения конфликтов системных GIO-модулей
     # AppImage собран на Ubuntu 24.04 (glib 2.80), запускается на системах
     # с glib 2.74 — системный libgvfsdbus.so ищет символы, которых нет.
+    # GIO_USE_VFS=local + GIO_EXTRA_MODULES="" предотвращают загрузку GIO-модулей.
     local orig_bin="$appimage_dir/${app_name}.appdir/usr/bin/${app_name}"
     if [ -f "$orig_bin" ]; then
         mv "$orig_bin" "${orig_bin}.bin"
@@ -122,7 +123,6 @@ export QT_QPA_PLATFORM=xcb
 _SCRIPT_DIR="\$(cd "\$(dirname "\$(readlink -f "\$0")")" && pwd)"
 export QTWEBENGINE_RESOURCES_PATH="\${_SCRIPT_DIR}/../lib/qt6/resources"
 export QTWEBENGINE_LOCALES_PATH="\${_SCRIPT_DIR}/../lib/qt6/translations/qtwebengine_locales"
-export LD_PRELOAD="\${_SCRIPT_DIR}/libgio_preload.so"
 exec "\${_SCRIPT_DIR}/${app_name}.bin" "\$@"
 WRAPPER
         chmod +x "$orig_bin"
@@ -131,19 +131,6 @@ WRAPPER
 
     # Копируем Qt6 библиотеки из pip-пакета
     log_info "Копирование Qt6 библиотек..."
-
-    # Компилируем LD_PRELOAD для перехвата g_module_open GIO-модулей
-    # Это предотвращает загрузку libgvfsdbus.so с несовместимыми символами GLib
-    log_info "Компиляция LD_PRELOAD для GIO..."
-    if ! gcc -shared -fPIC -o "${appimage_dir}/${app_name}.appdir/usr/bin/libgio_preload.so" ld_preload_gio.c -ldl; then
-        log_error "Не удалось скомпилировать GIO LD_PRELOAD"
-        exit 1
-    fi
-    if [ ! -f "${appimage_dir}/${app_name}.appdir/usr/bin/libgio_preload.so" ]; then
-        log_error "libgio_preload.so не создан"
-        exit 1
-    fi
-    log_info "GIO LD_PRELOAD скомпилирован"
     python3 -c '
 import os
 from pathlib import Path
