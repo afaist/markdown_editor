@@ -1,98 +1,100 @@
-# Заголовок первого уровня
+# Level 1 Heading
 
-Это пример документа **Markdown** с различными элементами форматирования,
-LaTeX-формулами и другими возможностями редактора.
+This is a **Markdown** document example with various formatting elements,
+LaTeX formulas, and other features of the editor.
 
----
-
-## Заголовок второго уровня
-
-### Заголовок третьего уровня
-
-#### Заголовок четвёртого уровня
+> 🇷🇺 [Русская версия / Russian version](examples.ru.md)
 
 ---
 
-## Текст и форматирование
+## Level 2 Heading
 
-Это **жирный текст** и *курсив*.
+### Level 3 Heading
 
-Это ещё больше **жирный** и *курсив* текст.
-
-Это `встроенный код` в строке.
-
-Это ~~зачёркнутый текст~~.
+#### Level 4 Heading
 
 ---
 
-## Цитаты
+## Text and Formatting
 
-Обычная цитата:
+This is **bold text** and *italic text*.
 
-> Это пример цитаты первого уровня.
-> Она может быть многострочной.
+This is **more bold** and *italic* text.
 
-Цитата с цитатой внутри:
+This is `inline code` in a line.
 
-> Это внешняя цитата.
-> > А это цитата внутри цитаты.
-
-Цитата с элементом списка:
-
-> - Элемент 1
-> - Элемент 2
-> - Элемент 3
+This is ~~strikethrough text~~.
 
 ---
 
-## Списки
+## Blockquotes
 
-### Ненумерованный список
+Regular blockquote:
 
-- Элемент первого уровня
-- Ещё один элемент
-  - Вложенный элемент
-    - Глубокий вложенный элемент
-- Последний элемент
+> This is a level-1 blockquote example.
+> It can span multiple lines.
 
-### Нумерованный список
+Blockquote with nested blockquote:
 
-1. Первый пункт
-2. Второй пункт
-3. Третий пункт
-    1. Вложенный пункт А
-    2. Вложенный пункт Б
-4. Четвёртый пункт
+> This is an outer blockquote.
+> > And this is a blockquote inside a blockquote.
 
-### Список задач
+Blockquote with a list item:
 
-- [x] Создать проект
-- [x] Написать код
-- [x] Написать документацию
-- [ ] Опубликовать
+> - Item 1
+> - Item 2
+> - Item 3
 
 ---
 
-## Код
+## Lists
 
-### Блок кода без подсветки
+### Unordered List
+
+- First-level item
+- Another item
+  - Nested item
+    - Deeply nested item
+- Last item
+
+### Ordered List
+
+1. First item
+2. Second item
+3. Third item
+    1. Nested item A
+    2. Nested item B
+4. Fourth item
+
+### Task List
+
+- [x] Create project
+- [x] Write code
+- [x] Write documentation
+- [ ] Publish
+
+---
+
+## Code
+
+### Code Block without Highlighting
 
 ```text
-Простой текст без подсветки
+Plain text without syntax highlighting
 syntax
 ```
 
-### Блок кода с markdown
+### Code Block with Markdown
 
 ```markdown
-*Важно* это формула $a^2$
+*Important* this is a formula $a^2$
 ```
 
-### Блок кода с подсветкой Python
+### Code Block with Python Highlighting
 
 ```python
 def hello(name: str = "World") -> str:
-    """Приветственная функция."""
+    """A greeting function."""
     return f"Hello, {name}!"
 
 
@@ -114,7 +116,7 @@ calc.add(5)
 print(hello())  # Hello, World!
 ```
 
-### Блок кода с подсветкой JavaScript
+### Code Block with JavaScript Highlighting
 
 ```javascript
 function fibonacci(n) {
@@ -125,22 +127,22 @@ function fibonacci(n) {
 console.log(fibonacci(10)); // 55
 ```
 
-### Блок кода с подсветкой Bash
+### Code Block with Bash Highlighting
 
 ```bash
 #!/bin/bash
 
-# Установка зависимостей
+# Install dependencies
 pip install -r requirements.txt
 
-# Запуск приложения
+# Run the application
 python main.py
 
-# Запуск тестов
+# Run tests
 python -m pytest test_markdown_editor.py -v
 ```
 
-### Блок кода с подсветкой C++
+### Code Block with C Highlighting
 
 ```c
 int main() {
@@ -150,82 +152,82 @@ int main() {
 
 ---
 
-## Ссылки
+## Links
 
-[Ссылка на Google](https://www.google.com)
+[Link to Google](https://www.google.com)
 
-[Ссылка с подсказкой](https://github.com "GitHub")
+[Link with tooltip](https://github.com "GitHub")
 
-Относительная ссылка: [README](README.md)
-
----
-
-## Изображения
-
-Пример ссылки на изображение:
-
-![изображение](pk.webp)
+Relative link: [README](README.md)
 
 ---
 
-## Таблицы
+## Images
 
-### Простая таблица
+Example image link:
 
-| Имя         | Возраст | Город           |
-|-------------|---------|-----------------|
-| Анна        | 25      | Москва          |
-| Дмитрий     | 30      | Санкт-Петербург |
-| Елена       | 28      | Казань          |
+![image](pk.webp)
 
-### Таблица с выравниванием
+---
 
-| Левый    | Центр  | Правый   |
+## Tables
+
+### Simple Table
+
+| Name        | Age | City              |
+|-------------|-----|-------------------|
+| Anna        | 25  | Moscow            |
+| Dmitry      | 30  | Saint Petersburg  |
+| Elena       | 28  | Kazan             |
+
+### Table with Alignment
+
+| Left     | Center | Right    |
 |:---------|:------:|---------:|
-| Текст 1  | Текст 2| Текст 3  |
-| Текст 4  | Текст 5| Текст 6  |
+| Text 1   | Text 2 | Text 3   |
+| Text 4   | Text 5 | Text 6   |
 
-### Таблица с кодом
+### Table with Code
 
-| Функция      | Описание           | Пример          |
-|--------------|--------------------|-----------------|
-| `add(x, y)`  | Сложение           | `add(2, 3)`     |
-| `sub(x, y)`  | Вычитание          | `sub(5, 2)`     |
-| `mul(x, y)`  | Умножение          | `mul(3, 4)`     |
+| Function   | Description       | Example       |
+|------------|-------------------|---------------|
+| `add(x, y)`| Addition          | `add(2, 3)`   |
+| `sub(x, y)`| Subtraction       | `sub(5, 2)`   |
+| `mul(x, y)`| Multiplication    | `mul(3, 4)`   |
 
 ---
 
-## LaTeX-формулы
+## LaTeX Formulas
 
-### Кириллица в формулах
+### Cyrillic in Formulas
 
  $$Q_\text{плавления}>0$$
 
-### Встроенные формулы
+### Inline Formulas
 
-Формула Пифагора: $a^2 + b^2 = c^2$
+Pythagorean theorem: $a^2 + b^2 = c^2$
 
-Уравнение Эйнштейна: $E = mc^2$
+Einstein's equation: $E = mc^2$
 
-Число Эйлера: $e^{i\pi} + 1 = 0$
+Euler's identity: $e^{i\pi} + 1 = 0$
 
-Гауссов интеграл: $\int_{-\infty}^{\infty} e^{-x^2} dx = \sqrt{\pi}$
+Gaussian integral: $\int_{-\infty}^{\infty} e^{-x^2} dx = \sqrt{\pi}$
 
-### Блочные формулы
+### Block Formulas
 
-### Корни уравнения
+### Equation Roots
 
 $$x_{1,2} = {-b\pm\sqrt{b^2 - 4ac} \over 2a}.$$
 
-### Вектор
+### Vector
 
 $$|\vec{A}|=\sqrt{A_x^2 + A_y^2 + A_z^2}.$$(1)
 
-### Квадратичная формула
+### Quadratic Formula
 
 $$x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$$
 
-### Матрица
+### Matrix
 
 $$T^{\mu\nu}=\begin{pmatrix}
 \varepsilon&0&0&0\\
@@ -234,32 +236,32 @@ $$T^{\mu\nu}=\begin{pmatrix}
 0&0&0&\varepsilon/3
 \end{pmatrix},$$
 
-### Интеграл
+### Integral
 
 $$P_\omega={n_\omega\over 2}\hbar\omega\,{1+R\over 1-v^2}\int\limits_{-1}^{1}dx\,(x-v)|x-v|,$$
 
-### Интеграл Римана:
+### Riemann Integral:
 
 $$\int_a^b f(x) \, dx = F(b) - F(a)$$
 
-### Ряд Тейлора:
+### Taylor Series:
 
 $$e^x = \sum_{n=0}^{\infty} \frac{x^n}{n!} = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots$$
 
-### Формула Стокса:
+### Stokes' Theorem:
 
 $$\oint_{\partial \Sigma} \mathbf{F} \cdot d\mathbf{r} = \iint_{\Sigma} (\nabla \times \mathbf{F}) \cdot d\mathbf{S}$$
 
-### Матрица поворота:
+### Rotation Matrix:
 
 $$R(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$$
 
-### Определитель матрицы 2×2:
+### 2×2 Matrix Determinant:
 
 $$\det\begin{pmatrix} a & b \\ c & d \end{pmatrix} = a\cdot d - b\cdot c$$
 
-### Пакет `ams` — Выравнивание, матрицы и системы
-Многострочное выравнивание по символу `&`, рамка ответа и кусочные функции:
+### `ams` Package — Alignment, Matrices, and Systems
+Multi-line alignment by `&` symbol, answer box, and piecewise functions:
 
 $$
 \begin{align*}
@@ -276,13 +278,13 @@ A = \begin{pmatrix}
 \end{pmatrix}, \qquad
 
 |x| = \begin{cases} 
-  x, & \text{если } x \geqslant 0 \\ 
-  -x, & \text{если } x < 0 
+  x, & \text{if } x \geqslant 0 \\ 
+  -x, & \text{if } x < 0 
 \end{cases}
 $$
 
-### Пакет `color` — Цветовые акценты и плашки
-Определение собственного цвета через HEX и использование палитры `dvipsnames`:
+### `color` Package — Color Accents and Backgrounds
+Define custom colors via HEX and use the `dvipsnames` palette:
 
 $$
 \definecolor{myblue}{RGB}{30, 114, 178}
@@ -291,8 +293,8 @@ $$
 \fcolorbox{ForestGreen}{Apricot}{c+b}
 $$
 
-### Пакет `cancel` — Сокращение и зачёркивание
-Упрощение дробей и обнуление слагаемых (`\cancel`, `\bcancel`, `\cancelto`):
+### `cancel` Package — Cancellation and Strikethrough
+Simplifying fractions and zeroing terms (`\cancel`, `\bcancel`, `\cancelto`):
 
 $$
 \frac{(x - 3)\cancel{(x + 5)}}{\cancel{(x + 5)}(x + 1)} = \frac{x - 3}{x + 1}, \qquad
@@ -301,8 +303,8 @@ x + \bcancel{y} - \bcancel{y} = x, \qquad
 $$
 
 
-### Пакет `physics` — Производные, векторы и скобки
-Сокращённый синтаксис для математического анализа, векторной алгебры и квантовой механики:
+### `physics` Package — Derivatives, Vectors, and Brackets
+Compact syntax for mathematical analysis, vector algebra, and quantum mechanics:
 
 
 $$\require{physics} \dv{f}{x}, \quad \pdv{u}{t},
@@ -312,8 +314,8 @@ $$
 \abs{\frac{a}{b}}, \quad \norm{\vb{v}}, \quad \braket{\psi}{\phi}
 $$
 
-## Пакет `mhchem` — Химические формулы и реакции
-Автоматическая расстановка индексов, зарядов, осадков и условий реакций:
+## `mhchem` Package — Chemical Formulas and Reactions
+Automatic placement of indices, charges, precipitates, and reaction conditions:
 
 $$
 \ce{2H2 + O2 -> 2H2O}
@@ -323,92 +325,92 @@ $$
 \ce{Fe^{2+} + 2OH- -> Fe(OH)2 v}, \qquad \ce{CO2 + C <=>[\text{t°}] 2CO}
 $$
 
-## 6. Пакет `bbox` — Рамки с CSS-стилями
-Выделение важных формул с настройкой отступов, рамки и фона через CSS:
+## 6. `bbox` Package — CSS-Styled Boxes
+Highlight important formulas with configurable padding, border, and background via CSS:
 
 $$
 \bbox[8px, border: 2px solid #dc2626; background: #fef2f2]{E = mc^2}
 $$
 
-### Пакет `mathtools` — Расширенный `ams`
-Символ присваивания, стрелки с подписями и матрицы с выравниванием по правому краю:
+### `mathtools` Package — Extended `ams`
+Assignment symbol, labeled arrows, and right-aligned matrices:
 
 $$
-f(x) \colon x^2 + 1 \xrightarrow[\text{при } x \to 0]{\text{стремится}} 1, \qquad
+f(x) \colon x^2 + 1 \xrightarrow[\text{as } x \to 0]{\text{tends to}} 1, \qquad
 \begin{pmatrix}[r]
   -1 & 2 \\
    3 & -4
 \end{pmatrix}
 $$
 
-### Пакеты `upgreek` и `boldsymbol` — Типографика символов
-Прямые греческие буквы (для констант вроде числа Пи) и жирные математические символы:
+### `upgreek` and `boldsymbol` Packages — Typography
+Upright Greek letters (for constants like Pi) and bold mathematical symbols:
 
 $$
 S = \qquad \boldsymbol{\nabla} \times \boldsymbol{E} = -\frac{\partial \boldsymbol{B}}{\partial t}
 $$
 
-### Пакет `enclose` — Геометрические обводки и пометки
-Овалы, стрелки и перечёркивания элементов внутри формулы:
+### `enclose` Package — Geometric Outlines and Annotations
+Ovals, arrows, and strikethroughs inside formulas:
 
 $$
 \enclose{circle}[mathcolor="blue"]{x^2} + \enclose{roundedbox}[mathbackground="#e0f2fe"]{2x + 1} = \enclose{updiagonalstrike}{0}
 $$
 ---
 
-## Горизонтальная линия
+## Horizontal Rule
 
 ---
 
-## Смешанный пример
+## Mixed Example
 
-### Документ с математикой
+### Document with Mathematics
 
-## Решение уравнения
+## Equation Solution
 
-## Введение
+## Introduction
 
-Рассмотрим квадратное уравнение вида:
+Consider a quadratic equation of the form:
 
 $$a\cdot x^2 + b\cdot x + c = 0$$
 
-где $a\ne 0$.
+where $a\ne 0$.
 
-## Дискриминант
+## Discriminant
 
-Дискриминант вычисляется по формуле:
+The discriminant is calculated by the formula:
 
 $$D = b^2 - 4ac$$
 
-В зависимости от значения $D$ имеем:
+Depending on the value of $D$:
 
-- Если $D > 0$, два различных корня
-- Если $D = 0$, один корень (кратный)
-- Если $D < 0$, действительных корней нет
+- If $D > 0$, two distinct roots
+- If $D = 0$, one root (double)
+- If $D < 0$, no real roots
 
-## Корни уравнения
+## Equation Roots
 
-Корни находятся по формуле:
+The roots are found by the formula:
 
 $$x_{1,2} = \frac{-b \pm \sqrt{D}}{2a}$$
 
-### Пример
+### Example
 
-Для уравнения $2x^2 - 5x + 2 = 0$:
+For the equation $2x^2 - 5x + 2 = 0$:
 
 - $a = 2$, $b = -5$, $c = 2$
 - $D = (-5)^2 - 4 \cdot 2 \cdot 2 = 25 - 16 = 9$
 - $x_1 = \frac{5 + 3}{4} = 2$
 - $x_2 = \frac{5 - 3}{4} = 0.5$
 
-## Код решения на Python
+## Python Solution Code
 
 ```python
 import math
 
 
 def solve_quadratic(a, b, c):
-    """Решает квадратное уравнение ax^2 + bx + c = 0."""
+    """Solves the quadratic equation ax^2 + bx + c = 0."""
     D = b**2 - 4 * a * c
 
     if D > 0:
@@ -419,44 +421,44 @@ def solve_quadratic(a, b, c):
         x = -b / (2 * a)
         return x
     else:
-        return None  # Действительных корней нет
+        return None  # No real roots
 
 
-# Пример
+# Example
 roots = solve_quadratic(2, -5, 2)
-print(f"Корни: {roots}")  # Корни: (2.0, 0.5)
+print(f"Roots: {roots}")  # Roots: (2.0, 0.5)
 ```
 
-## Вывод
+## Conclusion
 
-Квадратное уравнение — один из фундаментальных элементов алгебры,
-используемый в физике, инженерии и экономике.
+The quadratic equation is one of the fundamental elements of algebra,
+used in physics, engineering, and economics.
 
 ---
 
-## Примечания
+## Notes
 
-> **Совет:** Используйте горячие клавиши для ускорения работы:
+> **Tip:** Use keyboard shortcuts to speed up your work:
 >
-> - `Ctrl + S` — сохранить
-> - `Ctrl + F` — найти и заменить
-> - `Ctrl + N` — новый файл
+> - `Ctrl + S` — save
+> - `Ctrl + F` — find and replace
+> - `Ctrl + N` — new file
 
 ---
 
 > [!NOTE]
-> Полезная информация, которую пользователи должны знать, даже бегло просматривая контент.
+> Useful information that users should know, even when skimming through the content.
 
 > [!TIP]
-> Полезный совет, как сделать что-то лучше или проще.
+> A helpful tip on how to do something better or easier.
 
 > [!IMPORTANT]
-> Ключевые сведения, необходимые пользователям для достижения цели.
+> Key information necessary for users to achieve their goal.
 
 > [!WARNING]
-> Срочная информация, требующая немедленного внимания пользователя во избежание проблем.
+> Urgent information requiring the user's immediate attention to avoid problems.
 
 > [!CAUTION]
-> Сообщает о рисках или негативных последствиях определенных действий.
+> Indicates risks or negative consequences of certain actions.
 
-*Документ создан для демонстрации возможностей Markdown Editor (PyQt6)*
+*Document created to demonstrate the capabilities of Markdown Editor (PyQt6)*

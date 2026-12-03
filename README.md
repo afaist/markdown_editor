@@ -8,8 +8,13 @@ A simple and functional Markdown editor with real-time preview and LaTeX formula
 
 Markdown Editor is a desktop application for creating and editing Markdown documents with instant preview. It supports inline and block LaTeX formulas via MathJax, multiple themes, HTML and PDF export, GitHub Callouts, strikethrough text, task lists, and numerous formatting tools.
 
-**Version:** 1.1.2  
+**Version:** 1.2.0  
 **Technologies:** Python 3.12+, PyQt6, QtWebEngine, MathJax, Python-Markdown, Prism.js
+
+## 📝 Examples
+
+- [examples.md](examples.md) — English version with all Markdown features, LaTeX formulas, code blocks, tables, callouts, and more
+- [examples.ru.md](examples.ru.md) — Русская версия с примерами всех возможностей редактора
 
 ## ✨ Features
 

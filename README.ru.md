@@ -8,8 +8,13 @@
 
 Markdown Editor — это desktop-приложение для создания и редактирования документов в формате Markdown с мгновенным предпросмотром. Поддерживает встроенные и блочные LaTeX-формулы через библиотеку MathJax, несколько тем оформления, экспорт в HTML и PDF, GitHub Callouts, зачёркнутый текст, списки задач и множество инструментов форматирования.
 
-**Версия:** 1.1.2  
+**Версия:** 1.2.0  
 **Технологии:** Python 3.12+, PyQt6, QtWebEngine, MathJax, Python-Markdown, Prism.js
+
+## 📝 Примеры
+
+- [examples.md](examples.md) — English version with examples of all editor features
+- [examples.ru.md](examples.ru.md) — Русская версия с примерами всех возможностей редактора
 
 ## ✨ Особенности
 

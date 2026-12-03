@@ -38,6 +38,7 @@ project/
 # Generated files
 *.md
 !examples.md
+!examples.ru.md
 !README.ru.md
 *.html
 *.pdf
