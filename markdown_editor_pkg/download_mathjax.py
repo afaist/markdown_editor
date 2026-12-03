@@ -35,8 +35,12 @@ def download_file(url: str, destination: str) -> None:
 
 
 def main() -> None:
-    """Загрузить MathJax из CDN в локальную папку mathjax/."""
-    version = "3"
+    """Загрузить MathJax из CDN в локальную папку mathjax/.
+
+    Note: pinned to 3.1.4 — the last known working version.
+    Versions 3.2.x and 4.x have breaking changes in the module system.
+    """
+    version = "3.1.4"
     base_url = f"https://cdn.jsdelivr.net/npm/mathjax@{version}/es5"
 
     script_dir = os.path.dirname(os.path.abspath(__file__))
