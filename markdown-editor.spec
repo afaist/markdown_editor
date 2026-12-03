@@ -19,6 +19,9 @@ hiddenimports = [
 tmp_ret = collect_all('markdown_editor_pkg')
 datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 
+# Remove unused mathjax file (tex-mml-chtml.js replaced by tex-chtml-full.js)
+datas = [(s, d) for s, d in datas if "tex-mml-chtml.js" not in s]
+
 # Explicitly collect themes_data files (PyInstaller collect_all may miss them)
 themes_data_dir = Path("markdown_editor_pkg/themes_data")
 if themes_data_dir.is_dir():
