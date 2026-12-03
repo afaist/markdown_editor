@@ -33,11 +33,11 @@ for root, dirs, files in os.walk('markdown_editor_pkg/prism'):
         dst = os.path.relpath(os.path.dirname(src), 'markdown_editor_pkg')
         datas.append((src, os.path.join('markdown_editor_pkg', dst)))
 
-for root, dirs, files in os.walk('markdown_editor_pkg/mathjax'):
-    for f in files:
-        src = os.path.join(root, f)
-        dst = os.path.relpath(os.path.dirname(src), 'markdown_editor_pkg')
-        datas.append((src, os.path.join('markdown_editor_pkg', dst)))
+# Only include tex-chtml-full.js (used by markdown_renderer._read_mathjax_lib)
+for fname in ('tex-chtml-full.js',):
+    src = os.path.join('markdown_editor_pkg', 'mathjax', fname)
+    if os.path.isfile(src):
+        datas.append((src, 'markdown_editor_pkg/mathjax'))
 
 # Collect ALL PyQt6 files (submodules + binaries including Qt plugins)
 tmp_ret = collect_all('PyQt6')

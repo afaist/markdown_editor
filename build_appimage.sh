@@ -109,23 +109,19 @@ except Exception:
     local orig_bin="$appimage_dir/${app_name}.appdir/usr/bin/${app_name}"
     if [ -f "$orig_bin" ]; then
         mv "$orig_bin" "${orig_bin}.bin"
-        # Обёртка использует readlink -f для определения пути к AppImage.
-        # Бинарник всегда в usr/bin/ относительно AppImage root.
         cat > "$orig_bin" << WRAPPER
 #!/bin/bash
 # Обёртка для предотвращения конфликтов системных GIO/GVFS модулей
-# LD_PRELOAD перехватывает dlopen/g_module_open и блокирует загрузку GIO-модулей
-# GIO_USE_VFS=local — не загружать GVFS бэкенды
-# GIO_EXTRA_MODULES="" — отключить GIO-модули Qt
-# QT_QPA_PLATFORMTHEME=none — отключить тему интеграции (GTK/Qt конфликт)
 export GIO_USE_VFS=local
 export GIO_EXTRA_MODULES=""
 export QT_QPA_PLATFORMTHEME=none
 export QT_QPA_PLATFORM=xcb
-# readlink -f разрешает символьную ссылку AppRun -> usr/bin/\${app_name}
-# и даёт путь к реальному скрипту в usr/bin/
+# QTWEBENGINE_RESOURCES_PATH — icudtl.dat, qtwebengine_resources.pak
+# QTWEBENGINE_LOCALES_PATH   — qtwebengine_locales/
+# Каталоги находятся в usr/lib/qt6/ (копируются из PyQt6.Qt/lib)
 _SCRIPT_DIR="\$(cd "\$(dirname "\$(readlink -f "\$0")")" && pwd)"
-# libgio_preload.so и ${app_name}.bin всегда лежат в одном каталоге
+export QTWEBENGINE_RESOURCES_PATH="\${_SCRIPT_DIR}/../lib/qt6"
+export QTWEBENGINE_LOCALES_PATH="\${_SCRIPT_DIR}/../lib/qt6"
 export LD_PRELOAD="\${_SCRIPT_DIR}/libgio_preload.so"
 exec "\${_SCRIPT_DIR}/${app_name}.bin" "\$@"
 WRAPPER
