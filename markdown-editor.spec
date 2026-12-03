@@ -85,6 +85,7 @@ if locales_dir.is_dir():
 runtime_hooks = [
     str(Path("runtime_hook_gio.py")),
     str(Path("runtime_hook_qt_plugins.py")),
+    str(Path("runtime_hook_qtwebengine_paths.py")),
 ]
 
 

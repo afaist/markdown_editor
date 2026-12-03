@@ -117,11 +117,11 @@ export GIO_EXTRA_MODULES=""
 export QT_QPA_PLATFORMTHEME=none
 export QT_QPA_PLATFORM=xcb
 # QTWEBENGINE_RESOURCES_PATH — icudtl.dat, qtwebengine_resources.pak
-# QTWEBENGINE_LOCALES_PATH   — qtwebengine_locales/
-# Каталоги находятся в usr/lib/qt6/ (копируются из PyQt6.Qt/lib)
+# QTWEBENGINE_LOCALES_PATH   — qtwebengine_locales/ (директория с en-US.pak)
+# Структура: usr/lib/qt6/resources/ и usr/lib/qt6/translations/qtwebengine_locales/
 _SCRIPT_DIR="\$(cd "\$(dirname "\$(readlink -f "\$0")")" && pwd)"
-export QTWEBENGINE_RESOURCES_PATH="\${_SCRIPT_DIR}/../lib/qt6"
-export QTWEBENGINE_LOCALES_PATH="\${_SCRIPT_DIR}/../lib/qt6"
+export QTWEBENGINE_RESOURCES_PATH="\${_SCRIPT_DIR}/../lib/qt6/resources"
+export QTWEBENGINE_LOCALES_PATH="\${_SCRIPT_DIR}/../lib/qt6/translations/qtwebengine_locales"
 export LD_PRELOAD="\${_SCRIPT_DIR}/libgio_preload.so"
 exec "\${_SCRIPT_DIR}/${app_name}.bin" "\$@"
 WRAPPER
@@ -189,6 +189,16 @@ if qt6_qml.exists():
 qt6_trans = pyqt6_base / "Qt" / "translations"
 if qt6_trans.exists():
     shutil.copytree(qt6_trans, qt_lib_dir / "translations", dirs_exist_ok=True)
+
+# Qt6 translations (qtwebengine_locales) — PyQt6 >= 6.8
+qt6_trans6 = pyqt6_base / "Qt6" / "translations"
+if qt6_trans6.exists():
+    shutil.copytree(qt6_trans6, qt_lib_dir / "translations", dirs_exist_ok=True)
+
+# Qt6 resources (icudtl.dat, qtwebengine_resources.pak, etc.) — PyQt6 >= 6.8
+qt6_resources = pyqt6_base / "Qt6" / "resources"
+if qt6_resources.exists():
+    shutil.copytree(qt6_resources, qt_lib_dir / "resources", dirs_exist_ok=True)
 
 # Qt bin (icudtl.dat, etc.)
 qt6_bin = pyqt6_base / "Qt" / "bin"
