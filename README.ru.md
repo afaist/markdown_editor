@@ -97,7 +97,7 @@ tar -xzf markdown-editor-linux-x86_64.tar.gz
 cd markdown-editor
 ```
 
-3. **Запустите** приложение:
+1. **Запустите** приложение:
 
 ```bash
 ./markdown-editor
@@ -532,7 +532,7 @@ python -m markdown_editor_pkg.i18n_build all
 pytest tests/ -v
 ```
 
-2. **Создайте новый тег версии**:
+1. **Создайте новый тег версии**:
 
 ```bash
 # Проверить текущие теги
@@ -545,7 +545,7 @@ git tag v1.0.4
 git push origin main --tags
 ```
 
-3. **GitHub Actions** автоматически:
+1. **GitHub Actions** автоматически:
    - Соберёт бинарные файлы для Linux и Windows с помощью PyInstaller
    - Создаст GitHub Release с артефактами сборки
    - Сгенерирует заметки к релизу автоматически

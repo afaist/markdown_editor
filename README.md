@@ -97,7 +97,7 @@ tar -xzf markdown-editor-linux-x86_64.tar.gz
 cd markdown-editor
 ```
 
-3. **Run** the application:
+1. **Run** the application:
 
 ```bash
 ./markdown-editor
@@ -532,7 +532,7 @@ Releases are created using Git tags and automated via GitHub Actions.
 pytest tests/ -v
 ```
 
-2. **Update the version tag**:
+1. **Update the version tag**:
 
 ```bash
 # Check current tag
@@ -545,7 +545,7 @@ git tag v1.0.4
 git push origin main --tags
 ```
 
-3. **GitHub Actions** will automatically:
+1. **GitHub Actions** will automatically:
    - Build binaries for Linux and Windows using PyInstaller
    - Create a GitHub Release with the build artifacts
    - Generate release notes automatically
@@ -640,7 +640,8 @@ python markdown_editor_pkg/download_prism.py
 
 ## 📄 License
 
-MIT 
+MIT
+
 ## 👤 Author
 
 Alexander Zinovev (<afaist@gmail.com>)
