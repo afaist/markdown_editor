@@ -3,23 +3,42 @@
 from __future__ import annotations
 
 import logging
-from importlib import resources
+import os
+import sys
 
 logger = logging.getLogger(__name__)
 
 
-def _read_theme_file(package: str, filename: str) -> str:
-    """Read a theme file from the themes_data package.
+def _get_themes_data_dir() -> str:
+    """Get the themes_data directory path, working in both dev and frozen mode."""
+    if getattr(sys, "frozen", False):
+        # PyInstaller onedir: files are next to the executable
+        if hasattr(sys, "_MEIPASS"):
+            # onefile: extracted temp directory
+            base = sys._MEIPASS
+        else:
+            base = os.path.dirname(sys.executable)
+        return os.path.join(base, "markdown_editor_pkg", "themes_data")
+    # Development mode
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "themes_data")
 
-    Uses importlib.resources for reliable loading in both normal Python
-    and PyInstaller frozen mode (AppImage).
+
+def _read_theme_file(filename: str) -> str:
+    """Read a theme file from themes_data/.
+
+    Args:
+        filename: Name of the file in themes_data/.
+
+    Returns:
+        File content as string, or empty string on failure.
     """
+    themes_dir = _get_themes_data_dir()
+    filepath = os.path.join(themes_dir, filename)
     try:
-        pkg = resources.files(package)
-        content = pkg.joinpath(filename).read_text(encoding="utf-8")
-        return content
+        with open(filepath, encoding="utf-8") as f:
+            return f.read()
     except Exception:
-        logger.warning("Failed to read theme file: %s/%s", package, filename)
+        logger.warning("Failed to read theme file: %s", filename)
         return ""
 
 
@@ -30,8 +49,6 @@ def load_preview_themes() -> dict[str, str]:
         Dictionary mapping theme names to their CSS content.
     """
     themes: dict[str, str] = {}
-    package = "markdown_editor_pkg.themes_data"
-
     mapping = [
         ("light", "preview_light.css"),
         ("dark", "preview_dark.css"),
@@ -44,12 +61,12 @@ def load_preview_themes() -> dict[str, str]:
     ]
 
     for theme_name, filename in mapping:
-        css = _read_theme_file(package, filename)
+        css = _read_theme_file(filename)
         if css:
             themes[theme_name] = css
 
     if not themes:
-        logger.error("No preview themes loaded from %s", package)
+        logger.error("No preview themes loaded from themes_data/")
     else:
         logger.info("Loaded %d preview themes: %s", len(themes), list(themes.keys()))
 
@@ -63,8 +80,6 @@ def load_editor_themes() -> dict[str, str]:
         Dictionary mapping theme names to their QSS content.
     """
     themes: dict[str, str] = {}
-    package = "markdown_editor_pkg.themes_data"
-
     mapping = [
         ("light", "editor_light.qss"),
         ("dark", "editor_dark.qss"),
@@ -77,12 +92,12 @@ def load_editor_themes() -> dict[str, str]:
     ]
 
     for theme_name, filename in mapping:
-        qss = _read_theme_file(package, filename)
+        qss = _read_theme_file(filename)
         if qss:
             themes[theme_name] = qss
 
     if not themes:
-        logger.error("No editor themes loaded from %s", package)
+        logger.error("No editor themes loaded from themes_data/")
     else:
         logger.info("Loaded %d editor themes: %s", len(themes), list(themes.keys()))
 
