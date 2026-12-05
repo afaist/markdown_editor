@@ -173,6 +173,24 @@ class MarkdownValidator:
 
         return in_latex
 
+    def _strip_latex(self, text: str) -> str:
+        """Убирает весь LaTeX (inline $...$ и block $$...$$) из текста.
+
+        Возвращает текст с заменёнными формулами на пробелы, чтобы
+        валидатор не реагировал на _ и * внутри математики.
+
+        Args:
+            text: Markdown-текст.
+
+        Returns:
+            Текст без LaTeX-формул.
+        """
+        # Block LaTeX: $$...$$ (multiline-safe)
+        text = re.sub(r"\$\$[\s\S]*?\$\$", " ", text)
+        # Inline LaTeX: $...$ (single line only)
+        text = re.sub(r"\$[^$\n]+\$", " ", text)
+        return text
+
     def _check_unclosed_inline_formatting(self, lines: list[str], report: ValidationReport) -> None:
         """Проверка незакрытых inline-форматов: **_, __/, ~~/, `."""
         for i, line in enumerate(lines, start=1):
@@ -182,22 +200,22 @@ class MarkdownValidator:
             # Пропускаем строки внутри блочного LaTeX $$...$$
             if self._is_inside_latex_block(lines, i - 1):
                 continue
-            # Пропускаем строки, содержащие маркеры $$
-            if "$$" in line:
-                continue
+
+            # Убираем LaTeX из строки перед проверкой маркеров
+            cleaned_line = self._strip_latex(line)
 
             # Проверка одиночных `
-            self._check_unmatched_backticks(line, i, report)
+            self._check_unmatched_backticks(cleaned_line, i, report)
             # Проверка ** (bold)
-            self._check_unmatched_markers(line, i, report, "**", "bold")
+            self._check_unmatched_markers(cleaned_line, i, report, "**", "bold")
             # Проверка __ (bold alt)
-            self._check_unmatched_markers(line, i, report, "__", "bold (__)")
+            self._check_unmatched_markers(cleaned_line, i, report, "__", "bold (__)")
             # Проверка ~~ (strikethrough)
-            self._check_unmatched_markers(line, i, report, "~~", "strikethrough")
+            self._check_unmatched_markers(cleaned_line, i, report, "~~", "strikethrough")
             # Проверка одиночных * (italic)
-            self._check_unmatched_markers(line, i, report, "*", "italic (*)")
+            self._check_unmatched_markers(cleaned_line, i, report, "*", "italic (*)")
             # Проверка одиночных _ (italic alt)
-            self._check_unmatched_markers(line, i, report, "_", "italic (_)")
+            self._check_unmatched_markers(cleaned_line, i, report, "_", "italic (_)")
 
     def _check_unmatched_backticks(
         self, line: str, line_num: int, report: ValidationReport
@@ -316,8 +334,11 @@ class MarkdownValidator:
             if self._is_inside_latex_block(lines, i - 1):
                 continue
 
+            # Убираем LaTeX перед проверкой
+            cleaned_line = self._strip_latex(line)
+
             # Считаем [ и ] (без учёта ![])
-            text_only = re.sub(r"!\[", "__IMG__", line)
+            text_only = re.sub(r"!\[", "__IMG__", cleaned_line)
             open_count = text_only.count("[")
             close_count = text_only.count("]")
 
@@ -439,8 +460,11 @@ class MarkdownValidator:
             if self._is_inside_latex_block(lines, i - 1):
                 continue
 
+            # Убираем LaTeX перед проверкой
+            cleaned_line = self._strip_latex(line)
+
             # Находим HTML-теги
-            for match in re.finditer(r"<(/?)(\w+)([^>]*)/?>", line):
+            for match in re.finditer(r"<(/?)(\w+)([^>]*)/?>", cleaned_line):
                 is_closing = bool(match.group(1))
                 tag_name = match.group(2).lower()
 
