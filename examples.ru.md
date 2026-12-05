@@ -97,7 +97,6 @@ def hello(name: str = "World") -> str:
     """Приветственная функция."""
     return f"Hello, {name}!"
 
-
 class Calculator:
     def __init__(self):
         self.result = 0
@@ -108,7 +107,6 @@ class Calculator:
 
     def clear(self) -> None:
         self.result = 0
-
 
 calc = Calculator()
 calc.add(10)
@@ -272,14 +270,14 @@ $$
 $$
 
 $$
-A = \begin{pmatrix} 
-  a_{11} & a_{12} \\ 
-  a_{21} & a_{22} 
+A = \begin{pmatrix}
+  a_{11} & a_{12} \\
+  a_{21} & a_{22}
 \end{pmatrix}, \qquad
 
-|x| = \begin{cases} 
-  x, & \text{если } x \geqslant 0 \\ 
-  -x, & \text{если } x < 0 
+|x| = \begin{cases}
+  x, & \text{если } x \geqslant 0 \\
+  -x, & \text{если } x < 0
 \end{cases}
 $$
 
@@ -289,7 +287,7 @@ $$
 $$
 \definecolor{myblue}{RGB}{30, 114, 178}
 
-\textcolor{red}{a^2} + \textcolor{myblue}{b^2} = 
+\textcolor{red}{a^2} + \textcolor{myblue}{b^2} =
 \fcolorbox{ForestGreen}{Apricot}{c+b}
 $$
 
@@ -302,10 +300,8 @@ x + \bcancel{y} - \bcancel{y} = x, \qquad
 \cancelto{0}{\lim_{x \to \infty} \frac{1}{x}}
 $$
 
-
 ### Пакет `physics` — Производные, векторы и скобки
 Сокращённый синтаксис для математического анализа, векторной алгебры и квантовой механики:
-
 
 $$\require{physics} \dv{f}{x}, \quad \pdv{u}{t},
  \quad \grad \phi, \quad \div \vb{E}, \quad \curl \vb{B}$$
@@ -408,7 +404,6 @@ $$x_{1,2} = \frac{-b \pm \sqrt{D}}{2a}$$
 ```python
 import math
 
-
 def solve_quadratic(a, b, c):
     """Решает квадратное уравнение ax^2 + bx + c = 0."""
     D = b**2 - 4 * a * c
@@ -422,7 +417,6 @@ def solve_quadratic(a, b, c):
         return x
     else:
         return None  # Действительных корней нет
-
 
 # Пример
 roots = solve_quadratic(2, -5, 2)
