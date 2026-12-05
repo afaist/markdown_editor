@@ -223,6 +223,13 @@ class HelpHandler:
                 ],
             ),
             (
+                tr("Fix"),
+                [
+                    (tr("Fix All"), "Ctrl+Shift+F"),
+                    (tr("Remove Trailing Whitespace"), "Ctrl+Shift+K"),
+                ],
+            ),
+            (
                 tr("LaTeX"),
                 [
                     (tr("Inline ($...$)"), "Ctrl+L"),

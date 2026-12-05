@@ -8,7 +8,7 @@ A simple and functional Markdown editor with real-time preview and LaTeX formula
 
 Markdown Editor is a desktop application for creating and editing Markdown documents with instant preview. It supports inline and block LaTeX formulas via MathJax, multiple themes, HTML and PDF export, GitHub Callouts, strikethrough text, task lists, and numerous formatting tools.
 
-**Version:** 1.2.0  
+**Version:** 1.2.1  
 **Technologies:** Python 3.12+, PyQt6, QtWebEngine, MathJax, Python-Markdown, Prism.js
 
 ## 📝 Examples
@@ -42,7 +42,7 @@ Markdown Editor is a desktop application for creating and editing Markdown docum
 - 🖥️ **Resource Path Resolution** — correct resource path handling (mathjax/, prism/) in both development mode and PyInstaller-built binary
 - 😀 **Emoji Picker** — searchable emoji picker with categories and grid display, accessible via toolbar
 - 📏 **Line Numbers** — toggleable line numbers in the editor, rendered in a dedicated left panel
-- ✅ **Markdown Validation** — syntax validation with detailed error/warning/info report dialog
+- ✅ **Markdown Validation** — syntax validation with detailed error/warning/info report dialog, colored severity levels, and auto-fix suggestions
 - 🖥️ **QPlainTextEdit** — editor based on QPlainTextEdit for better performance with large files and native line number support
 
 ## 🚀 Installation
@@ -205,6 +205,11 @@ All formatting tools with hotkeys are available in the **Markdown** menu:
 - Table (`Ctrl+Shift+Tab`)
 - HTML comment (`Ctrl+Shift+/`)
 
+**Fix**:
+
+- **Fix All** (`Ctrl+Shift+F`) — removes leading blank lines, trailing whitespace, and excessive blank lines
+- **Remove Trailing Whitespace** (`Ctrl+Shift+K`)
+
 #### Menus
 
 **File:**
@@ -252,6 +257,20 @@ All formatting tools with hotkeys are available in the **Markdown** menu:
 - **Export to PDF**: **Export to PDF** button on the toolbar or menu **File → Export to PDF**
 - **PDF Export Settings**: menu **File → PDF Export Settings** — enable/disable headers, header and footer text, automatic page numbering
 
+#### Validation
+
+The editor validates Markdown syntax in real-time. Click the validation indicator in the status bar to see details:
+
+- **Errors** (red) — leading blank lines at start of file
+- **Warnings** (yellow) — unclosed formatting markers, mixed list markers
+- **Info** (green) — trailing whitespace, multiple consecutive blank lines, unclosed HTML tags
+
+**Auto-fix**: Menu **Markdown → Fix → Fix All** (`Ctrl+Shift+F`) removes all fixable issues at once:
+- Leading blank lines at start of file
+- Trailing whitespace on every line
+- More than one consecutive blank line (reduces to one)
+- Trailing blank lines at end of file
+
 ### Hotkeys
 
 | Keys | Action |
@@ -273,6 +292,8 @@ All formatting tools with hotkeys are available in the **Markdown** menu:
 | `Ctrl + +` | Increase font |
 | `Ctrl + -` | Decrease font |
 | `Ctrl + 0` | Reset font |
+| `Ctrl + Shift + F` | Fix All |
+| `Ctrl + Shift + K` | Remove Trailing Whitespace |
 
 ## 🏗️ Architecture
 
