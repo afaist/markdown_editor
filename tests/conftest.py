@@ -21,10 +21,10 @@ os.environ["QTWEBENGINE_DIR_PATH"] = _temp_storage
 os.environ["QTWEBENGINE_PACKAGES_PATH"] = _temp_storage
 os.environ["QTWEBENGINE_CACHE_PATH"] = _temp_storage
 
-# Import QtWebEngineWidgets first to satisfy Qt requirements
+
 # Import QApplication after QtWebEngineWidgets
-from PyQt6.QtWebEngineWidgets import QWebEngineView  # noqa: F401
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWebEngineWidgets import QWebEngineView  # noqa: E402, F401
+from PyQt6.QtWidgets import QApplication  # noqa: E402
 
 # Create a single QApplication instance for all tests
 qt_app: QApplication | None = QApplication.instance()
@@ -32,7 +32,7 @@ if qt_app is None:
     qt_app = QApplication(sys.argv)
 
 
-import pytest
+import pytest  # noqa: E402
 
 
 @pytest.fixture(scope="session")
@@ -54,6 +54,9 @@ def markdown_editor():
     # Stop all timers before cleanup
     editor.auto_save_timer.stop()
     editor.preview_timer.stop()
+    # Clear text and reset dirty flag to prevent save dialog on close
+    editor.editor.setPlainText("")
+    editor.is_dirty = False
 
 
 @pytest.fixture

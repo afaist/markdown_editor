@@ -11,6 +11,8 @@ class TestPdfHeaders:
         self.editor.setWindowTitle("Test Editor")
 
     def teardown_method(self):
+        self.editor.is_dirty = False
+        self.editor.editor.setPlainText("")
         self.editor.close()
 
     def test_render_with_headers(self):

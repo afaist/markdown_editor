@@ -11,6 +11,8 @@ class TestMarkdownRender:
         self.editor.setWindowTitle("Test Editor")
 
     def teardown_method(self):
+        self.editor.is_dirty = False
+        self.editor.editor.setPlainText("")
         self.editor.close()
 
     def test_simple_render(self):

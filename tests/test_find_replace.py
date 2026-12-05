@@ -71,6 +71,8 @@ class TestFindReplaceDialog:
             # Или, лучше, я изменю test_find_text на использование простого QTextEdit.
 
         finally:
+            editor.editor.setPlainText("")
+            editor.is_dirty = False
             editor.close()
 
     def test_find_text(self):

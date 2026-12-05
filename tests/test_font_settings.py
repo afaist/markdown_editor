@@ -57,6 +57,8 @@ class TestFontSettings:
         assert editor.font_combo is not None
         assert editor.font_combo.count() > 0
         assert editor.font_combo.currentText() == "Consolas"
+        editor.editor.setPlainText("")
+        editor.is_dirty = False
         editor.close()
 
     def test_font_increase_decrease_buttons_exist(self):
@@ -65,6 +67,8 @@ class TestFontSettings:
         assert editor.font_increase_btn is not None
         assert editor.font_decrease_btn is not None
         assert editor.font_size_label is not None
+        editor.editor.setPlainText("")
+        editor.is_dirty = False
         editor.close()
 
     def test_font_increase_decrease_in_editor(self):
@@ -75,6 +79,8 @@ class TestFontSettings:
         assert editor.theme_manager.font_size == initial_size + 1
         editor._decrease_font()
         assert editor.theme_manager.font_size == initial_size
+        editor.editor.setPlainText("")
+        editor.is_dirty = False
         editor.close()
 
     def test_reset_font_in_editor(self):
@@ -87,4 +93,6 @@ class TestFontSettings:
         assert editor.theme_manager.font_family == "Consolas"
         assert editor.theme_manager.font_size == 11
         assert editor.font_combo.currentText() == "Consolas"
+        editor.editor.setPlainText("")
+        editor.is_dirty = False
         editor.close()
