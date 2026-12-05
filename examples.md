@@ -467,16 +467,11 @@ used in physics, engineering, and economics.
 
 Footnotes allow you to add notes and references without breaking the flow of the text.[^1]
 
-Here's an example with a longer footnote that includes multiple paragraphs and even a code block.[^2]
+Here's an example with a longer footnote that includes multiple paragraphs.[^2]
 
 [^1]: This is a simple footnote reference. It appears at the bottom of the page.
 [^2]: This is a more complex footnote with multiple paragraphs.
 
-    The second paragraph can contain various elements like **bold text**, *italics*, or `code`.
-
-    ```python
-    def example():
-        print("Code blocks work in footnotes too!")
-    ```
+    The second paragraph can contain various elements like **bold text**, *italics*, or `inline code`.
 
 *Document created to demonstrate the capabilities of Markdown Editor (PyQt6)*
