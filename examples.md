@@ -272,14 +272,14 @@ $$
 $$
 
 $$
-A = \begin{pmatrix} 
-  a_{11} & a_{12} \\ 
-  a_{21} & a_{22} 
+A = \begin{pmatrix}
+  a_{11} & a_{12} \\
+  a_{21} & a_{22}
 \end{pmatrix}, \qquad
 
-|x| = \begin{cases} 
-  x, & \text{if } x \geqslant 0 \\ 
-  -x, & \text{if } x < 0 
+|x| = \begin{cases}
+  x, & \text{if } x \geqslant 0 \\
+  -x, & \text{if } x < 0
 \end{cases}
 $$
 
@@ -289,7 +289,7 @@ Define custom colors via HEX and use the `dvipsnames` palette:
 $$
 \definecolor{myblue}{RGB}{30, 114, 178}
 
-\textcolor{red}{a^2} + \textcolor{myblue}{b^2} = 
+\textcolor{red}{a^2} + \textcolor{myblue}{b^2} =
 \fcolorbox{ForestGreen}{Apricot}{c+b}
 $$
 
