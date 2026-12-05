@@ -44,3 +44,31 @@
         .callout-important { border-color: #8957e5; background-color: #2a1a3a; color: #c9d1d9; }
         .callout-warning { border-color: #9e6a03; background-color: #2a2510; color: #c9d1d9; }
         .callout-caution { border-color: #f85149; background-color: #2a1a1a; color: #c9d1d9; }
+
+        /* Footnotes */
+        .footnote {
+            margin-top: 2em;
+            padding-top: 1em;
+            border-top: 1px solid #30363d;
+            font-size: 0.9em;
+            color: #8b949e;
+        }
+        .footnote ol {
+            margin: 0;
+            padding-left: 2em;
+        }
+        .footnote li {
+            margin-bottom: 0.5em;
+        }
+        .footnote p {
+            display: inline;
+        }
+        .footnote-backref {
+            font-weight: bold;
+            color: #58a6ff;
+            text-decoration: none;
+            margin-left: 0.5em;
+        }
+        .footnote-backref:hover {
+            text-decoration: underline;
+        }

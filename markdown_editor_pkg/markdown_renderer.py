@@ -219,6 +219,7 @@ class MarkdownRenderer:
                 "markdown.extensions.fenced_code",
                 "markdown.extensions.tables",
                 "markdown.extensions.toc",
+                "markdown.extensions.footnotes",
             ]
         )
         return str(md.convert(text))
