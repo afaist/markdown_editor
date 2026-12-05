@@ -63,6 +63,27 @@ class TestValidationReport:
         assert "Warnings: 1" in report.summary
         assert "Info: 1" in report.summary
 
+    def test_summary_html_colors(self):
+        """summary_html содержит цветные части."""
+        report = ValidationReport(
+            issues=[
+                MarkdownIssue(severity="error", message="e1"),
+                MarkdownIssue(severity="warning", message="w1"),
+                MarkdownIssue(severity="info", message="i1"),
+            ]
+        )
+        html = report.summary_html
+        assert "color: #e53935" in html
+        assert "color: #fdd835" in html
+        assert "color: #43a047" in html
+
+    def test_summary_html_only_info(self):
+        """summary_html с только информацией — зелёный."""
+        report = ValidationReport(issues=[MarkdownIssue(severity="info", message="i1")])
+        html = report.summary_html
+        assert "color: #43a047" in html
+        assert "Info:" in html
+
 
 class TestUnclosedCodeBlocks:
     """Тесты проверки незакрытых блоков кода."""
@@ -246,12 +267,14 @@ class TestTrailingWhitespace:
         assert len(trailing) == 0
 
     def test_with_trailing_whitespace(self):
-        """Есть завершающие пробелы."""
+        """Есть завершающие пробелы — по одной проблеме на строку."""
         text = "line 1   \nline 2\nline 3  "
         report = MarkdownValidator().validate(text)
         info_issues = [i for i in report.issues if i.severity == "info"]
         trailing = [i for i in info_issues if "trailing" in i.message.lower()]
-        assert len(trailing) >= 1
+        assert len(trailing) == 2  # строки 1 и 3
+        assert trailing[0].line == 1
+        assert trailing[1].line == 3
 
 
 class TestMultipleBlankLines:
@@ -264,12 +287,33 @@ class TestMultipleBlankLines:
         blank_issues = [i for i in report.issues if "blank" in i.message.lower()]
         assert len(blank_issues) == 0
 
+    def test_one_consecutive_blank(self):
+        """Одна пустая строка — допустимо."""
+        text = "line 1\n\nline 2"
+        report = MarkdownValidator().validate(text)
+        blank_issues = [i for i in report.issues if "consecutive" in i.message.lower()]
+        assert len(blank_issues) == 0
+
+    def test_two_consecutive_blanks(self):
+        """Две пустые строки подряд — ошибка."""
+        text = "line 1\n\n\nline 2"
+        report = MarkdownValidator().validate(text)
+        blank_issues = [i for i in report.issues if "consecutive" in i.message.lower()]
+        assert len(blank_issues) >= 1
+
     def test_three_consecutive_blanks(self):
         """Три пустые строки подряд."""
         text = "line 1\n\n\n\nline 2"
         report = MarkdownValidator().validate(text)
-        blank_issues = [i for i in report.issues if "blank" in i.message.lower()]
+        blank_issues = [i for i in report.issues if "consecutive" in i.message.lower()]
         assert len(blank_issues) >= 1
+
+    def test_multiple_groups_of_blanks(self):
+        """Несколько групп пустых строк — все отчёты."""
+        text = "a\n\n\nb\n\nc\n\n\n\nd"
+        report = MarkdownValidator().validate(text)
+        blank_issues = [i for i in report.issues if "consecutive" in i.message.lower()]
+        assert len(blank_issues) == 2  # группа из 2 и группа из 3
 
 
 class TestTableAlignment:
@@ -496,6 +540,20 @@ class TestDetailsText:
         assert "⚠" in text
         assert "ℹ" in text
 
+    def test_details_html_colors(self):
+        """Проверка цветов в details_html."""
+        report = ValidationReport(
+            issues=[
+                MarkdownIssue(severity="error", message="err"),
+                MarkdownIssue(severity="warning", message="warn"),
+                MarkdownIssue(severity="info", message="info"),
+            ]
+        )
+        html = report.details_html
+        assert "color: #e53935" in html  # error — красный
+        assert "color: #fdd835" in html  # warning — жёлтый
+        assert "color: #43a047" in html  # info — зелёный
+
 
 class TestValidationLabel:
     """Тесты для ValidationLabel."""
@@ -526,3 +584,223 @@ class TestValidationLabel:
         label._validation_report = report
         assert label._validation_report is report
         assert label._validation_report.error_count == 1
+
+
+class TestLeadingBlankLines:
+    """Тесты проверки пустых строк в начале файла."""
+
+    def test_no_leading_blank_lines(self):
+        """Нет пустых строк в начале."""
+        text = "# Title\n\nContent here"
+        report = MarkdownValidator().validate(text)
+        leading = [i for i in report.issues if "leading blank" in i.message.lower()]
+        assert len(leading) == 0
+        assert report.is_valid is True
+
+    def test_one_leading_blank_line(self):
+        """Одна пустая строка в начале."""
+        text = "\n# Title\n\nContent"
+        report = MarkdownValidator().validate(text)
+        leading = [i for i in report.issues if "leading blank" in i.message.lower()]
+        assert len(leading) >= 1
+        assert leading[0].severity == "error"
+        assert report.is_valid is False
+
+    def test_multiple_leading_blank_lines(self):
+        """Несколько пустых строк в начале."""
+        text = "\n\n\n\n# Title"
+        report = MarkdownValidator().validate(text)
+        leading = [i for i in report.issues if "leading blank" in i.message.lower()]
+        assert len(leading) >= 1
+        # Проверяем что count в сообщении = 4
+        assert "4" in leading[0].message
+
+    def test_leading_blank_with_trailing_whitespace(self):
+        """Пустые строки в начале + завершающие пробелы."""
+        text = "\n\nline with trailing   \nmore text"
+        report = MarkdownValidator().validate(text)
+        leading = [i for i in report.issues if "leading blank" in i.message.lower()]
+        trailing = [
+            i for i in report.issues if i.severity == "info" and "trailing" in i.message.lower()
+        ]
+        assert len(leading) >= 1
+        assert len(trailing) >= 1
+
+
+class TestFixLeadingBlankLines:
+    """Тесты исправления пустых строк в начале файла."""
+
+    def test_fix_removes_leading_blanks(self):
+        """fix() удаляет пустые строки в начале."""
+        text = "\n\n\n# Title\n\nContent"
+        result = MarkdownValidator().fix(text)
+        assert not result.startswith("\n")
+        assert result.startswith("# Title")
+
+    def test_fix_preserves_single_blank(self):
+        """fix() сохраняет одну пустую строку между элементами."""
+        text = "\n\n# Title\n\nParagraph 1\n\nParagraph 2"
+        result = MarkdownValidator().fix(text)
+        # Одна пустая строка сохраняется
+        assert "\n\nParagraph" in result
+
+    def test_fix_reduces_double_blank(self):
+        """fix() сокращает две пустые строки до одной."""
+        text = "line 1\n\n\nline 2"
+        result = MarkdownValidator().fix(text)
+        # Две пустые строки становятся одной
+        assert "line 1\n\nline 2" in result
+
+    def test_fix_reduces_triple_blank(self):
+        """fix() сокращает три пустые строки до одной."""
+        text = "line 1\n\n\n\nline 2"
+        result = MarkdownValidator().fix(text)
+        assert "line 1\n\nline 2" in result
+
+    def test_fix_empty_text(self):
+        """fix() для пустого текста."""
+        result = MarkdownValidator().fix("")
+        assert result == ""
+
+    def test_fix_only_blanks(self):
+        """fix() только пустые строки."""
+        result = MarkdownValidator().fix("\n\n\n")
+        assert result == ""
+
+    def test_fix_no_leading_blanks(self):
+        """fix() без пустых строк в начале."""
+        text = "# Title\n\nContent"
+        result = MarkdownValidator().fix(text)
+        assert result.startswith("# Title")
+
+
+class TestFixableIssues:
+    """Тесты определения исправляемых проблем."""
+
+    def test_get_fixable_leading_blanks(self):
+        """Определение исправляемых пустых строк в начале."""
+        from markdown_editor_pkg.editor_components import ValidationLabel
+
+        report = ValidationReport(
+            issues=[
+                MarkdownIssue(
+                    severity="error",
+                    message="3 leading blank line(s)",
+                    line=1,
+                    fixable=True,
+                    category="leading_blank",
+                )
+            ]
+        )
+        fixable = ValidationLabel._get_fixable_issues(report)
+        assert "Leading blank lines" in fixable
+
+    def test_get_fixable_trailing_whitespace(self):
+        """Определение исправляемых завершающих пробелов."""
+        from markdown_editor_pkg.editor_components import ValidationLabel
+
+        report = ValidationReport(
+            issues=[
+                MarkdownIssue(
+                    severity="info",
+                    message="Trailing whitespace",
+                    line=5,
+                    fixable=True,
+                    category="trailing_whitespace",
+                )
+            ]
+        )
+        fixable = ValidationLabel._get_fixable_issues(report)
+        assert "Trailing whitespace" in fixable
+
+    def test_get_fixable_multiple_blanks(self):
+        """Определение исправляемых множественных пустых строк."""
+        from markdown_editor_pkg.editor_components import ValidationLabel
+
+        report = ValidationReport(
+            issues=[
+                MarkdownIssue(
+                    severity="info",
+                    message="5 consecutive blank lines",
+                    fixable=True,
+                    category="consecutive_blank",
+                )
+            ]
+        )
+        fixable = ValidationLabel._get_fixable_issues(report)
+        assert "Multiple consecutive blank lines" in fixable
+
+    def test_get_fixable_mixed(self):
+        """Смешанные исправляемые проблемы."""
+        from markdown_editor_pkg.editor_components import ValidationLabel
+
+        report = ValidationReport(
+            issues=[
+                MarkdownIssue(
+                    severity="error",
+                    message="2 leading blank line(s)",
+                    line=1,
+                    fixable=True,
+                    category="leading_blank",
+                ),
+                MarkdownIssue(
+                    severity="info",
+                    message="Trailing whitespace",
+                    line=10,
+                    fixable=True,
+                    category="trailing_whitespace",
+                ),
+                MarkdownIssue(severity="warning", message="Unclosed bold marker"),
+            ]
+        )
+        fixable = ValidationLabel._get_fixable_issues(report)
+        assert "Leading blank lines" in fixable
+        assert "Trailing whitespace" in fixable
+        # Предупреждения не должны быть в списке
+        assert "Unclosed bold" not in fixable
+
+    def test_get_fixable_no_fixable(self):
+        """Нет исправляемых проблем."""
+        from markdown_editor_pkg.editor_components import ValidationLabel
+
+        report = ValidationReport(
+            issues=[MarkdownIssue(severity="warning", message="Unclosed bold marker")]
+        )
+        fixable = ValidationLabel._get_fixable_issues(report)
+        assert fixable == ""
+
+    def test_get_fixable_without_fixable_flag(self):
+        """fixable=False не показывает секцию."""
+        from markdown_editor_pkg.editor_components import ValidationLabel
+
+        report = ValidationReport(
+            issues=[
+                MarkdownIssue(
+                    severity="error",
+                    message="3 leading blank line(s)",
+                    line=1,
+                    fixable=False,
+                    category="leading_blank",
+                )
+            ]
+        )
+        fixable = ValidationLabel._get_fixable_issues(report)
+        assert fixable == ""
+
+    def test_get_fixable_russian_message(self):
+        """Определение исправляемых проблем с русским сообщением."""
+        from markdown_editor_pkg.editor_components import ValidationLabel
+
+        report = ValidationReport(
+            issues=[
+                MarkdownIssue(
+                    severity="error",
+                    message="4 пустых строк в начале",
+                    line=1,
+                    fixable=True,
+                    category="leading_blank",
+                )
+            ]
+        )
+        fixable = ValidationLabel._get_fixable_issues(report)
+        assert "Leading blank lines" in fixable

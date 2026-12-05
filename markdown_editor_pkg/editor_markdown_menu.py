@@ -254,6 +254,11 @@ class MarkdownMenuBuilder:
         # Fix submenu
         fix_menu = md_menu.addMenu(tr("Fix"))
         if fix_menu is not None:
+            fix_all_action = QAction(tr("Fix All"), parent)
+            fix_all_action.setShortcut(QKeySequence("Ctrl+Shift+F"))
+            fix_all_action.triggered.connect(parent.event_handler.fix_all)  # type: ignore[attr-defined]
+            fix_menu.addAction(fix_all_action)
+
             fix_ws_action = QAction(tr("Remove Trailing Whitespace"), parent)
             fix_ws_action.setShortcut(QKeySequence("Ctrl+Shift+K"))
             fix_ws_action.triggered.connect(parent.event_handler.fix_trailing_whitespace)  # type: ignore[attr-defined]

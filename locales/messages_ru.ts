@@ -888,6 +888,26 @@ LaTeX and Markdown support.</source>
         <translation>ОК</translation>
     </message>
     <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="111"/>
+        <source>These issues can be auto-fixed:</source>
+        <translation>Эти проблемы можно исправить автоматически:</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="145"/>
+        <source>- Leading blank lines</source>
+        <translation>- Пустые строки в начале</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="147"/>
+        <source>- Trailing whitespace</source>
+        <translation>- Пробелы в конце строк</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="149"/>
+        <source>- Multiple consecutive blank lines</source>
+        <translation>- Несколько пустых строк подряд</translation>
+    </message>
+    <message>
         <location filename="../markdown_editor_pkg/editor_components.py" line="480"/>
         <source>Open Recent</source>
         <translation>Недавние файлы</translation>
@@ -913,6 +933,11 @@ LaTeX and Markdown support.</source>
         <translation>Исправить</translation>
     </message>
     <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="257"/>
+        <source>Fix All</source>
+        <translation>Исправить всё</translation>
+    </message>
+    <message>
         <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="259"/>
         <source>Remove Trailing Whitespace</source>
         <translation>Удалить пробелы в конце строк</translation>
@@ -921,6 +946,16 @@ LaTeX and Markdown support.</source>
         <location filename="../markdown_editor_pkg/editor_events.py" line="198"/>
         <source>Trailing whitespace removed</source>
         <translation>Пробелы в конце строк удалены</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/markdown_validator.py" line="442"/>
+        <source>Trailing whitespace</source>
+        <translation>Пробелы в конце строки</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_events.py" line="219"/>
+        <source>All fixable issues removed</source>
+        <translation>Все исправляемые проблемы удалены</translation>
     </message>
     <!-- file_operations.py -->
     <message>
@@ -1044,6 +1079,11 @@ LaTeX and Markdown support.</source>
         <location filename="../markdown_editor_pkg/markdown_validator.py" line="451"/>
         <source>{count} consecutive blank lines</source>
         <translation>{count} подряд идущих пустых строк</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/markdown_validator.py" line="153"/>
+        <source>{count} leading blank line(s)</source>
+        <translation>{count} пустых строк в начале</translation>
     </message>
     <message>
         <location filename="../markdown_editor_pkg/markdown_validator.py" line="508"/>

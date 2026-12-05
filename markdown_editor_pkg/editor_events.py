@@ -173,10 +173,10 @@ class EventHandler:
 
         if self.editor.validation_label is not None:
             if report.is_valid:
-                self.editor.validation_label.setText(report.summary)
+                self.editor.validation_label.setText(report.summary_html)
                 self.editor.validation_label.setStyleSheet("color: #228822; font-weight: normal;")
             else:
-                self.editor.validation_label.setText(report.summary)
+                self.editor.validation_label.setText(report.summary_html)
                 self.editor.validation_label.setStyleSheet("color: #cc0000; font-weight: bold;")
 
             # Сохраняем отчёт и показываем tooltip с деталями
@@ -198,6 +198,25 @@ class EventHandler:
             if self.editor._statusbar_ref:
                 self.editor._statusbar_ref.showMessage(tr("Trailing whitespace removed"))
             # Обновляем статус файла и валидацию
+            self.editor.update_file_status()
+            self.update_validation()
+
+    def fix_all(self) -> None:
+        """Удаляет все автоматически исправляемые проблемы:
+        пустые строки в начале, завершающие пробелы,
+        более двух пустых строк подряд, пустые строки в конце."""
+        text = self.editor.editor.toPlainText()
+        if not text.strip():
+            return
+
+        validator = MarkdownValidator()
+        fixed_text = validator.fix(text)
+
+        if fixed_text != text:
+            self.set_editor_text_without_dirty(fixed_text)
+            self.editor.is_dirty = True
+            if self.editor._statusbar_ref:
+                self.editor._statusbar_ref.showMessage(tr("All fixable issues removed"))
             self.editor.update_file_status()
             self.update_validation()
 

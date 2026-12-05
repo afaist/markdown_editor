@@ -38,6 +38,7 @@ from markdown_editor_pkg.i18n import tr
 
 if TYPE_CHECKING:
     from markdown_editor_pkg.editor import MarkdownEditorPyQt
+    from markdown_editor_pkg.markdown_validator import ValidationReport
 
 
 class PreviewPage(QWebEnginePage):
@@ -97,18 +98,61 @@ class ValidationLabel(QLabel):
 
         text_edit = QTextEdit()
         text_edit.setReadOnly(True)
-        text_edit.setPlainText(report.details_text)
+        text_edit.setHtml(report.details_html)
         text_edit.setStyleSheet(
             "font-family: monospace; font-size: 11px; padding: 8px; "
             "background: #f8f8f8; border: 1px solid #ddd; border-radius: 4px;"
         )
         layout.addWidget(text_edit)
 
+        # Показываем информацию о возможности исправления
+        fixable = self._get_fixable_issues(report)
+        if fixable:
+            fix_label = QLabel(tr("These issues can be auto-fixed:"))
+            fix_label.setStyleSheet("color: #228822; font-weight: bold; margin-top: 6px;")
+            layout.addWidget(fix_label)
+
+            fix_list = QTextEdit()
+            fix_list.setReadOnly(True)
+            fix_list.setPlainText(fixable)
+            fix_list.setStyleSheet(
+                "font-family: monospace; font-size: 11px; padding: 6px; "
+                "background: #f0fff0; border: 1px solid #a0d0a0; border-radius: 4px;"
+            )
+            fix_list.setMaximumHeight(80)
+            layout.addWidget(fix_list)
+
         button_box = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok)
         button_box.accepted.connect(dialog.accept)
         layout.addWidget(button_box)
 
         dialog.exec()
+
+    @staticmethod
+    def _get_fixable_issues(report: ValidationReport) -> str:
+        """Возвращает список автоматически исправляемых проблем.
+
+        Args:
+            report: Отчёт валидации.
+
+        Returns:
+            Многострочный текст со списком исправляемых проблем.
+        """
+        seen: set[str] = set()
+        result: list[str] = []
+        for issue in report.issues:
+            if not issue.fixable:
+                continue
+            key = issue.category
+            if key not in seen:
+                seen.add(key)
+                if key == "leading_blank":
+                    result.append(tr("- Leading blank lines"))
+                elif key == "trailing_whitespace":
+                    result.append(tr("- Trailing whitespace"))
+                elif key == "consecutive_blank":
+                    result.append(tr("- Multiple consecutive blank lines"))
+        return "\n".join(result)
 
 
 class UIBuilder:

@@ -54,9 +54,7 @@ class TestFileOperationsIO:
         self.editor.editor.setPlainText("тест")
 
         # Patch QFileDialog in the file_operations module where it is used
-        with mock.patch(
-            "markdown_editor_pkg.file_operations.QFileDialog"
-        ) as mock_qfile_dialog:
+        with mock.patch("markdown_editor_pkg.file_operations.QFileDialog") as mock_qfile_dialog:
             mock_qfile_dialog.getSaveFileName.return_value = ("/tmp/test.md", "")
             self.editor.file_ops.save_file()
 
@@ -68,9 +66,7 @@ class TestFileOperationsIO:
         self.editor.editor.setPlainText("содержимое файла")
 
         # Patch QFileDialog in the file_operations module where it is used
-        with mock.patch(
-            "markdown_editor_pkg.file_operations.QFileDialog"
-        ) as mock_qfile_dialog:
+        with mock.patch("markdown_editor_pkg.file_operations.QFileDialog") as mock_qfile_dialog:
             mock_qfile_dialog.getSaveFileName.return_value = ("/tmp/new_file.md", "")
             self.editor.file_ops.save_file_as()
 
@@ -84,9 +80,7 @@ class TestFileOperationsIO:
         self.editor.editor.setPlainText("")
 
         # Patch QFileDialog in the file_operations module
-        with mock.patch(
-            "markdown_editor_pkg.file_operations.QFileDialog"
-        ) as mock_qfile_dialog:
+        with mock.patch("markdown_editor_pkg.file_operations.QFileDialog") as mock_qfile_dialog:
             mock_qfile_dialog.getSaveFileName.return_value = ("/tmp/new.md", "")
 
             self.editor.file_ops.new_file()
@@ -117,9 +111,7 @@ class TestFileOperationsExport:
 
         self.editor.editor.setPlainText("# Hello World")
 
-        with mock.patch(
-            "markdown_editor_pkg.file_operations.QFileDialog"
-        ) as mock_qfile_dialog:
+        with mock.patch("markdown_editor_pkg.file_operations.QFileDialog") as mock_qfile_dialog:
             mock_qfile_dialog.getSaveFileName.return_value = (temp_path, "")
             self.editor.file_export.export_to_html()
 
@@ -140,9 +132,7 @@ class TestFileOperationsExport:
 
         self.editor.editor.setPlainText("# Test")
 
-        with mock.patch(
-            "markdown_editor_pkg.file_operations.QFileDialog"
-        ) as mock_qfile_dialog:
+        with mock.patch("markdown_editor_pkg.file_operations.QFileDialog") as mock_qfile_dialog:
             mock_qfile_dialog.getSaveFileName.return_value = (temp_path, "")
             self.editor.file_export.export_to_html()
 
@@ -258,9 +248,7 @@ class TestFileIO:
 
     def test_open_file_cancelled(self):
         """open_file при отмене не делает ничего."""
-        with mock.patch(
-            "markdown_editor_pkg.file_operations.QFileDialog"
-        ) as mock_qfile:
+        with mock.patch("markdown_editor_pkg.file_operations.QFileDialog") as mock_qfile:
             mock_qfile.getOpenFileName.return_value = ("", "")
             self.editor.file_ops.open_file()
         assert self.editor.current_file is None
@@ -364,9 +352,7 @@ class TestFileExportEmbed:
 
     def test_export_to_html_cancelled(self):
         """export_to_html при отмене не делает ничего."""
-        with mock.patch(
-            "markdown_editor_pkg.file_operations.QFileDialog"
-        ) as mock_qfile:
+        with mock.patch("markdown_editor_pkg.file_operations.QFileDialog") as mock_qfile:
             mock_qfile.getSaveFileName.return_value = ("", "")
             self.editor.file_export.export_to_html()
         assert not hasattr(self, "_exported_html")

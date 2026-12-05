@@ -23,8 +23,8 @@ os.environ["QTWEBENGINE_CACHE_PATH"] = _temp_storage
 
 
 # Import QApplication after QtWebEngineWidgets
-from PyQt6.QtWebEngineWidgets import QWebEngineView  # noqa: E402, F401
-from PyQt6.QtWidgets import QApplication  # noqa: E402
+from PyQt6.QtWebEngineWidgets import QWebEngineView  # noqa: F401
+from PyQt6.QtWidgets import QApplication
 
 # Create a single QApplication instance for all tests
 qt_app: QApplication | None = QApplication.instance()
@@ -32,7 +32,7 @@ if qt_app is None:
     qt_app = QApplication(sys.argv)
 
 
-import pytest  # noqa: E402
+import pytest
 
 
 @pytest.fixture(scope="session")

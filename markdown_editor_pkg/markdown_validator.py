@@ -25,6 +25,8 @@ class MarkdownIssue:
     message: str
     line: int = 0
     char: int = 0
+    fixable: bool = False
+    category: str = ""  # "leading_blank", "trailing_whitespace", "consecutive_blank"
 
 
 @dataclass
@@ -62,6 +64,73 @@ class ValidationReport:
         if not parts:
             return tr("No issues found")
         return ", ".join(parts)
+
+    @property
+    def summary_html(self) -> str:
+        """Форматирует сводку в HTML с цветными частями."""
+        parts: list[str] = []
+        color_map: dict[str, str] = {
+            "error": "#e53935",
+            "warning": "#fdd835",
+            "info": "#43a047",
+        }
+        if self.error_count:
+            parts.append(
+                f'<span style="color: {color_map["error"]};">'
+                f"{tr('Errors')}: {self.error_count}</span>"
+            )
+        if self.warning_count:
+            parts.append(
+                f'<span style="color: {color_map["warning"]};">'
+                f"{tr('Warnings')}: {self.warning_count}</span>"
+            )
+        if self.info_count:
+            parts.append(
+                f'<span style="color: {color_map["info"]};">{tr("Info")}: {self.info_count}</span>'
+            )
+        if not parts:
+            return tr("No issues found")
+        return ", ".join(parts)
+
+    @property
+    def details_html(self) -> str:
+        """Форматирует все проблемы в HTML для отображения с цветами."""
+        if not self.issues:
+            return tr("No issues found.")
+
+        lines: list[str] = []
+        severity_icon: dict[str, str] = {
+            "error": "✕",
+            "warning": "⚠",
+            "info": "ℹ",
+        }
+        severity_label: dict[str, str] = {
+            "error": tr("Error"),
+            "warning": tr("Warning"),
+            "info": tr("Info"),
+        }
+        color_map: dict[str, str] = {
+            "error": "#e53935",
+            "warning": "#fdd835",
+            "info": "#43a047",
+        }
+
+        for issue in self.issues:
+            icon = severity_icon.get(issue.severity, "?")
+            label = severity_label.get(issue.severity, issue.severity)
+            color = color_map.get(issue.severity, "#000000")
+            location = ""
+            if issue.line > 0:
+                location = f" {tr('line')}: {issue.line}"
+                if issue.char > 0:
+                    location += f", {tr('char')}: {issue.char}"
+            lines.append(
+                f'<span style="color: {color};">'
+                f"  {icon} [{label}]{location}  {issue.message}"
+                f"</span>"
+            )
+
+        return "<br>".join(lines)
 
     @property
     def details_text(self) -> str:
@@ -110,6 +179,7 @@ class MarkdownValidator:
         lines = text.splitlines()
 
         self._check_unclosed_code_blocks(text, lines, report)
+        self._check_leading_blank_lines(lines, report)
         self._check_unclosed_inline_formatting(lines, report)
         self._check_empty_links_and_images(lines, report)
         self._check_unclosed_links(lines, report)
@@ -124,6 +194,37 @@ class MarkdownValidator:
         return report
 
     # ─── Проверки ───────────────────────────────────────────────────────
+
+    def _check_leading_blank_lines(self, lines: list[str], report: ValidationReport) -> None:
+        """Проверка пустых строк в начале файла.
+
+        Пропускает файлы, состоящие полностью из пустых/пробельных строк.
+
+        Args:
+            lines: Список строк текста.
+            report: Отчёт валидации для добавления проблем.
+        """
+        # Пропускаем файлы, состоящие полностью из пустых/пробельных строк
+        if not any(line.strip() for line in lines):
+            return
+
+        blank_count = 0
+        for line in lines:
+            if not line.strip():
+                blank_count += 1
+            else:
+                break
+
+        if blank_count > 0:
+            report.issues.append(
+                MarkdownIssue(
+                    severity="error",
+                    message=tr("{count} leading blank line(s)").format(count=blank_count),
+                    line=1,
+                    fixable=True,
+                    category="leading_blank",
+                )
+            )
 
     def _check_unclosed_code_blocks(
         self, text: str, lines: list[str], report: ValidationReport
@@ -395,18 +496,22 @@ class MarkdownValidator:
                 list_marker = None
 
     def _check_trailing_whitespace(self, lines: list[str], report: ValidationReport) -> None:
-        """Проверка завершающих пробелов (не ошибка, но info)."""
-        count = 0
-        for line in lines:
+        """Проверка завершающих пробелов — отчёт о каждой строке."""
+        affected_lines: list[int] = []
+        for i, line in enumerate(lines, start=1):
             if line != line.rstrip() and line.strip():
-                count += 1
-        if count > 0:
-            report.issues.append(
-                MarkdownIssue(
-                    severity="info",
-                    message=tr("{count} line(s) with trailing whitespace").format(count=count),
+                affected_lines.append(i)
+        if affected_lines:
+            for ln in affected_lines:
+                report.issues.append(
+                    MarkdownIssue(
+                        severity="info",
+                        message=tr("Trailing whitespace"),
+                        line=ln,
+                        fixable=True,
+                        category="trailing_whitespace",
+                    )
                 )
-            )
 
     def fix(self, text: str) -> str:
         """Исправляет все автоматически исправляемые проблемы.
@@ -418,22 +523,33 @@ class MarkdownValidator:
             Исправленный текст.
         """
         lines = text.splitlines()
-        fixed: list[str] = []
+
+        # 0. Удаляем пустые строки в начале файла
+        content_start = 0
+        for line in lines:
+            if not line.strip():
+                content_start += 1
+            else:
+                break
+
+        fixed: list[str] = lines[content_start:]
 
         # 1. Удаляем завершающие пробелы со строк с контентом
-        for line in lines:
+        cleaned: list[str] = []
+        for line in fixed:
             if line.strip():
-                fixed.append(line.rstrip())
+                cleaned.append(line.rstrip())
             else:
-                fixed.append(line)
+                cleaned.append(line)
+        fixed = cleaned
 
-        # 2. Ограничиваем пустые строки подряд внутри файла (максимум 2)
+        # 2. Ограничиваем пустые строки подряд внутри файла (максимум 1)
         result: list[str] = []
         consecutive_blank = 0
         for line in fixed:
             if not line.strip():
                 consecutive_blank += 1
-                if consecutive_blank <= 2:
+                if consecutive_blank <= 1:
                     result.append(line)
             else:
                 consecutive_blank = 0
@@ -449,9 +565,8 @@ class MarkdownValidator:
         return ""
 
     def _check_multiple_blank_lines(self, lines: list[str], report: ValidationReport) -> None:
-        """Проверка множественных пустых строк."""
+        """Проверка множественных пустых строк — отчёты о каждой группе."""
         consecutive = 0
-        max_blank = 0
         blank_start = 0
 
         for i, line in enumerate(lines, start=1):
@@ -459,16 +574,28 @@ class MarkdownValidator:
                 if consecutive == 0:
                     blank_start = i
                 consecutive += 1
-                max_blank = max(max_blank, consecutive)
             else:
+                if consecutive >= 2:
+                    report.issues.append(
+                        MarkdownIssue(
+                            severity="info",
+                            message=tr("{count} consecutive blank lines").format(count=consecutive),
+                            line=blank_start,
+                            fixable=True,
+                            category="consecutive_blank",
+                        )
+                    )
                 consecutive = 0
 
-        if max_blank >= 3:
+        # Последняя группа в файле
+        if consecutive >= 2:
             report.issues.append(
                 MarkdownIssue(
                     severity="info",
-                    message=tr("{count} consecutive blank lines").format(count=max_blank),
+                    message=tr("{count} consecutive blank lines").format(count=consecutive),
                     line=blank_start,
+                    fixable=True,
+                    category="consecutive_blank",
                 )
             )
 
