@@ -408,6 +408,27 @@ class MarkdownValidator:
                 )
             )
 
+    def fix(self, text: str) -> str:
+        """Исправляет все автоматически исправляемые проблемы.
+
+        Args:
+            text: Markdown-текст для исправления.
+
+        Returns:
+            Исправленный текст.
+        """
+        lines = text.splitlines()
+        fixed: list[str] = []
+
+        for line in lines:
+            # Удаляем завершающие пробелы (но сохраняем пустые строки)
+            if line.strip():
+                fixed.append(line.rstrip())
+            else:
+                fixed.append(line)
+
+        return "\n".join(fixed)
+
     def _check_multiple_blank_lines(self, lines: list[str], report: ValidationReport) -> None:
         """Проверка множественных пустых строк."""
         consecutive = 0

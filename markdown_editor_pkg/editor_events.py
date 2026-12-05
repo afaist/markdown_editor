@@ -182,6 +182,23 @@ class EventHandler:
             self.editor.validation_label._validation_report = report  # type: ignore[attr-defined]
             # Tooltip показывается автоматически при наведении
 
+    def fix_trailing_whitespace(self) -> None:
+        """Удаляет завершающие пробелы со всех строк."""
+        text = self.editor.editor.toPlainText()
+        if not text.strip():
+            return
+
+        validator = MarkdownValidator()
+        fixed_text = validator.fix(text)
+
+        if fixed_text != text:
+            self.set_editor_text_without_dirty(fixed_text)
+            self.editor.editor.setModified(True)
+            if self.editor._statusbar_ref:
+                self.editor._statusbar_ref.showMessage(tr("Trailing whitespace removed"))
+            # Перезапускаем валидацию
+            self.update_validation()
+
     def on_cursor_position_changed(self) -> None:
         """Синхронизация предпросмотра с позицией курсора в редакторе.
 

@@ -251,6 +251,14 @@ class MarkdownMenuBuilder:
         emoji_action.triggered.connect(parent._show_emoji_picker)  # type: ignore[attr-defined]
         md_menu.addAction(emoji_action)
 
+        # Fix submenu
+        fix_menu = md_menu.addMenu(tr("Fix"))
+        if fix_menu is not None:
+            fix_ws_action = QAction(tr("Remove Trailing Whitespace"), parent)
+            fix_ws_action.setShortcut(QKeySequence("Ctrl+Shift+K"))
+            fix_ws_action.triggered.connect(parent.event_handler.fix_trailing_whitespace)  # type: ignore[attr-defined]
+            fix_menu.addAction(fix_ws_action)
+
     @staticmethod
     def _add_action(
         menu: QMenu,
