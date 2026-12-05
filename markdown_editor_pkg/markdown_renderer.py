@@ -12,6 +12,9 @@ from markdown_editor_pkg.latex_processor import LaTeXProcessor, StrikethroughPro
 from markdown_editor_pkg.prism_processor import PrismJSProcessor
 from markdown_editor_pkg.themes import ThemesManager
 
+# Custom extensions
+from markdown_editor_pkg.extensions.highlight import HighlightExtension
+
 logger = logging.getLogger(__name__)
 
 # ─── Шаблоны из файлов ────────────────────────────────────────────────────
@@ -221,8 +224,13 @@ class MarkdownRenderer:
                 "markdown.extensions.toc",
                 "markdown.extensions.footnotes",
                 "markdown.extensions.def_list",
-            ]
+            ],
+            extension_configs={
+                "highlight": {},
+            },
         )
+        # Register custom extensions
+        md.registerExtensions([HighlightExtension()], {})
         return str(md.convert(text))
 
     def _restore_latex(self, html: str) -> str:

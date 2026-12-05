@@ -490,4 +490,14 @@ JavaScript
 TypeScript
 : A typed superset of JavaScript that compiles to plain JavaScript.
 
+---
+
+## Highlight
+
+You can highlight important text using ==double equals== signs.
+
+I need to highlight these ==very important words==.
+
+This ==entire phrase== is highlighted for emphasis.
+
 *Document created to demonstrate the capabilities of Markdown Editor (PyQt6)*

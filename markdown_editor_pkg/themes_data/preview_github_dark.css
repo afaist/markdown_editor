@@ -87,3 +87,11 @@
             margin-bottom: 0.5em;
             color: #c9d1d9;
         }
+
+        /* Highlight */
+        mark.highlight {
+            background-color: #6e4a00;
+            color: #f0c040;
+            padding: 0.1em 0.3em;
+            border-radius: 3px;
+        }
