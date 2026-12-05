@@ -500,4 +500,12 @@ I need to highlight these ==very important words==.
 
 This ==entire phrase== is highlighted for emphasis.
 
+---
+
+## Subscript and Superscript
+
+Subscript uses `~tilde~` syntax: H~2~O (water), C~6~H~12~O~6~ (glucose).
+
+Superscript uses `^caret^` syntax: X^2^, E=mc^2^.
+
 *Document created to demonstrate the capabilities of Markdown Editor (PyQt6)*
