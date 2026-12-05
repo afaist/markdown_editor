@@ -791,5 +791,297 @@ LaTeX and Markdown support.</source>
         <source>Trailing whitespace removed</source>
         <translation>Trailing whitespace removed</translation>
     </message>
+    <!-- file_operations.py -->
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="103"/>
+        <source>File opened: {path}</source>
+        <translation>File opened: {path}</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="118"/>
+        <source>Open File</source>
+        <translation>Open File</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="120"/>
+        <source>Markdown files (*.md);;Text files (*.txt);;All files (*)</source>
+        <translation>Markdown files (*.md);;Text files (*.txt);;All files (*)</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="160"/>
+        <source>Save As</source>
+        <translation>Save As</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="179"/>
+        <source>Save?</source>
+        <translation>Save?</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="180"/>
+        <source>Save the current file?</source>
+        <translation>Save the current file?</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="259"/>
+        <source>Export to HTML</source>
+        <translation>Export to HTML</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="259"/>
+        <source>HTML files (*.html);;All files (*)</source>
+        <translation>HTML files (*.html);;All files (*)</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="289"/>
+        <source>Export to PDF</source>
+        <translation>Export to PDF</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="291"/>
+        <source>PDF files (*.pdf);;All files (*)</source>
+        <translation>PDF files (*.pdf);;All files (*)</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="299"/>
+        <source>Exporting to PDF... Generating PDF</source>
+        <translation>Exporting to PDF... Generating PDF</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="307"/>
+        <source>Failed to load HTML for export.</source>
+        <translation>Failed to load HTML for export.</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="319"/>
+        <source>Preview page not initialized.</source>
+        <translation>Preview page not initialized.</translation>
+    </message>
+    <!-- editor.py -->
+    <message>
+        <location filename="../markdown_editor_pkg/editor.py" line="261"/>
+        <source>Untitled</source>
+        <translation>Untitled</translation>
+    </message>
+    <!-- markdown_validator.py -->
+    <message>
+        <location filename="../markdown_editor_pkg/markdown_validator.py" line="148"/>
+        <source>Unclosed code block starting at line {num}</source>
+        <translation>Unclosed code block starting at line {num}</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/markdown_validator.py" line="246"/>
+        <source>Odd number of backticks (</source>
+        <translation>Odd number of backticks (</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/markdown_validator.py" line="248"/>
+        <source>) at char {char}</source>
+        <translation>) at char {char}</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/markdown_validator.py" line="279"/>
+        <source>Unclosed {name} marker</source>
+        <translation>Unclosed {name} marker</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/markdown_validator.py" line="294"/>
+        <source>Empty image placeholder</source>
+        <translation>Empty image placeholder</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/markdown_validator.py" line="303"/>
+        <source>Empty link</source>
+        <translation>Empty link</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/markdown_validator.py" line="312"/>
+        <source>Link without URL</source>
+        <translation>Link without URL</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/markdown_validator.py" line="321"/>
+        <source>Image without URL</source>
+        <translation>Image without URL</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/markdown_validator.py" line="349"/>
+        <source>Unclosed link bracket [ at line {num}</source>
+        <translation>Unclosed link bracket [ at line {num}</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/markdown_validator.py" line="407"/>
+        <source>{count} line(s) with trailing whitespace</source>
+        <translation>{count} line(s) with trailing whitespace</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/markdown_validator.py" line="451"/>
+        <source>{count} consecutive blank lines</source>
+        <translation>{count} consecutive blank lines</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/markdown_validator.py" line="508"/>
+        <source>Unclosed HTML tag &lt;{tag}&gt; at line {num}</source>
+        <translation>Unclosed HTML tag &lt;{tag}&gt; at line {num}</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/markdown_validator.py" line="597"/>
+        <source>Emphasis used instead of a heading</source>
+        <translation>Emphasis used instead of a heading</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/markdown_validator.py" line="619"/>
+        <source>Strong style: Expected asterisk, Actual underscore</source>
+        <translation>Strong style: Expected asterisk, Actual underscore</translation>
+    </message>
+    <!-- text_insertions.py -->
+    <message>
+        <location filename="../markdown_editor_pkg/text_insertions.py" line="182"/>
+        <source>list item</source>
+        <translation>list item</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/text_insertions.py" line="420"/>
+        <source>image</source>
+        <translation>image</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/text_insertions.py" line="439"/>
+        <source>Column 1</source>
+        <translation>Column 1</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/text_insertions.py" line="439"/>
+        <source>Column 2</source>
+        <translation>Column 2</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/text_insertions.py" line="439"/>
+        <source>Column 3</source>
+        <translation>Column 3</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/text_insertions.py" line="441"/>
+        <source>Data</source>
+        <translation>Data</translation>
+    </message>
+    <!-- editor_themes.py -->
+    <message>
+        <location filename="../markdown_editor_pkg/editor_themes.py" line="85"/>
+        <source>Font</source>
+        <translation>Font</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_themes.py" line="85"/>
+        <source>Size</source>
+        <translation>Size</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_themes.py" line="93"/>
+        <source>Font size</source>
+        <translation>Font size</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_themes.py" line="121"/>
+        <source>Font reset</source>
+        <translation>Font reset</translation>
+    </message>
+    <!-- header_footer_dialog.py -->
+    <message>
+        <location filename="../markdown_editor_pkg/header_footer_dialog.py" line="63"/>
+        <source>Tips</source>
+        <translation>Tips</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/header_footer_dialog.py" line="64"/>
+        <source>Use the file name for the header</source>
+        <translation>Use the file name for the header</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/header_footer_dialog.py" line="65"/>
+        <source>Footer is visible on every PDF page</source>
+        <translation>Footer is visible on every PDF page</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/header_footer_dialog.py" line="66"/>
+        <source>Page numbering is added automatically (page/total)</source>
+        <translation>Page numbering is added automatically (page/total)</translation>
+    </message>
+    <!-- editor_markdown_menu.py -->
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="133"/>
+        <source>Callouts</source>
+        <translation>Callouts</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="138"/>
+        <source>Note</source>
+        <translation>Note</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="139"/>
+        <source>Tip</source>
+        <translation>Tip</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="140"/>
+        <source>Important</source>
+        <translation>Important</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="141"/>
+        <source>Warning</source>
+        <translation>Warning</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="142"/>
+        <source>Caution</source>
+        <translation>Caution</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="153"/>
+        <source>Code</source>
+        <translation>Code</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="158"/>
+        <source>Python</source>
+        <translation>Python</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="159"/>
+        <source>Bash</source>
+        <translation>Bash</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="160"/>
+        <source>Markdown</source>
+        <translation>Markdown</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="161"/>
+        <source>C++</source>
+        <translation>C++</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="162"/>
+        <source>Rust</source>
+        <translation>Rust</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="173"/>
+        <source>LaTeX</source>
+        <translation>LaTeX</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="249"/>
+        <source>Emoji</source>
+        <translation>Emoji</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_help.py" line="109"/>
+        <source>Log file: &lt;a href=&quot;{}&quot;&gt;{}&lt;/a&gt;</source>
+        <translation>Log file: &lt;a href=&quot;{}&quot;&gt;{}&lt;/a&gt;</translation>
+    </message>
 </context>
 </TS>

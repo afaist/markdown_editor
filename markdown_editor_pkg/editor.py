@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from typing import TYPE_CHECKING
 
 logger = logging.getLogger(__name__)
@@ -98,6 +99,7 @@ class MarkdownEditorPyQt(QMainWindow):
         self.validator = MarkdownValidator()
         # EditorState — единый контекст состояния файлов
         self._file_state = EditorState()
+        self._update_window_title()
 
         # Менеджер недавно открытых файлов
         self.recent_files_manager = RecentFilesManager()
@@ -243,6 +245,24 @@ class MarkdownEditorPyQt(QMainWindow):
     def update_file_status(self) -> None:
         """Обновить статус файла (делегирование)."""
         self.event_handler.update_file_status()
+        self._update_window_title()
+
+    def _update_window_title(self) -> None:
+        """Обновить заголовок окна с именем файла и статусом."""
+        base_title = tr("Markdown Editor (PyQt6)")
+        filename = (
+            os.path.basename(self._file_state.current_file) if self._file_state.current_file else ""
+        )
+        if filename:
+            if self._file_state.is_dirty:
+                self.setWindowTitle(f"*{filename} — {base_title}")
+            else:
+                self.setWindowTitle(f"{filename} — {base_title}")
+        else:
+            if self._file_state.is_dirty:
+                self.setWindowTitle(f"*{tr('Untitled')} — {base_title}")
+            else:
+                self.setWindowTitle(base_title)
 
     def update_preview(self) -> None:
         """Обновить предпросмотр (делегирование)."""

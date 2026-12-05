@@ -47,6 +47,7 @@ class EventHandler:
         text = self.editor.editor.toPlainText()
         self.editor.is_dirty = bool(text.strip())
         self.editor.update_char_count()
+        self.editor._update_window_title()
 
         if self.editor.current_file and self.editor.is_dirty:
             self.editor.auto_save_timer.start(3000)
@@ -196,7 +197,8 @@ class EventHandler:
             self.editor.is_dirty = True
             if self.editor._statusbar_ref:
                 self.editor._statusbar_ref.showMessage(tr("Trailing whitespace removed"))
-            # Перезапускаем валидацию
+            # Обновляем статус файла и валидацию
+            self.editor.update_file_status()
             self.update_validation()
 
     def on_cursor_position_changed(self) -> None:

@@ -8,14 +8,14 @@ import logging
 import markdown
 
 from markdown_editor_pkg.callout_processor import CalloutProcessor
-from markdown_editor_pkg.latex_processor import LaTeXProcessor, StrikethroughProcessor
-from markdown_editor_pkg.prism_processor import PrismJSProcessor
-from markdown_editor_pkg.themes import ThemesManager
 
 # Custom extensions
 from markdown_editor_pkg.extensions.highlight import HighlightExtension
 from markdown_editor_pkg.extensions.subscript import SubscriptExtension
 from markdown_editor_pkg.extensions.superscript import SuperscriptExtension
+from markdown_editor_pkg.latex_processor import LaTeXProcessor, StrikethroughProcessor
+from markdown_editor_pkg.prism_processor import PrismJSProcessor
+from markdown_editor_pkg.themes import ThemesManager
 
 logger = logging.getLogger(__name__)
 
@@ -232,7 +232,9 @@ class MarkdownRenderer:
             },
         )
         # Register custom extensions
-        md.registerExtensions([HighlightExtension(), SubscriptExtension(), SuperscriptExtension()], {})
+        md.registerExtensions(
+            [HighlightExtension(), SubscriptExtension(), SuperscriptExtension()], {}
+        )
         return str(md.convert(text))
 
     def _restore_latex(self, html: str) -> str:

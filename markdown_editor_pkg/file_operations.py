@@ -14,6 +14,7 @@ logger = logging.getLogger(__name__)
 from PyQt6.QtCore import QTimer, QUrl
 from PyQt6.QtWidgets import QFileDialog, QMessageBox
 
+from markdown_editor_pkg.i18n import tr
 from markdown_editor_pkg.markdown_renderer import MarkdownRenderer
 from markdown_editor_pkg.resource_path import get_base_dir
 
@@ -99,7 +100,7 @@ class FileIO:
         self._editor.update_char_count()
         self._editor.update_validation()
         self._editor.update_file_status()
-        self._status_msg(f"Файл открыт: {filepath}")
+        self._status_msg(tr("File opened: {path}").format(path=filepath))
         self._editor.save_last_session(filepath)
         if self._recent_files is not None:
             self._recent_files.add(filepath)
@@ -114,9 +115,9 @@ class FileIO:
         """
         filepath, _ = QFileDialog.getOpenFileName(
             self._editor,
-            "Открыть файл",
+            tr("Open File"),
             "",
-            "Markdown files (*.md);;Text files (*.txt);;All files (*)",
+            tr("Markdown files (*.md);;Text files (*.txt);;All files (*)"),
         )
         if not filepath:
             return
@@ -125,7 +126,7 @@ class FileIO:
             self._on_file_opened(filepath)
         except Exception:
             logger.exception("Failed to open file: %s", filepath)
-            self._error_msg("Ошибка", f"Не удалось открыть файл:\n{filepath}")
+            self._error_msg(tr("Error"), tr("Failed to open file:\n{path}").format(path=filepath))
 
     def save_file(self) -> None:
         """Сохранить текущий файл в _state.current_file.
@@ -142,11 +143,14 @@ class FileIO:
             self._write_file(self._state.current_file, content)
             self._state.mark_clean()
             self._editor.update_file_status()
-            self._status_msg(f"Файл сохранен: {self._state.current_file}")
+            self._status_msg(tr("File saved: {path}").format(path=self._state.current_file))
             logger.info("File saved: %s (%d chars)", self._state.current_file, len(content))
         except Exception:
             logger.exception("Failed to save file: %s", self._state.current_file)
-            self._error_msg("Ошибка", f"Не удалось сохранить файл:\n{self._state.current_file}")
+            self._error_msg(
+                tr("Error"),
+                tr("Failed to save file:\n{path}").format(path=self._state.current_file),
+            )
 
     def save_file_as(self) -> None:
         """Сохранить файл под новым именем через диалог QFileDialog.
@@ -156,9 +160,9 @@ class FileIO:
         """
         filepath, _ = QFileDialog.getSaveFileName(
             self._editor,
-            "Сохранить как...",
+            tr("Save As"),
             "",
-            "Markdown files (*.md);;Text files (*.txt);;All files (*)",
+            tr("Markdown files (*.md);;Text files (*.txt);;All files (*)"),
         )
         if filepath:
             if not filepath.lower().endswith(".md"):
@@ -175,8 +179,8 @@ class FileIO:
         if self._state.is_dirty:
             result = QMessageBox.question(
                 self._editor,
-                "Сохранить?",
-                "Сохранить текущий файл?",
+                tr("Save?"),
+                tr("Save the current file?"),
             )
             if result == QMessageBox.StandardButton.Yes:
                 self.save_file()
@@ -194,7 +198,7 @@ class FileIO:
         SessionManager.save("")
         self._editor.update_preview()
         self._editor.update_file_status()
-        self._status_msg("Новый файл создан")
+        self._status_msg(tr("New file created"))
 
 
 class FileExport:
@@ -255,7 +259,7 @@ class FileExport:
     def export_to_html(self) -> None:
         """Экспортировать Markdown в HTML-файл."""
         filepath, _ = QFileDialog.getSaveFileName(
-            self._editor, "Экспорт в HTML", "", "HTML files (*.html);;All files (*)"
+            self._editor, tr("Export to HTML"), "", tr("HTML files (*.html);;All files (*)")
         )
         if not filepath:
             return
@@ -271,11 +275,13 @@ class FileExport:
                 base_dir=get_base_dir(),
             )
             self._write_file(filepath, html)
-            self._status_msg(f"Экспорт в HTML завершен: {filepath}")
+            self._status_msg(tr("HTML export completed: {path}").format(path=filepath))
             logger.info("HTML export completed: %s (%d bytes)", filepath, len(html))
         except Exception:
             logger.exception("Failed to export HTML: %s", filepath)
-            self._error_msg("Ошибка", f"Не удалось экспортировать в HTML:\n{filepath}")
+            self._error_msg(
+                tr("Error"), tr("Failed to export to HTML:\n{path}").format(path=filepath)
+            )
 
     def export_to_pdf(self) -> None:
         """Экспортировать Markdown в PDF через QWebEngineView.
@@ -284,7 +290,10 @@ class FileExport:
         page.printToPdf() для записи PDF в выбранный файл.
         """
         filepath, _ = QFileDialog.getSaveFileName(
-            self._editor, "Экспорт в PDF", "", "PDF files (*.pdf);;All files (*)"
+            self._editor,
+            tr("Export to PDF"),
+            "",
+            tr("PDF files (*.pdf);;All files (*)"),
         )
         if not filepath:
             return
@@ -292,7 +301,7 @@ class FileExport:
         if not filepath.lower().endswith(".pdf"):
             filepath += ".pdf"
 
-        self._status_msg("Экспорт в PDF... Генерация PDF")
+        self._status_msg(tr("Exporting to PDF... Generating PDF"))
 
         try:
             tmp_path = self._write_temp_html()
@@ -300,7 +309,7 @@ class FileExport:
 
             def on_load_finished(ok: bool) -> None:
                 if not ok:
-                    self._error_msg("Ошибка", "Не удалось загрузить HTML для экспорта.")
+                    self._error_msg(tr("Error"), tr("Failed to load HTML for export."))
                     self._status_msg("")
                     self._cleanup_temp_file(tmp_path)
                     return
@@ -312,7 +321,7 @@ class FileExport:
 
                 page = self._editor.preview.page()
                 if page is None:
-                    self._error_msg("Ошибка", "Страница предпросмотра не инициализирована.")
+                    self._error_msg(tr("Error"), tr("Preview page not initialized."))
                     self._status_msg("")
                     self._cleanup_temp_file(tmp_path)
                     return
@@ -322,7 +331,7 @@ class FileExport:
             self._editor.preview.page().loadFinished.connect(on_load_finished)
 
         except Exception as e:
-            self._error_msg("Ошибка", f"Не удалось начать экспорт в PDF:\n{e!s}")
+            self._error_msg(tr("Error"), tr("Failed to start PDF export:\n{e}").format(e=str(e)))
             self._status_msg("")
             if "tmp_path" in locals() and tmp_path and os.path.exists(tmp_path):
                 self._cleanup_temp_file(tmp_path)
@@ -406,16 +415,18 @@ class FileExport:
                 try:
                     with open(filepath, "wb") as f:
                         f.write(bytes(pdf_data))
-                    self._status_msg(f"Экспорт в PDF завершен: {filepath}")
+                    self._status_msg(tr("PDF export completed: {path}").format(path=filepath))
                 except Exception as e:
-                    self._error_msg("Ошибка", f"Не удалось записать PDF файл: {e!s}")
+                    self._error_msg(
+                        tr("Error"), tr("Failed to write PDF file: {e}").format(e=str(e))
+                    )
                     self._status_msg("")
                 finally:
                     self._cleanup_temp_file(tmp_path)
 
             page.printToPdf(callback)
         except Exception as e:
-            self._error_msg("Ошибка", f"Ошибка печати: {e!s}")
+            self._error_msg(tr("Error"), tr("Print error: {e}").format(e=str(e)))
             self._status_msg("")
             self._cleanup_temp_file(tmp_path)
 

@@ -420,14 +420,33 @@ class MarkdownValidator:
         lines = text.splitlines()
         fixed: list[str] = []
 
+        # 1. Удаляем завершающие пробелы со строк с контентом
         for line in lines:
-            # Удаляем завершающие пробелы (но сохраняем пустые строки)
             if line.strip():
                 fixed.append(line.rstrip())
             else:
                 fixed.append(line)
 
-        return "\n".join(fixed)
+        # 2. Ограничиваем пустые строки подряд внутри файла (максимум 2)
+        result: list[str] = []
+        consecutive_blank = 0
+        for line in fixed:
+            if not line.strip():
+                consecutive_blank += 1
+                if consecutive_blank <= 2:
+                    result.append(line)
+            else:
+                consecutive_blank = 0
+                result.append(line)
+
+        # 3. Удаляем пустые строки в конце файла
+        while result and not result[-1].strip():
+            result.pop()
+
+        # Добавляем завершающий перевод строки, если текст не пустой
+        if result:
+            return "\n".join(result) + "\n"
+        return ""
 
     def _check_multiple_blank_lines(self, lines: list[str], report: ValidationReport) -> None:
         """Проверка множественных пустых строк."""

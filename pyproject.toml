@@ -77,6 +77,7 @@ ignore = [
     "RUF002",    # ambiguous Unicode character in docstring
     "RUF003",    # ambiguous Unicode character in comment
     "N802",      # function name lowercase (PyQt overrides)
+    "N813",      # camelcase imported as lowercase (standard lib convention: etree)
     "N815",      # variable mixedCase in class scope (PyQt slots)
     "BLE001",    # blind exception (file_operations has user-facing error messages)
     "SIM105",    # contextlib.suppress (style preference)
