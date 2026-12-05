@@ -474,4 +474,20 @@ Here's an example with a longer footnote that includes multiple paragraphs.[^2]
 
     The second paragraph can contain various elements like **bold text**, *italics*, or `inline code`.
 
+---
+
+## Definition Lists
+
+Definition lists are great for terms and definitions:
+
+Python
+: A high-level, interpreted programming language known for readability.
+
+JavaScript
+: A lightweight, interpreted language with first-class functions.
+: The primary language for web client-side scripting.
+
+TypeScript
+: A typed superset of JavaScript that compiles to plain JavaScript.
+
 *Document created to demonstrate the capabilities of Markdown Editor (PyQt6)*

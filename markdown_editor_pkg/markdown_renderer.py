@@ -220,6 +220,7 @@ class MarkdownRenderer:
                 "markdown.extensions.tables",
                 "markdown.extensions.toc",
                 "markdown.extensions.footnotes",
+                "markdown.extensions.def_list",
             ]
         )
         return str(md.convert(text))

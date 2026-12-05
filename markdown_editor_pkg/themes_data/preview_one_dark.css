@@ -72,3 +72,18 @@
         .footnote-backref:hover {
             text-decoration: underline;
         }
+
+        /* Definition Lists */
+        dl {
+            margin: 1em 0;
+        }
+        dt {
+            font-weight: bold;
+            color: #ABB2BF;
+            margin-top: 1em;
+        }
+        dd {
+            margin-left: 2em;
+            margin-bottom: 0.5em;
+            color: #ABB2BF;
+        }
