@@ -908,99 +908,19 @@ LaTeX and Markdown support.</source>
         <translation>Не удалось открыть файл</translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_help.py" line="192"/>
-        <source>Python</source>
-        <translation>Python</translation>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="257"/>
+        <source>Fix</source>
+        <translation>Исправить</translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_help.py" line="193"/>
-        <source>Bash</source>
-        <translation>Bash</translation>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="259"/>
+        <source>Remove Trailing Whitespace</source>
+        <translation>Удалить пробелы в конце строк</translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_help.py" line="194"/>
-        <source>Markdown</source>
-        <translation>Markdown</translation>
-    </message>
-    <message>
-        <location filename="../markdown_editor_pkg/editor_help.py" line="195"/>
-        <source>C++</source>
-        <translation>C++</translation>
-    </message>
-    <message>
-        <location filename="../markdown_editor_pkg/editor_help.py" line="196"/>
-        <source>Rust</source>
-         <translation>Rust</translation>
-    </message>
-    <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="219"/>
-        <source>View page source</source>
-        <translation>Показать исходный код страницы</translation>
-    </message>
-    <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="230"/>
-        <source>Page Source</source>
-        <translation>Исходный код страницы</translation>
-    </message>
-    <message>
-        <location filename="../markdown_editor_pkg/markdown_validator.py" line="226"/>
-        <source>Odd number of backticks (</source>
-        <translation>Нечётное число обратных кавычек (</translation>
-    </message>
-    <message>
-        <location filename="../markdown_editor_pkg/markdown_validator.py" line="228"/>
-        <source>) at char {char}</source>
-        <translation>) на символе {char}</translation>
-    </message>
-    <message>
-        <location filename="../markdown_editor_pkg/markdown_validator.py" line="259"/>
-        <source>Unclosed {name} marker</source>
-        <translation>Незакрытый маркер {name}</translation>
-    </message>
-    <message>
-        <location filename="../markdown_editor_pkg/markdown_validator.py" line="274"/>
-        <source>Empty image placeholder</source>
-        <translation>Пустой плейсхолдер изображения</translation>
-    </message>
-    <message>
-        <location filename="../markdown_editor_pkg/markdown_validator.py" line="283"/>
-        <source>Empty link</source>
-        <translation>Пустая ссылка</translation>
-    </message>
-    <message>
-        <location filename="../markdown_editor_pkg/markdown_validator.py" line="292"/>
-        <source>Link without URL</source>
-        <translation>Ссылка без URL</translation>
-    </message>
-    <message>
-        <location filename="../markdown_editor_pkg/markdown_validator.py" line="301"/>
-        <source>Image without URL</source>
-        <translation>Изображение без URL</translation>
-    </message>
-    <message>
-        <location filename="../markdown_editor_pkg/markdown_validator.py" line="326"/>
-        <source>Unclosed link bracket [ at line {num}</source>
-        <translation>Незакрытая скобка ссылки [ на строке {num}</translation>
-    </message>
-    <message>
-        <location filename="../markdown_editor_pkg/markdown_validator.py" line="351"/>
-        <source>Mixed list markers ({prev} and {curr}) at line {num}</source>
-        <translation>Смешанные маркеры списка ({prev} и {curr}) на строке {num}</translation>
-    </message>
-    <message>
-        <location filename="../markdown_editor_pkg/markdown_validator.py" line="384"/>
-        <source>{count} line(s) with trailing whitespace</source>
-        <translation>{count} строк(а) с пробелами в конце</translation>
-    </message>
-    <message>
-        <location filename="../markdown_editor_pkg/markdown_validator.py" line="407"/>
-        <source>{count} consecutive blank lines</source>
-        <translation>{count} пустых строк подряд</translation>
-    </message>
-    <message>
-        <location filename="../markdown_editor_pkg/markdown_validator.py" line="461"/>
-        <source>Unclosed HTML tag &lt;{tag}&gt; at line {num}</source>
-        <translation>Незакрытый HTML-тег &lt;{tag}&gt; на строке {num}</translation>
+        <location filename="../markdown_editor_pkg/editor_events.py" line="198"/>
+        <source>Trailing whitespace removed</source>
+        <translation>Пробелы в конце строк удалены</translation>
     </message>
 </context>
 </TS>

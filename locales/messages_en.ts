@@ -776,5 +776,20 @@ LaTeX and Markdown support.</source>
         <source>Failed to open file</source>
         <translation>Failed to open file</translation>
     </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="257"/>
+        <source>Fix</source>
+        <translation>Fix</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="259"/>
+        <source>Remove Trailing Whitespace</source>
+        <translation>Remove Trailing Whitespace</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_events.py" line="198"/>
+        <source>Trailing whitespace removed</source>
+        <translation>Trailing whitespace removed</translation>
+    </message>
 </context>
 </TS>
