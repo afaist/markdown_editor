@@ -193,7 +193,7 @@ class EventHandler:
 
         if fixed_text != text:
             self.set_editor_text_without_dirty(fixed_text)
-            self.editor.editor.setModified(True)
+            self.editor.is_dirty = True
             if self.editor._statusbar_ref:
                 self.editor._statusbar_ref.showMessage(tr("Trailing whitespace removed"))
             # Перезапускаем валидацию
