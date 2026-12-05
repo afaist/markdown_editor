@@ -3,6 +3,7 @@
 import os
 import sys
 import tempfile
+from pathlib import Path as _RealPath
 
 # Set environment BEFORE importing anything else
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
@@ -59,3 +60,35 @@ def markdown_editor():
 def tmp_md(tmp_path):
     """Create a temporary .md file path."""
     return tmp_path / "test.md"
+
+
+@pytest.fixture(autouse=True)
+def _isolate_settings(tmp_path, monkeypatch):
+    """Isolate Settings and SessionManager from the real user config.
+
+    Patches Path.home() to return a temp directory, and resets the
+    Settings singleton so that tests never touch ~/.markdown_editor_config.json.
+    """
+    from markdown_editor_pkg import session_manager as _sm
+    from markdown_editor_pkg import settings as _settings
+
+    # Create a temporary "home" directory for this test
+    _temp_home = tmp_path / "home"
+    _temp_home.mkdir(exist_ok=True)
+
+    # Patch Path.home() to return the temp directory
+    monkeypatch.setattr(_RealPath, "home", lambda: _temp_home)
+
+    # Also patch the module-level config paths
+    _settings.CONFIG_FILE = _temp_home / "markdown_editor_config.json"
+    _sm.SESSION_CONFIG_FILE = _temp_home / "markdown_editor_config.json"
+
+    # Reset Settings singleton
+    _settings.Settings._instance = None
+    _settings.Settings._instance_id = None
+
+    yield
+
+    # Restore original state
+    _settings.Settings._instance = None
+    _settings.Settings._instance_id = None
