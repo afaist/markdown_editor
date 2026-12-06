@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.resources
 import logging
+import re
 
 import markdown
 
@@ -248,6 +249,29 @@ class MarkdownRenderer:
         md.convert(text)
         return dict(md.Meta) if hasattr(md, "Meta") else {}
 
+    @staticmethod
+    def _strip_meta(text: str) -> str:
+        """Удаляет мета-данные из начала Markdown-текста.
+
+        Мета-данные — это строки вида `Key: Value` в начале файла,
+        до первой пустой строки или контента.
+        """
+        lines = text.split('\n')
+        start_idx = 0
+        for i, line in enumerate(lines):
+            # Пустая строка — конец блока meta
+            if line.strip() == '':
+                start_idx = i + 1
+                break
+            # Строка без ':' в начале — это контент
+            if ':' not in line or line.startswith((' ', '\t', '#', '*', '-', '>', '`', '!', '|', '~', '^', '[', '!', '---')):
+                # Проверяем, это точно не meta-поле
+                if not re.match(r'^[A-Za-z][A-Za-z0-9_ ]*\s*:', line):
+                    start_idx = i
+                    break
+
+        return '\n'.join(lines[start_idx:])
+
     def _markdown_to_html(self, text: str) -> str:
         """Stage 2: Конвертируем Markdown → HTML.
 
@@ -256,6 +280,9 @@ class MarkdownRenderer:
         """
         # Мета-данные извлекаются ДО обработки LaTeX-плейсхолдеров
         self._meta = self._extract_meta(text)
+
+        # Удаляем мета-данные из текста перед конвертацией в HTML
+        text = self._strip_meta(text)
 
         md = markdown.Markdown(
             extensions=[

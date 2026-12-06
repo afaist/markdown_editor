@@ -45,6 +45,29 @@
         .callout-warning { border-color: #D29922; background-color: #2a2510; color: #C9D1D9; }
         .callout-caution { border-color: #F85149; background-color: #2a1a1a; color: #C9D1D9; }
 
+        /* Admonitions */
+        .admonition {
+            padding: 1em;
+            margin: 1em 0;
+            border-left: 4px solid;
+            background-color: var(--admonition-bg, #161b22);
+        }
+        .admonition-title {
+            font-weight: bold;
+            margin: 0;
+            color: inherit;
+        }
+        .admonition.note { border-color: #58A6FF; background-color: #1a2a30; color: #C9D1D9; }
+        .admonition.tip { border-color: #3FB950; background-color: #1a2a1a; color: #C9D1D9; }
+        .admonition.important { border-color: #A371F7; background-color: #2a1a30; color: #C9D1D9; }
+        .admonition.warning { border-color: #D29922; background-color: #2a2510; color: #C9D1D9; }
+        .admonition.caution { border-color: #F85149; background-color: #2a1a1a; color: #C9D1D9; }
+        .admonition.attention { border-color: #F778BA; background-color: #2a1a2a; color: #C9D1D9; }
+        .admonition.danger { border-color: #F85149; background-color: #2a1a1a; color: #C9D1D9; }
+        .admonition.error { border-color: #F85149; background-color: #2a1a1a; color: #C9D1D9; }
+        .admonition.hint { border-color: #3FB950; background-color: #1a2a1a; color: #C9D1D9; }
+        .admonition.info { border-color: #58A6FF; background-color: #1a2a30; color: #C9D1D9; }
+
         /* Footnotes */
         .footnote {
             margin-top: 2em;
@@ -94,6 +117,12 @@
             color: #f0c040;
             padding: 0.1em 0.3em;
             border-radius: 3px;
+        }
+
+        /* Abbreviations */
+        abbr[title] {
+            text-decoration: underline dotted;
+            cursor: help;
         }
 
         /* Subscript/Superscript */

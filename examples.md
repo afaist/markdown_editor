@@ -1,3 +1,7 @@
+Title: Markdown Editor — Feature Examples
+Author: Afaist
+Language: en
+
 # Level 1 Heading
 
 This is a **Markdown** document example with various formatting elements,
