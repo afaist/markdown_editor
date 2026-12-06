@@ -97,6 +97,7 @@ def hello(name: str = "World") -> str:
     """A greeting function."""
     return f"Hello, {name}!"
 
+
 class Calculator:
     def __init__(self):
         self.result = 0
@@ -107,6 +108,7 @@ class Calculator:
 
     def clear(self) -> None:
         self.result = 0
+
 
 calc = Calculator()
 calc.add(10)
@@ -404,6 +406,7 @@ For the equation $2x^2 - 5x + 2 = 0$:
 ```python
 import math
 
+
 def solve_quadratic(a, b, c):
     """Solves the quadratic equation ax^2 + bx + c = 0."""
     D = b**2 - 4 * a * c
@@ -417,6 +420,7 @@ def solve_quadratic(a, b, c):
         return x
     else:
         return None  # No real roots
+
 
 # Example
 roots = solve_quadratic(2, -5, 2)
@@ -501,5 +505,127 @@ This ==entire phrase== is highlighted for emphasis.
 Subscript uses `~tilde~` syntax: H~2~O (water), C~6~H~12~O~6~ (glucose).
 
 Superscript uses `^caret^` syntax: X^2^, E=mc^2^.
+
+---
+
+## Abbreviations
+
+Abbreviations are defined at the bottom of the document and wrapped in `<abbr>` tags with tooltips.
+
+The HTML specification is maintained by the W3C.
+
+*[HTML]: Hyper Text Markup Language
+*[W3C]: World Wide Web Consortium
+*[CSS]: Cascading Style Sheet
+*[JS]: JavaScript
+
+---
+
+## Attribute Lists
+
+Add classes, IDs, and attributes to Markdown elements using `{ .class #id }` syntax.
+
+### Headings with Classes
+
+# Main Title {.main-title}
+
+## Section with ID {.section #intro}
+
+### Images with Classes
+
+![Logo](logo.png){ .logo #main-logo }
+
+### Code Blocks with Classes
+
+```python { .code-block #example }
+def hello():
+    print("Hello, World!")
+```
+
+---
+
+## Admonitions
+
+Admonitions use `!!!` syntax to create styled callout boxes.
+
+!!! note "Note"
+    This is a note for important information.
+
+!!! tip "Tip"
+    Here's a helpful tip for users.
+
+!!! warning "Warning"
+    This is a warning about potential issues.
+
+!!! danger "Danger"
+    This is a danger alert for critical information.
+
+!!! info "Info"
+    This is informational text.
+
+---
+
+## Meta Data
+
+Meta data is specified at the top of the document before the main content.
+
+    Title: My Document
+    Author: John Doe
+    Date: 2024-01-01
+    Tags: markdown, demo
+
+    This is the main content of the document.
+
+Meta data can include Title, Author, Date, Tags, and any custom fields.
+
+---
+
+## Markdown in HTML
+
+Markdown syntax can be used inside HTML block elements using the `markdown="1"` attribute.
+
+<div markdown="1">
+
+### Markdown inside HTML
+
+This text is **bold** and this is *italic*.
+
+- List item 1
+- List item 2
+- List item 3
+
+> This is a blockquote inside HTML.
+
+</div>
+
+---
+
+## Line Breaks (nl2br)
+
+When nl2br extension is enabled, single line breaks become `<br>` tags.
+
+Line one
+Line two
+Line three
+
+This creates line breaks without starting a new paragraph.
+
+---
+
+## Sane Lists
+
+Sane lists require a blank line before each list and prevent lazy list merging.
+
+Text before the list.
+
+- Item 1
+- Item 2
+- Item 3
+
+Text between lists.
+
+- Item A
+- Item B
+- Item C
 
 *Document created to demonstrate the capabilities of Markdown Editor (PyQt6)*

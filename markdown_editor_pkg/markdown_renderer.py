@@ -10,7 +10,11 @@ import markdown
 from markdown_editor_pkg.callout_processor import CalloutProcessor
 
 # Custom extensions
+from markdown_editor_pkg.extensions.abbr import AbbrExtension
+from markdown_editor_pkg.extensions.attr_list import AttrListExtension
 from markdown_editor_pkg.extensions.highlight import HighlightExtension
+from markdown_editor_pkg.extensions.nl2br import Nl2BrExtension
+from markdown_editor_pkg.extensions.sane_lists import SaneListExtension
 from markdown_editor_pkg.extensions.subscript import SubscriptExtension
 from markdown_editor_pkg.extensions.superscript import SuperscriptExtension
 from markdown_editor_pkg.latex_processor import LaTeXProcessor, StrikethroughProcessor
@@ -132,6 +136,7 @@ class MarkdownRenderer:
         self.strikethrough_processor = StrikethroughProcessor()
         self.callout_processor = CalloutProcessor()
         self.prism_processor = PrismJSProcessor()
+        self._meta: dict = {}
 
     # ─── Публичный API ─────────────────────────────────────────────────
 
@@ -210,6 +215,22 @@ class MarkdownRenderer:
 
         return full_html
 
+    @property
+    def meta(self) -> dict:
+        """Возвращает мета-данные последнего рендеринга.
+
+        Мета-данные задаются в начале Markdown-файла:
+
+            Title: My Document
+            Author: John Doe
+
+            Текст документа...
+
+        Returns:
+            Словарь с мета-данными (ключи — строки, значения — списки строк).
+        """
+        return self._meta
+
     # ─── Pipeline stages ────────────────────────────────────────────────
 
     def _extract_latex(self, text: str) -> str:
@@ -217,23 +238,57 @@ class MarkdownRenderer:
         self.latex_processor.reset()
         return self.latex_processor.process(text)
 
+    def _extract_meta(self, text: str) -> dict:
+        """Извлекает мета-данные из Markdown-текста до обработки LaTeX.
+
+        Мета-данные (Title, Author и т.д.) должны парсироваться до извлечения
+        LaTeX-формул, иначе плейсхолдеры будут интерпретированы как значения.
+        """
+        md = markdown.Markdown(extensions=["markdown.extensions.meta"])
+        md.convert(text)
+        return dict(md.Meta) if hasattr(md, "Meta") else {}
+
     def _markdown_to_html(self, text: str) -> str:
-        """Stage 2: Конвертируем Markdown → HTML."""
+        """Stage 2: Конвертируем Markdown → HTML.
+
+        Мета-данные извлекаются отдельно до обработки LaTeX, чтобы избежать
+        конфликта между синтаксисом мета-полей (Key: Value) и LaTeX-плейсхолдерами.
+        """
+        # Мета-данные извлекаются ДО обработки LaTeX-плейсхолдеров
+        self._meta = self._extract_meta(text)
+
         md = markdown.Markdown(
             extensions=[
+                # Built-in extensions
                 "markdown.extensions.fenced_code",
                 "markdown.extensions.tables",
                 "markdown.extensions.toc",
                 "markdown.extensions.footnotes",
                 "markdown.extensions.def_list",
+                "markdown.extensions.abbr",
+                "markdown.extensions.attr_list",
+                "markdown.extensions.admonition",
+                "markdown.extensions.md_in_html",
+                # Custom extensions
+                "markdown_editor_pkg.extensions.nl2br",
+                "markdown_editor_pkg.extensions.sane_lists",
             ],
             extension_configs={
                 "highlight": {},
             },
         )
-        # Register custom extensions
+        # Register custom extensions (Meta is NOT included here — already extracted)
         md.registerExtensions(
-            [HighlightExtension(), SubscriptExtension(), SuperscriptExtension()], {}
+            [
+                HighlightExtension(),
+                SubscriptExtension(),
+                SuperscriptExtension(),
+                AbbrExtension(),
+                AttrListExtension(),
+                Nl2BrExtension(),
+                SaneListExtension(),
+            ],
+            {},
         )
         return str(md.convert(text))
 

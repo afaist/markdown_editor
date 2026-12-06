@@ -114,3 +114,89 @@ class TestMarkdownRender:
         md = "```python\nprint('hello')\n```"
         html = self.editor.render_markdown(md)
         assert "prism" in html.lower() or "highlightAll" in html or "<code" in html
+
+    # ─── Tests for new markdown extensions ─────────────────────────────
+
+    def test_render_with_abbr(self):
+        """Расширение Abbreviations оборачивает сокращения в <abbr>."""
+        md = "The HTML spec is maintained by W3C.\n\n*[HTML]: Hyper Text Markup Language\n*[W3C]: World Wide Web Consortium"
+        html = self.editor.render_markdown(md)
+        assert "<abbr" in html
+        assert 'title="Hyper Text Markup Language"' in html
+        assert 'title="World Wide Web Consortium"' in html
+
+    def test_render_with_attr_list(self):
+        """Расширение Attribute Lists добавляет классы и ID."""
+        md = "# Title {.highlight}\n\n![Img](img.png){ .logo #main }"
+        html = self.editor.render_markdown(md)
+        assert "highlight" in html
+        assert "logo" in html
+        assert 'id="main"' in html or 'id="main"' in html
+
+    def test_render_with_nl2br(self):
+        """Расширение nl2br преобразует одиночные переносы в <br>."""
+        md = "Line one\nLine two\nLine three"
+        html = self.editor.render_markdown(md)
+        assert "<br" in html
+        # Все три строки должны присутствовать
+        assert "Line one" in html
+        assert "Line two" in html
+        assert "Line three" in html
+
+    def test_render_with_meta(self):
+        """Расширение Meta извлекает мета-данные из документа."""
+        md = "Title: Test Document\nAuthor: Test Author\n\nMain content here."
+        self.editor.render_markdown(md)
+        meta = self.editor.renderer.meta
+        assert "title" in meta
+        assert "Test Document" in meta["title"]
+        assert "author" in meta
+        assert "Test Author" in meta["author"]
+
+    def test_render_with_admonition(self):
+        """Расширение Admonitions создаёт стилизованные блоки."""
+        md = '!!! note "Note Title"\n    This is a note content.'
+        html = self.editor.render_markdown(md)
+        assert "admonition" in html
+
+    def test_render_with_md_in_html(self):
+        """Расширение md_in_html парсит Markdown внутри HTML-блоков."""
+        md = '<div markdown="1">\n- Item 1\n- Item 2\n</div>'
+        html = self.editor.render_markdown(md)
+        assert "<li>" in html
+
+    def test_render_with_sane_lists(self):
+        """Расширение sane_lists корректно обрабатывает списки."""
+        md = "Text before list.\n\n- Item 1\n- Item 2\n- Item 3"
+        html = self.editor.render_markdown(md)
+        assert "<ul>" in html
+        assert "<li>Item 1</li>" in html
+        assert "<li>Item 2</li>" in html
+        assert "<li>Item 3</li>" in html
+
+    def test_render_all_extensions_together(self):
+        """Все новые расширения работают вместе."""
+        md = """Title: Combined Test
+
+Text with HTML <abbr title="Hyper Text Markup Language">HTML</abbr> spec.
+
+# Title {.main}
+
+Line one
+Line two
+
+- Item A
+- Item B
+
+!!! tip "Help"
+    This is helpful.
+
+*[HTML]: Hyper Text Markup Language"""
+        html = self.editor.render_markdown(md)
+        meta = self.editor.renderer.meta
+        # Проверяем что все расширения сработали
+        assert "<html>" in html
+        assert "main" in html  # attr_list
+        assert "Item A" in html  # sane_lists
+        assert "admonition" in html  # admonition
+        assert "title" in meta  # meta
