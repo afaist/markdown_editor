@@ -97,7 +97,6 @@ def hello(name: str = "World") -> str:
     """A greeting function."""
     return f"Hello, {name}!"
 
-
 class Calculator:
     def __init__(self):
         self.result = 0
@@ -108,7 +107,6 @@ class Calculator:
 
     def clear(self) -> None:
         self.result = 0
-
 
 calc = Calculator()
 calc.add(10)
@@ -406,7 +404,6 @@ For the equation $2x^2 - 5x + 2 = 0$:
 ```python
 import math
 
-
 def solve_quadratic(a, b, c):
     """Solves the quadratic equation ax^2 + bx + c = 0."""
     D = b**2 - 4 * a * c
@@ -420,7 +417,6 @@ def solve_quadratic(a, b, c):
         return x
     else:
         return None  # No real roots
-
 
 # Example
 roots = solve_quadratic(2, -5, 2)
@@ -534,13 +530,6 @@ Add classes, IDs, and attributes to Markdown elements using `{ .class #id }` syn
 ### Images with Classes
 
 ![Logo](logo.png){ .logo #main-logo }
-
-### Code Blocks with Classes
-
-```python { .code-block #example }
-def hello():
-    print("Hello, World!")
-```
 
 ---
 
