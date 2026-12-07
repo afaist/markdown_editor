@@ -213,6 +213,14 @@ class HelpHandler:
                 ],
             ),
             (
+                tr("Structure"),
+                [
+                    (tr("Table of Contents"), "Ctrl+Shift+D"),
+                    (tr("Comment {#...#}"), "Ctrl+Shift+C"),
+                    (tr("Metadata"), "Ctrl+Shift+M"),
+                ],
+            ),
+            (
                 tr("Code Blocks"),
                 [
                     (tr("Python"), "Ctrl+Shift+C"),
