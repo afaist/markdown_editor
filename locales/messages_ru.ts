@@ -667,6 +667,26 @@ LaTeX and Markdown support.</source>
         <translation>HTML-комментарий</translation>
     </message>
     <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="233"/>
+        <source>Structure</source>
+        <translation>Структура</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="236"/>
+        <source>Table of Contents</source>
+        <translation>Оглавление</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="243"/>
+        <source>Comment {#...#}</source>
+        <translation>Комментарий {#...#}</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="250"/>
+        <source>Metadata</source>
+        <translation>Метаданные</translation>
+    </message>
+    <message>
         <location filename="../markdown_editor_pkg/editor.py" line="54"/>
         <source>Markdown Editor (PyQt6)</source>
         <translation>Markdown Editor (PyQt6)</translation>

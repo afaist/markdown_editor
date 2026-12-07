@@ -19,7 +19,7 @@ from markdown.preprocessors import Preprocessor
 
 logger = logging.getLogger(__name__)
 
-COMMENT_PATTERN = re.compile(r'\{#.*?#\}', re.DOTALL | re.MULTILINE)
+COMMENT_PATTERN = re.compile(r"\{#.*?#\}", re.DOTALL | re.MULTILINE)
 
 
 class CommentPreprocessor(Preprocessor):
@@ -29,7 +29,7 @@ class CommentPreprocessor(Preprocessor):
         """Удалить строки с комментариями."""
         result = []
         for line in lines:
-            line = COMMENT_PATTERN.sub('', line)
+            line = COMMENT_PATTERN.sub("", line)
             result.append(line)
         return result
 
@@ -41,7 +41,7 @@ class CommentExtension(Extension):
         """Добавить препроцессор удаления комментариев."""
         md.preprocessors.register(
             CommentPreprocessor(md),
-            'comment',
+            "comment",
             0,  # самый высокий приоритет
         )
 

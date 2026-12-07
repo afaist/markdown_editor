@@ -42,6 +42,7 @@ class MarkdownMenuBuilder:
         self._build_callouts(md_menu, parent)
         self._build_code(md_menu, parent)
         self._build_latex(md_menu, parent)
+        self._build_structure(md_menu, parent)
         self._build_extra(md_menu, parent)
 
     def _build_headings(self, md_menu: QMenu, parent: QMainWindow) -> None:
@@ -226,6 +227,31 @@ class MarkdownMenuBuilder:
             latex_menu,
             tr("Matrix (\\begin{matrix})"),  # type: ignore[attr-defined]
             parent.text_insertions.insert_latex_matrix,  # type: ignore[attr-defined]
+            "Ctrl+Shift+M",
+        )  # type: ignore[attr-defined]
+
+    def _build_structure(self, md_menu: QMenu, parent: QMainWindow) -> None:
+        """Create Structure submenu (TOC, comment, meta)."""
+        structure_menu = md_menu.addMenu(tr("Structure"))
+        if structure_menu is None:
+            return
+
+        self._add_action(
+            structure_menu,
+            tr("Table of Contents"),  # type: ignore[attr-defined]
+            parent.text_insertions.insert_toc,  # type: ignore[attr-defined]
+            "Ctrl+Shift+D",
+        )  # type: ignore[attr-defined]
+        self._add_action(
+            structure_menu,
+            tr("Comment {#...#}"),  # type: ignore[attr-defined]
+            parent.text_insertions.insert_comment,  # type: ignore[attr-defined]
+            "Ctrl+Shift+C",
+        )  # type: ignore[attr-defined]
+        self._add_action(
+            structure_menu,
+            tr("Metadata"),  # type: ignore[attr-defined]
+            parent.text_insertions.insert_meta,  # type: ignore[attr-defined]
             "Ctrl+Shift+M",
         )  # type: ignore[attr-defined]
 

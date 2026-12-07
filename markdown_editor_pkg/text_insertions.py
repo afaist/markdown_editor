@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING
 
 from PyQt6.QtGui import QTextCursor
@@ -482,6 +483,91 @@ class TextInsertions:
         start_pos = end_pos - len(placeholder)
         cursor.setPosition(start_pos)
         cursor.setPosition(start_pos + len(placeholder), QTextCursor.MoveMode.KeepAnchor)
+        c.set_text_cursor(cursor)
+        self._notify()
+
+    def insert_comment(self) -> None:
+        """Вставляет Markdown-комментарий {# ... #}.
+
+        Если есть выделение — оборачивает его в комментарий.
+        Если выделения нет — вставляет пустой комментарий и выделяет placeholder.
+        """
+        c = self._cursor()
+        cursor = c.text_cursor()
+        selection = cursor.selectedText()
+        full = c.full_text()
+
+        if full.strip() and not full.endswith("\n"):
+            cursor.insertText("\n")
+
+        if selection:
+            cursor.insertText(f"\n{{# {selection} #}}\n")
+        else:
+            placeholder = tr("comment")
+            cursor.insertText(f"\n{{# {placeholder} #}}\n")
+            end_pos = cursor.position() - 2  # перед \n
+            start_pos = end_pos - len(placeholder) - 4  # {# + }
+            cursor.setPosition(start_pos)
+            cursor.setPosition(start_pos + len(placeholder) + 4, QTextCursor.MoveMode.KeepAnchor)
+
+        c.set_text_cursor(cursor)
+        self._notify()
+
+    def insert_toc(self) -> None:
+        """Вставляет [TOC] для генерации оглавления."""
+        c = self._cursor()
+        cursor = c.text_cursor()
+        full = c.full_text()
+
+        if full.strip() and not full.endswith("\n"):
+            cursor.insertText("\n")
+
+        cursor.insertText("\n[TOC]\n")
+        c.set_text_cursor(cursor)
+        self._notify()
+
+    def insert_meta(self) -> None:
+        """Вставляет блок метаданных в начало текста.
+
+        Мета-данные (Title, Author и т.д.) вставляются в начало документа.
+        Если метаданные уже есть — вставляет после существующего блока.
+        """
+        c = self._cursor()
+        cursor = c.text_cursor()
+        full = c.full_text()
+
+        # Находим позицию вставки (конец блока мета-данных или начало файла)
+        insert_pos = 0
+        lines = full.split("\n")
+        meta_end_line = 0
+        for i, line in enumerate(lines):
+            if re.match(r"^[A-Za-z][A-Za-z0-9_ ]*\s*:", line):
+                meta_end_line = i + 1
+            else:
+                if meta_end_line > 0:
+                    break
+
+        if meta_end_line > 0:
+            # Вычисляем позицию после последней строки мета-данных
+            insert_pos = sum(len(line) + 1 for line in lines[:meta_end_line])
+            prefix = "\n"
+        else:
+            insert_pos = 0
+            prefix = ""
+
+        # Перемещаем курсор в позицию вставки
+        cursor.setPosition(insert_pos)
+
+        # Вставляем блок метаданных с placeholder
+        meta_block = "Title: {title}\nAuthor: {author}\nLanguage: {language}\n"
+        cursor.insertText(f"{prefix}{meta_block}")
+
+        # Выделяем первое поле {title}
+        title_start = insert_pos + len(prefix) + len("Title: ")
+        title_end = title_start + len("{title}")
+        cursor.setPosition(title_start)
+        cursor.setPosition(title_end, QTextCursor.MoveMode.KeepAnchor)
+
         c.set_text_cursor(cursor)
         self._notify()
 

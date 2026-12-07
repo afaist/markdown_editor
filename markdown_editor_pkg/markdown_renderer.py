@@ -256,26 +256,29 @@ class MarkdownRenderer:
         Мета-данные — это строки вида `Key: Value` в начале файла,
         до первой пустой строки или контента.
         """
-        lines = text.split('\n')
+        lines = text.split("\n")
         start_idx = 0
         for i, line in enumerate(lines):
             # Пустая строка — конец блока meta
-            if line.strip() == '':
+            if line.strip() == "":
                 start_idx = i + 1
                 break
             # Строка без ':' в начале — это контент
-            if ':' not in line or line.startswith((' ', '\t', '#', '*', '-', '>', '`', '!', '|', '~', '^', '[', '!', '---')):
-                # Проверяем, это точно не meta-поле
-                if not re.match(r'^[A-Za-z][A-Za-z0-9_ ]*\s*:', line):
-                    start_idx = i
-                    break
+            if (
+                ":" not in line
+                or line.startswith(
+                    (" ", "\t", "#", "*", "-", ">", "`", "!", "|", "~", "^", "[", "!", "---")
+                )
+            ) and not re.match(r"^[A-Za-z][A-Za-z0-9_ ]*\s*:", line):
+                start_idx = i
+                break
 
-        return '\n'.join(lines[start_idx:])
+        return "\n".join(lines[start_idx:])
 
     @staticmethod
     def _strip_comments(text: str) -> str:
         """Удаляет комментарии {# ... #} из Markdown-текста."""
-        return re.sub(r'\{#.*?#\}', '', text, flags=re.DOTALL)
+        return re.sub(r"\{#.*?#\}", "", text, flags=re.DOTALL)
 
     def _markdown_to_html(self, text: str) -> str:
         """Stage 2: Конвертируем Markdown → HTML.
