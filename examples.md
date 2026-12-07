@@ -2,12 +2,16 @@ Title: Markdown Editor — Feature Examples
 Author: Afaist
 Language: en
 
-# Level 1 Heading
-
 This is a **Markdown** document example with various formatting elements,
 LaTeX formulas, and other features of the editor.
 
 > 🇷🇺 [Русская версия / Russian version](examples.ru.md)
+
+{# This is a comment, and below is the Table of Contents #}
+
+[TOC]
+
+# Level 1 Heading
 
 ---
 

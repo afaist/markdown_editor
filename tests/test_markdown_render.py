@@ -174,6 +174,24 @@ class TestMarkdownRender:
         assert "<li>Item 2</li>" in html
         assert "<li>Item 3</li>" in html
 
+    def test_render_with_comment(self):
+        """Расширение Comment удаляет комментарии {# ... #} из HTML."""
+        md = "Visible text.\n{# This is a comment #}\nMore visible text."
+        html = self.editor.render_markdown(md)
+        assert "Visible text" in html
+        assert "More visible text" in html
+        assert "This is a comment" not in html
+
+    def test_render_with_multiline_comment(self):
+        """Многострочные комментарии также удаляются."""
+        md = "Before.\n{#\nXq9zKwRm\nXp7YvTnL\nXm4WsJbH\n#}\nAfter."
+        html = self.editor.render_markdown(md)
+        assert "Before" in html
+        assert "After" in html
+        assert "Xq9zKwRm" not in html
+        assert "Xp7YvTnL" not in html
+        assert "Xm4WsJbH" not in html
+
     def test_render_all_extensions_together(self):
         """Все новые расширения работают вместе."""
         md = """Title: Combined Test

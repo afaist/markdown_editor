@@ -272,6 +272,11 @@ class MarkdownRenderer:
 
         return '\n'.join(lines[start_idx:])
 
+    @staticmethod
+    def _strip_comments(text: str) -> str:
+        """Удаляет комментарии {# ... #} из Markdown-текста."""
+        return re.sub(r'\{#.*?#\}', '', text, flags=re.DOTALL)
+
     def _markdown_to_html(self, text: str) -> str:
         """Stage 2: Конвертируем Markdown → HTML.
 
@@ -283,6 +288,9 @@ class MarkdownRenderer:
 
         # Удаляем мета-данные из текста перед конвертацией в HTML
         text = self._strip_meta(text)
+
+        # Удаляем комментарии из текста
+        text = self._strip_comments(text)
 
         md = markdown.Markdown(
             extensions=[
