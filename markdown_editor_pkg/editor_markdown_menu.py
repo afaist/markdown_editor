@@ -262,7 +262,7 @@ class MarkdownMenuBuilder:
         if ext_menu is None:
             return
 
-        for item, label, method, shortcut in [
+        for _item, label, method, shortcut in [
             ("highlight", tr("Highlight (==text==)"), "insert_highlight", "Ctrl+Alt+H"),
             ("abbr", tr("Abbreviation (*[ABC])"), "insert_abbr", "Ctrl+Alt+A"),
             ("attr_list", tr("Attributes { .class }"), "insert_attr_list", "Ctrl+Alt+L"),
