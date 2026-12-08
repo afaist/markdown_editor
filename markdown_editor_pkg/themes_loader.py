@@ -16,7 +16,8 @@ def _get_themes_data_dir() -> str:
             # onefile: extracted temp directory
             base = sys._MEIPASS
         else:
-            # onedir (PyInstaller / AppImage): files are in _internal/ subdirectory
+            # onedir (PyInstaller / AppImage):
+            # files are in _internal/ subdirectory (PyInstaller COLLECT)
             base = os.path.dirname(sys.executable)
             internal = os.path.join(base, "_internal")
             if os.path.isdir(internal):

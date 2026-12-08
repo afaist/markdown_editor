@@ -505,10 +505,11 @@ class TextInsertions:
         else:
             placeholder = tr("comment")
             cursor.insertText(f"\n{{# {placeholder} #}}\n")
-            end_pos = cursor.position() - 2  # перед \n
-            start_pos = end_pos - len(placeholder) - 4  # {# + }
+            # Выделяем только placeholder: {# comment #} → comment
+            # Строка: \n{# comment #}\n, cursor в конце. 4 = " #}}\n"
+            start_pos = cursor.position() - len(placeholder) - 4
             cursor.setPosition(start_pos)
-            cursor.setPosition(start_pos + len(placeholder) + 4, QTextCursor.MoveMode.KeepAnchor)
+            cursor.setPosition(start_pos + len(placeholder), QTextCursor.MoveMode.KeepAnchor)
 
         c.set_text_cursor(cursor)
         self._notify()
@@ -568,6 +569,78 @@ class TextInsertions:
         cursor.setPosition(title_start)
         cursor.setPosition(title_end, QTextCursor.MoveMode.KeepAnchor)
 
+        c.set_text_cursor(cursor)
+        self._notify()
+
+    # ─── Markdown Extensions ──────────────────────────────────────────────
+
+    def insert_highlight(self) -> None:
+        """Вставить выделение: ==текст==."""
+        self._cursor().wrap_selection("==", "==", tr("text"))
+        self._notify()
+
+    def insert_abbr(self) -> None:
+        """Вставить определение сокращения: *[ABC]: Full text."""
+        c = self._cursor()
+        cursor = c.text_cursor()
+        full = c.full_text()
+
+        if full.strip() and not full.endswith("\n"):
+            cursor.insertText("\n")
+
+        placeholder = tr("abbreviation")
+        cursor.insertText(f"\n*[ABC]: {placeholder}\n")
+        # Выделяем только placeholder: *[ABC]: abbreviation → abbreviation
+        start_pos = cursor.position() - len(placeholder) - 1  # - "\n"
+        cursor.setPosition(start_pos)
+        cursor.setPosition(start_pos + len(placeholder), QTextCursor.MoveMode.KeepAnchor)
+        c.set_text_cursor(cursor)
+        self._notify()
+
+    def insert_attr_list(self) -> None:
+        """Вставить атрибуты элемента: { .class #id }."""
+        self._cursor().wrap_selection("{ ", " }", tr("class"))
+        self._notify()
+
+    def insert_subscript(self) -> None:
+        """Вставить нижний индекс: H~2~O."""
+        self._cursor().wrap_selection("~", "~", tr("text"))
+        self._notify()
+
+    def insert_superscript(self) -> None:
+        """Вставить верхний индекс: X^2^."""
+        self._cursor().wrap_selection("^", "^", tr("text"))
+        self._notify()
+
+    def insert_definition_list(self) -> None:
+        """Вставить список определений (definition list)."""
+        c = self._cursor()
+        cursor = c.text_cursor()
+        full = c.full_text()
+
+        if full.strip() and not full.endswith("\n"):
+            cursor.insertText("\n")
+
+        template = "Term 1\n: Definition 1\n\nTerm 2\n: Definition 2\n"
+        cursor.insertText(template)
+        # Выделяем первый термин
+        start_pos = cursor.position() - len(template)
+        cursor.setPosition(start_pos)
+        cursor.setPosition(start_pos + len("Term 1"), QTextCursor.MoveMode.KeepAnchor)
+        self._notify()
+
+    def insert_footnote(self) -> None:
+        """Вставить сноску: [^1] и [^1]: text."""
+        c = self._cursor()
+        cursor = c.text_cursor()
+        full = c.full_text()
+
+        if full.strip() and not full.endswith("\n"):
+            cursor.insertText("\n")
+
+        placeholder = tr("footnote text")
+        cursor.insertText(f"[^{tr('num')}]{placeholder}")
+        cursor.insertText(f"\n\n[^{tr('num')}]: {placeholder}")
         c.set_text_cursor(cursor)
         self._notify()
 

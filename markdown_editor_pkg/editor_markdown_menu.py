@@ -43,6 +43,7 @@ class MarkdownMenuBuilder:
         self._build_code(md_menu, parent)
         self._build_latex(md_menu, parent)
         self._build_structure(md_menu, parent)
+        self._build_extensions(md_menu, parent)
         self._build_extra(md_menu, parent)
 
     def _build_headings(self, md_menu: QMenu, parent: QMainWindow) -> None:
@@ -254,6 +255,28 @@ class MarkdownMenuBuilder:
             parent.text_insertions.insert_meta,  # type: ignore[attr-defined]
             "Ctrl+Shift+M",
         )  # type: ignore[attr-defined]
+
+    def _build_extensions(self, md_menu: QMenu, parent: QMainWindow) -> None:
+        """Create Extensions submenu for python-markdown extensions."""
+        ext_menu = md_menu.addMenu(tr("Extensions"))
+        if ext_menu is None:
+            return
+
+        for item, label, method, shortcut in [
+            ("highlight", tr("Highlight (==text==)"), "insert_highlight", "Ctrl+Alt+H"),
+            ("abbr", tr("Abbreviation (*[ABC])"), "insert_abbr", "Ctrl+Alt+A"),
+            ("attr_list", tr("Attributes { .class }"), "insert_attr_list", "Ctrl+Alt+L"),
+            ("subscript", tr("Subscript (~text~)"), "insert_subscript", "Ctrl+Alt+,"),
+            ("superscript", tr("Superscript (^text^)"), "insert_superscript", "Ctrl+Alt+."),
+            ("definition_list", tr("Definition List"), "insert_definition_list", "Ctrl+Alt+D"),
+            ("footnote", tr("Footnote [^1]"), "insert_footnote", "Ctrl+Alt+F"),
+        ]:
+            action = QAction(label, parent)
+            action.setShortcut(QKeySequence(shortcut))
+            action.triggered.connect(
+                lambda checked, m=method: getattr(parent.text_insertions, m)()  # type: ignore[attr-defined]
+            )
+            ext_menu.addAction(action)
 
     def _build_extra(self, md_menu: QMenu, parent: QMainWindow) -> None:
         """Add extra menu items."""

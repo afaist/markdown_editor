@@ -184,13 +184,11 @@ class MarkdownEditorPyQt(QMainWindow):
 
         # Тема предпросмотра
         saved_theme = settings.get("theme", "light")
-        if saved_theme in ThemesManager._get_themes_css():
-            self.theme_manager.set_preview_theme(saved_theme, persist=False)
+        self.theme_manager.set_preview_theme(saved_theme, persist=False)
 
         # Тема редактора
         saved_editor_theme = settings.get("editor_theme", "light")
-        if saved_editor_theme in ThemesManager._get_editor_styles():
-            self.theme_manager.set_editor_theme(saved_editor_theme, self.editor, persist=False)
+        self.theme_manager.set_editor_theme(saved_editor_theme, self.editor, persist=False)
 
         # Обновить метку тем
         if self.theme_label is not None:

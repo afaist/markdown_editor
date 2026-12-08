@@ -89,7 +89,11 @@ class ThemesManager:
         Returns:
             CSS-строка для текущей темы (light/dark/contrast).
         """
-        return self._get_themes_css().get(self.theme_name, self._get_themes_css()["light"])
+        themes = self._get_themes_css()
+        if self.theme_name in themes:
+            return themes[self.theme_name]
+        # Fallback to light, or empty string if light is also missing
+        return themes.get("light", "")
 
     def toggle_preview_theme(self) -> str:
         """Переключить тему предпросмотра. Возвращает новое имя темы."""
@@ -105,10 +109,9 @@ class ThemesManager:
             theme_name: Имя темы.
             persist: Сохранять ли тему в Settings (по True).
         """
-        if theme_name in self._get_themes_css():
-            self.theme_name = theme_name
-            if persist:
-                self._persist_theme()
+        self.theme_name = theme_name
+        if persist:
+            self._persist_theme()
 
     # ─── QSS-темы (редактор) ──────────────────────────────────────────
 
