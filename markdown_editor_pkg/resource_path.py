@@ -24,12 +24,15 @@ def resource_path(relative: str) -> str:
     """
     # PyInstaller режимы:
     # - onefile: sys._MEIPASS указывает на временную распакованную папку
-    # - onedir: sys.frozen=True, но _MEIPASS отсутствует; файлы лежат рядом с exe
+    # - onedir: sys.frozen=True, но _MEIPASS отсутствует; файлы лежат в _internal/
     if getattr(sys, "frozen", False):
         if hasattr(sys, "_MEIPASS"):
             base_path = sys._MEIPASS
         else:
             base_path = os.path.dirname(sys.executable)
+            internal = os.path.join(base_path, "_internal")
+            if os.path.isdir(internal):
+                base_path = internal
     else:
         # Режим разработки: markdown_editor_pkg/ в проекте
         base_path = os.path.dirname(os.path.abspath(__file__))
@@ -44,15 +47,19 @@ def get_package_dir() -> str:
 
     PyInstaller режимы:
     - onefile: sys._MEIPASS указывает на временную распакованную папку
-    - onedir: sys.frozen=True, но _MEIPASS отсутствует; файлы лежат рядом с exe
+    - onedir: sys.frozen=True, но _MEIPASS отсутствует; файлы лежат в _internal/
     """
     if getattr(sys, "frozen", False):
         if hasattr(sys, "_MEIPASS"):
             # onefile: распакованная временная директория
             return os.path.join(sys._MEIPASS, "markdown_editor_pkg")
         else:
-            # onedir: файлы лежат рядом с исполняемым файлом
-            return os.path.join(os.path.dirname(sys.executable), "markdown_editor_pkg")
+            # onedir: файлы лежат в _internal/ (PyInstaller COLLECT / AppImage)
+            base = os.path.dirname(sys.executable)
+            internal = os.path.join(base, "_internal")
+            if os.path.isdir(internal):
+                return os.path.join(internal, "markdown_editor_pkg")
+            return os.path.join(base, "markdown_editor_pkg")
     return os.path.dirname(os.path.abspath(__file__))
 
 

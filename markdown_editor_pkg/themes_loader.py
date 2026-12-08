@@ -12,12 +12,15 @@ logger = logging.getLogger(__name__)
 def _get_themes_data_dir() -> str:
     """Get the themes_data directory path, working in both dev and frozen mode."""
     if getattr(sys, "frozen", False):
-        # PyInstaller onedir: files are next to the executable
         if hasattr(sys, "_MEIPASS"):
             # onefile: extracted temp directory
             base = sys._MEIPASS
         else:
+            # onedir (PyInstaller / AppImage): files are in _internal/ subdirectory
             base = os.path.dirname(sys.executable)
+            internal = os.path.join(base, "_internal")
+            if os.path.isdir(internal):
+                base = internal
         return os.path.join(base, "markdown_editor_pkg", "themes_data")
     # Development mode
     return os.path.join(os.path.dirname(os.path.abspath(__file__)), "themes_data")
