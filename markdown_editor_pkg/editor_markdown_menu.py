@@ -35,37 +35,15 @@ class MarkdownMenuBuilder:
         if md_menu is None:
             return
 
-        self._build_headings(md_menu, parent)
+        self._build_structure(md_menu, parent)
         self._build_styles(md_menu, parent)
         self._build_lists(md_menu, parent)
         self._build_blockquote(md_menu, parent)
         self._build_callouts(md_menu, parent)
         self._build_code(md_menu, parent)
         self._build_latex(md_menu, parent)
-        self._build_structure(md_menu, parent)
         self._build_extensions(md_menu, parent)
         self._build_extra(md_menu, parent)
-
-    def _build_headings(self, md_menu: QMenu, parent: QMainWindow) -> None:
-        """Create Headings submenu."""
-        headings_menu = md_menu.addMenu(tr("Headings"))
-        if headings_menu is None:
-            return
-        heading_labels: list[str] = [
-            tr("Heading 1"),
-            tr("Heading 2"),
-            tr("Heading 3"),
-            tr("Heading 4"),
-            tr("Heading 5"),
-            tr("Heading 6"),
-        ]
-        for i, label in enumerate(heading_labels, start=1):
-            action = QAction(label, parent)
-            action.setShortcut(QKeySequence(f"Ctrl+Shift+{i}"))
-            action.triggered.connect(
-                lambda checked, level=i: parent.text_insertions.insert_heading(level)  # type: ignore[attr-defined]
-            )
-            headings_menu.addAction(action)
 
     def _build_styles(self, md_menu: QMenu, parent: QMainWindow) -> None:
         """Create Styles submenu."""
@@ -232,10 +210,29 @@ class MarkdownMenuBuilder:
         )  # type: ignore[attr-defined]
 
     def _build_structure(self, md_menu: QMenu, parent: QMainWindow) -> None:
-        """Create Structure submenu (TOC, comment, meta)."""
+        """Create Structure submenu (headings, TOC, comment, meta)."""
         structure_menu = md_menu.addMenu(tr("Structure"))
         if structure_menu is None:
             return
+
+        # Headings
+        heading_labels: list[str] = [
+            tr("Heading 1"),
+            tr("Heading 2"),
+            tr("Heading 3"),
+            tr("Heading 4"),
+            tr("Heading 5"),
+            tr("Heading 6"),
+        ]
+        for i, label in enumerate(heading_labels, start=1):
+            action = QAction(label, parent)
+            action.setShortcut(QKeySequence(f"Ctrl+Shift+{i}"))
+            action.triggered.connect(
+                lambda checked, level=i: parent.text_insertions.insert_heading(level)  # type: ignore[attr-defined]
+            )
+            structure_menu.addAction(action)
+
+        structure_menu.addSeparator()
 
         self._add_action(
             structure_menu,

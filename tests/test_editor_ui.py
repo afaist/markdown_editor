@@ -112,14 +112,28 @@ class TestEditorUI:
                 break
         assert md_menu is not None, "Меню Markdown не найдено"
 
-        heading_action = None
+        # Headings now inside Structure submenu
+        structure_menu = None
         for action in md_menu.actions():
+            sub_menu = action.menu()
+            if sub_menu is not None and "Structure" in sub_menu.title():
+                structure_menu = sub_menu
+                break
+        assert structure_menu is not None, "Structure submenu not found"
+
+        heading_action = None
+        for action in structure_menu.actions():
             sub_menu = action.menu()
             if sub_menu is not None and "Headings" in sub_menu.title():
                 heading_action = sub_menu
                 break
-        assert heading_action is not None, "Headings submenu not found"
-        assert len(heading_action.actions()) > 0
+        # Headings may be a direct action (QAction) not a submenu
+        if heading_action is None:
+            for action in structure_menu.actions():
+                if action.text() == "Heading 1":
+                    heading_action = action
+                    break
+        assert heading_action is not None, "Headings items not found in Structure"
 
     def test_editor_shortcuts_registered(self):
         """Горячие клавиши зарегистрированы."""
