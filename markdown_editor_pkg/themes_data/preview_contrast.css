@@ -138,3 +138,15 @@
         sub {
             bottom: -0.25em;
         }
+
+        /* Main Title */
+        .main-title {
+            font-size: 36px;
+            color: #00ffff;
+            text-align: center;
+            background-color: #001a1a;
+            padding: 16px;
+            margin: 16px 0;
+            border-radius: 8px;
+            font-weight: bold;
+        }

@@ -160,6 +160,24 @@ class TextInsertions:
         c.set_text_cursor(cursor)
         self._notify()
 
+    def insert_main_heading(self) -> None:
+        """Вставить главный заголовок с классом: # Text {.main-title}."""
+        c = self._cursor()
+        cursor = c.text_cursor()
+        full_text = c.full_text()
+        # Если файл не пустой — добавляем пустую строку перед заголовком
+        if full_text.strip() and not full_text.endswith("\n\n"):
+            cursor.insertText("\n")
+        cursor.insertText("# Text {.main-title}")
+        # Выделяем "Text" для быстрого редактирования
+        full = "# Text {.main-title}"
+        start_pos = cursor.position() - len(full) + len("# ")
+        end_pos = start_pos + len("Text")
+        cursor.setPosition(start_pos)
+        cursor.setPosition(end_pos, QTextCursor.MoveMode.KeepAnchor)
+        c.set_text_cursor(cursor)
+        self._notify()
+
     def insert_heading_by_level(self, level: int) -> None:
         """Вставка заголовка уровня level (1–6) — вызывается из комбобокса."""
         self.insert_heading(level)

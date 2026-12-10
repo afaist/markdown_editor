@@ -1245,6 +1245,11 @@ LaTeX and Markdown support.</source>
         <translation>Markdown</translation>
     </message>
     <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="221"/>
+        <source>Main Heading {.main-title}</source>
+        <translation>Главный заголовок {.main-title}</translation>
+    </message>
+    <message>
         <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="161"/>
         <source>C++</source>
         <translation>C++</translation>

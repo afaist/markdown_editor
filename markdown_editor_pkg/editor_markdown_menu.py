@@ -215,6 +215,16 @@ class MarkdownMenuBuilder:
         if structure_menu is None:
             return
 
+        # Главный заголовок
+        self._add_action(
+            structure_menu,
+            tr("Main Heading {.main-title}"),  # type: ignore[attr-defined]
+            parent.text_insertions.insert_main_heading,  # type: ignore[attr-defined]
+            "Ctrl+Shift+1",
+        )  # type: ignore[attr-defined]
+
+        structure_menu.addSeparator()
+
         # Headings
         heading_labels: list[str] = [
             tr("Heading 1"),
