@@ -28,6 +28,9 @@ logger = logging.getLogger(__name__)
 logger.info("=== Markdown Editor starting ===")
 logger.info("Log file: %s", LOG_FILE)
 
+# Suppress noisy DEBUG logs from the markdown library
+logging.getLogger("MARKDOWN").setLevel(logging.WARNING)
+
 # ── GPU acceleration (must be set before any Qt import) ──────────────────
 
 _config_path = Path.home() / ".markdown_editor_config.json"

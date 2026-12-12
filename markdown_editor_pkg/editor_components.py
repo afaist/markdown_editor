@@ -707,6 +707,18 @@ class MenuBuilder:
             tr("Insert Image..."),
             parent.text_insertions.insert_image,
         )
+        edit_menu.addSeparator()
+
+        # Spell check toggle
+        self._spell_check_action = QAction(tr("Spell Check"), parent)
+        self._spell_check_action.setCheckable(True)
+        self._spell_check_action.setChecked(parent.spell_checker.is_enabled)  # type: ignore[attr-defined]
+        self._spell_check_action.triggered.connect(
+            lambda checked: (
+                parent.spell_checker.enable() if checked else parent.spell_checker.disable()  # type: ignore[attr-defined]
+            )
+        )
+        edit_menu.addAction(self._spell_check_action)
 
     def _build_view_menu(self, menubar: QMenuBar, parent: MarkdownEditorPyQt) -> None:
         """Создать меню Вид."""

@@ -30,6 +30,7 @@ from markdown_editor_pkg.markdown_validator import MarkdownValidator
 from markdown_editor_pkg.recent_files import RecentFilesManager
 from markdown_editor_pkg.resource_path import get_base_dir
 from markdown_editor_pkg.scroll_sync import ScrollSyncManager
+from markdown_editor_pkg.spell_checker import SpellCheckerHandler
 from markdown_editor_pkg.text_insertions import TextInsertions
 from markdown_editor_pkg.themes import ThemesManager
 
@@ -140,6 +141,8 @@ class MarkdownEditorPyQt(QMainWindow):
         self.theme_font_handler = ThemeFontHandler(self)
         self.find_replace_handler = FindReplaceHandler(self)
         self.close_handler = CloseHandler(self)
+        # SpellCheckerHandler создаём до init_ui() — MenuBuilder читает is_enabled
+        self.spell_checker = SpellCheckerHandler(self)
 
         # Инициализация
         try:
@@ -147,6 +150,9 @@ class MarkdownEditorPyQt(QMainWindow):
         except Exception:
             logger.critical("Failed to initialize UI", exc_info=True)
             raise
+
+        # Подключаем сигналы орфографии после создания editor.editor
+        self.spell_checker.connect_signals()
 
         # Подменяю ссылку на statusbar в file_ops
         self.file_io._statusbar = self._statusbar_ref
@@ -348,6 +354,11 @@ class MarkdownEditorPyQt(QMainWindow):
     # Поиск
     def _find_replace(self) -> None:
         self.find_replace_handler.find_replace()
+
+    # Орфография
+    def _toggle_spell_check(self) -> None:
+        """Переключить проверку орфографии."""
+        self.spell_checker.toggle()
 
     # Сессия
     def save_last_session(self, filepath: str) -> None:
