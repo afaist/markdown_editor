@@ -69,9 +69,120 @@
         <translation>предпросмотра</translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_themes.py" line="44"/>
+        <location filename="../markdown_editor_pkg/editor_keypress.py" line="104"/>
         <source>Theme</source>
         <translation>Тема</translation>
+    </message>
+    <!-- Spell checker translations -->
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="365"/>
+        <source>Undo</source>
+        <translation>Отменить</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="371"/>
+        <source>Redo</source>
+        <translation>Повторить</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="379"/>
+        <source>Cut</source>
+        <translation>Вырезать</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="385"/>
+        <source>Copy</source>
+        <translation>Копировать</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="391"/>
+        <source>Paste</source>
+        <translation>Вставить</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="397"/>
+        <source>Delete</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="406"/>
+        <source>Select All</source>
+        <translation>Выделить всё</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="414"/>
+        <source>Check Selection</source>
+        <translation>Проверить выделенное</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="418"/>
+        <source>Check All</source>
+        <translation>Проверить всё</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="424"/>
+        <source>Toggle Spell Check</source>
+        <translation>Включить проверку орфографии</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="510"/>
+        <source>Spelling Suggestions</source>
+        <translation>Предложения по орфографии</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="511"/>
+        <source>Misspelled word: &quot;{word}&quot;</source>
+        <translation>Ошибка в слове: &quot;{word}&quot;</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="514"/>
+        <source>Suggestions:</source>
+        <translation>Варианты:</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="521"/>
+        <source>No suggestions found</source>
+        <translation>Варианты не найдены</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="523"/>
+        <source>Add to Dictionary</source>
+        <translation>Добавить в словарь</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="613"/>
+        <source>Spell Checker</source>
+        <translation>Проверка орфографии</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="614"/>
+        <source>Spell checker is not available (pyspellchecker not installed)</source>
+        <translation>Проверка орфографии недоступна (pyspellchecker не установлен)</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="650"/>
+        <source>Spell Check Complete</source>
+        <translation>Проверка завершена</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="651"/>
+        <source>No spelling errors found</source>
+        <translation>Ошибок не найдено</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="657"/>
+        <source>Spell Check Results</source>
+        <translation>Результаты проверки</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="658"/>
+        <source>Found {count} spelling error(s)</source>
+        <translation>Найдено {count} ошибка(ок)</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="680"/>
+        <source>Close</source>
+        <translation>Закрыть</translation>
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_themes.py" line="65"/>

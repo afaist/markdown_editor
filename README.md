@@ -8,7 +8,7 @@ A simple and functional Markdown editor with real-time preview and LaTeX formula
 
 Markdown Editor is a desktop application for creating and editing Markdown documents with instant preview. It supports inline and block LaTeX formulas via MathJax, multiple themes, HTML and PDF export, GitHub Callouts, strikethrough text, task lists, and numerous formatting tools.
 
-**Version:** 1.2.1  
+**Version:** 1.3.0  
 **Technologies:** Python 3.12+, PyQt6, QtWebEngine, MathJax, Python-Markdown, Prism.js
 
 ## 📝 Examples
@@ -44,6 +44,7 @@ Markdown Editor is a desktop application for creating and editing Markdown docum
 - 📏 **Line Numbers** — toggleable line numbers in the editor, rendered in a dedicated left panel
 - ✅ **Markdown Validation** — syntax validation with detailed error/warning/info report dialog, colored severity levels, and auto-fix suggestions
 - 🖥️ **QPlainTextEdit** — editor based on QPlainTextEdit for better performance with large files and native line number support
+- ✅ **Spell Check** — Russian + English spell checking with custom dictionary, on-demand check (selection or entire document), click on misspelled word for suggestions and "Add to dictionary", state persisted in settings (`~/.markdown_editor_config.json`). Hotkeys: `Ctrl+Shift+S` (check selection), `Ctrl+Shift+A` (check all). Context menu includes all standard Qt actions plus spell check controls.
 
 ## 🚀 Installation
 
@@ -271,6 +272,26 @@ The editor validates Markdown syntax in real-time. Click the validation indicato
 - More than one consecutive blank line (reduces to one)
 - Trailing blank lines at end of file
 
+#### Spell Check
+
+The editor includes a spell checker for Russian and English text. It is **disabled by default** and can be enabled via:
+
+- **Edit → Toggle Spell Check** — enables/disables automatic spell checking
+- **Context menu** (right-click) — includes "Toggle Spell Check", "Check Selection", and "Check All"
+- **Hotkeys**: `Ctrl+Shift+S` (check selection), `Ctrl+Shift+A` (check entire document)
+
+When spell check is **disabled**, the context menu provides:
+- **Check Selection** — checks spelling in the selected text (requires selection)
+- **Check All** — checks the entire document
+
+**Click on misspelled words**: When spell check is enabled, misspelled words are underlined with a red wavy line. Clicking on a misspelled word opens a dialog with:
+- Up to 5 suggested corrections
+- **"Add to Dictionary"** button — adds the word to the custom dictionary
+
+**Custom dictionary**: Words added to the dictionary are persisted in `~/.markdown_editor_config.json` under the `spell_check_custom_dict` key. The dictionary is loaded on startup and words are excluded from future spell checks.
+
+**Ignored content**: The spell checker ignores fenced code blocks (``` ``), inline code (backticks), HTML `<code>` tags, images, links, and HTML tags.
+
 ### Hotkeys
 
 | Keys | Action |
@@ -294,6 +315,8 @@ The editor validates Markdown syntax in real-time. Click the validation indicato
 | `Ctrl + 0` | Reset font |
 | `Ctrl + Shift + F` | Fix All |
 | `Ctrl + Shift + K` | Remove Trailing Whitespace |
+| `Ctrl + Shift + S` | Check Selection (spell check) |
+| `Ctrl + Shift + A` | Check All (spell check) |
 
 ## 🏗️ Architecture
 
@@ -402,7 +425,8 @@ markdown_editor/
 26. **i18n_build** (`i18n_build.py`) — CLI for Qt translation workflow: `lupdate`, `lrelease`, `all`.
 27. **EmojiPickerDialog** (`emoji_picker.py`) — emoji picker dialog with categories, grid display, and search.
 28. **resource_path** (`resource_path.py`) — helper for resolving resource paths (works in both development mode and PyInstaller binary).
-29. **Editor** — `QPlainTextEdit` (`MarkdownTextEdit`) with the current theme's highlighting.
+29. **SpellCheckerHandler** (`spell_checker.py`) — spell checker for Russian + English text with custom dictionary, on-demand check, and click-to-suggest functionality.
+30. **Editor** — `QPlainTextEdit` (`MarkdownTextEdit`) with the current theme's highlighting.
 30. **Preview** — `QWebEngineView` for displaying HTML.
 31. **Export** — `export_to_pdf()` uses `QWebEngineView.page().printToPdf()` for PDF generation.
 
@@ -509,6 +533,7 @@ The pytest configuration is in `pyproject.toml` — a single `QApplication` inst
 | `test_header_footer_dialog.py` | HeaderFooterDialog |
 | `test_pdf_headers.py` | PDF headers |
 | `test_editor_ui.py` | Editor UI |
+| `test_spell_checker.py` | SpellCheckerHandler |
 
 ### Internationalization (i18n)
 

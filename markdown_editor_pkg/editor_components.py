@@ -720,6 +720,9 @@ class MenuBuilder:
         )
         edit_menu.addAction(self._spell_check_action)
 
+        # Обновляем состояние при загрузке
+        parent.spell_checker._spell_check_action = self._spell_check_action  # type: ignore[attr-defined]
+
     def _build_view_menu(self, menubar: QMenuBar, parent: MarkdownEditorPyQt) -> None:
         """Создать меню Вид."""
         view_menu = menubar.addMenu(tr("View"))

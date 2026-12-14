@@ -36,6 +36,8 @@ DEFAULTS: dict[str, Any] = {
     "window_height": 800,
     "disable_gpu": False,
     "show_line_numbers": False,
+    "spell_check_enabled": False,
+    "spell_check_custom_dict": [],
 }
 
 

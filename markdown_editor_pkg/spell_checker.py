@@ -8,6 +8,11 @@ Uses ``pyspellchecker`` to check plain text while ignoring:
 Misspelled words are highlighted in the editor with red wavy underlines
 via ``QSyntaxHighlighter`` — the Qt-native way to highlight text in a
 ``QTextDocument`` without affecting undo/redo history.
+
+Supports:
+- On-demand checking (selection or entire document) when spell check is OFF
+- Custom dictionary (words to always skip) persisted to settings
+- Click on misspelled word → suggestions + "Add to dictionary"
 """
 
 from __future__ import annotations
@@ -16,17 +21,37 @@ import logging
 import re
 from typing import TYPE_CHECKING
 
-from PyQt6.QtCore import QObject, QTimer
-from PyQt6.QtGui import QSyntaxHighlighter, QTextCharFormat, QTextDocument
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtCore import QObject, QPoint, Qt, QTimer
+from PyQt6.QtGui import (
+    QKeySequence,
+    QShortcut,
+    QTextCharFormat,
+    QTextCursor,
+    QTextDocument,
+)
+from PyQt6.QtWidgets import (
+    QApplication,
+    QDialog,
+    QLabel,
+    QMenu,
+    QMessageBox,
+    QPushButton,
+    QTextEdit,
+    QVBoxLayout,
+)
 
 if TYPE_CHECKING:
-    pass
+    from markdown_editor_pkg.editor import MarkdownEditorPyQt
+
+from markdown_editor_pkg.i18n import tr
 
 logger = logging.getLogger(__name__)
 
 # Максимальное количество слов для проверки (защита от зависаний)
 _MAX_SPELL_CHECK_WORDS = 2000
+
+# Ключ настройки для пользовательского словаря
+_CUSTOM_DICT_KEY = "spell_check_custom_dict"
 
 
 # ─── Patterns для удаления кодовых блоков ──────────────────────────────────
@@ -56,13 +81,11 @@ def _strip_markup_keep_text(text: str) -> str:
     return text
 
 
-class _SpellHighlighter(QSyntaxHighlighter):
-    """QSyntaxHighlighter для подсветки неправильно написанных слов.
+class _SpellHighlighter:
+    """Подсветка неправильно написанных слов через QTextCursor.
 
-    При каждом перерисовке блока:
-    1. Очищает код и markdown-разметку
-    2. Проверяет слова через pyspellchecker
-    3. Подсвечивает ошибки
+    QSyntaxHighlighter не работает с QPlainTextEdit в PyQt6,
+    поэтому используем QTextCursor напрямую для применения форматирования.
     """
 
     def __init__(self, document: QTextDocument, handler: SpellCheckerHandler) -> None:
@@ -72,7 +95,7 @@ class _SpellHighlighter(QSyntaxHighlighter):
             document: QTextDocument, к которому привязан подсветчик.
             handler: Ссылка на SpellCheckerHandler для доступа к словарям.
         """
-        super().__init__(document)
+        self._document = document
         self._handler = handler
         self._format = QTextCharFormat()
         self._format.setUnderlineStyle(QTextCharFormat.UnderlineStyle.SpellCheckUnderline)
@@ -86,17 +109,41 @@ class _SpellHighlighter(QSyntaxHighlighter):
             return
         if self._handler._spell_en is None or self._handler._spell_ru is None:
             return
-        super().rehighlight()
 
-    def highlightBlock(self, text: str | None) -> None:
-        """Подсвечивает неправильно написанные слова в текущем блоке.
+        # Сначала очищаем всё форматирование
+        self.clear()
+
+        # Затем применяем подсветку ошибок
+        block = self._document.firstBlock()
+        while block.isValid():
+            self._highlight_block(block)
+            block = block.next()
+
+    def clear(self) -> None:
+        """Очищает всё форматирование подсветки ошибок."""
+        block = self._document.firstBlock()
+        while block.isValid():
+            text = block.text()
+            if not text:
+                block = block.next()
+                continue
+
+            # Очищаем форматирование для всего блока
+            block_cursor = QTextCursor(block)
+            block_cursor.setPosition(block.position())
+            block_cursor.setPosition(block.position() + len(text), QTextCursor.MoveMode.KeepAnchor)
+            # Сбрасываем форматирование к дефолтному
+            block_cursor.setCharFormat(QTextCharFormat())
+            block = block.next()
+
+    def _highlight_block(self, block) -> None:
+        """Подсвечивает неправильно написанные слова в блоке.
 
         Args:
-            text: Текст текущего блока (Markdown).
+            block: QTextBlock для подсветки.
         """
-        if text is None:
-            return
-        if self._handler._spell_en is None or self._handler._spell_ru is None:
+        text = block.text()
+        if not text:
             return
 
         # Очищаем код и разметку
@@ -137,10 +184,15 @@ class _SpellHighlighter(QSyntaxHighlighter):
             if w in misspelled_ru:
                 misspelled_starts.add(s)
 
-        # Подсвечиваем ошибки
+        # Подсвечиваем ошибки через QTextCursor
+        block_cursor = QTextCursor(block)
         for start, _end, word in spans:
             if start in misspelled_starts:
-                self.setFormat(start, len(word), self._format)
+                block_cursor.setPosition(block.position() + start)
+                block_cursor.setPosition(
+                    block.position() + start + len(word), QTextCursor.MoveMode.KeepAnchor
+                )
+                block_cursor.mergeCharFormat(self._format)
 
 
 def _extract_word_spans(text: str) -> list[tuple[int, int, str]]:
@@ -161,6 +213,9 @@ class SpellCheckerHandler(QObject):
 
     Проверяет русский и английский текст, игнорируя кодовые блоки.
     Подсвечивает неправильно написанные слова красной волнистой линией.
+
+    По умолчанию проверка орфографии ВЫКЛЮЧЕНА.
+    Состояние сохраняется в настройках.
     """
 
     def __init__(self, editor: object) -> None:
@@ -170,13 +225,14 @@ class SpellCheckerHandler(QObject):
             editor: Ссылка на основной объект MarkdownEditorPyQt.
         """
         super().__init__(editor)  # type: ignore[arg-type]
-        self.editor = editor  # type: ignore[assignment]
-        self._enabled = True
+        self.editor: MarkdownEditorPyQt = editor  # type: ignore[assignment]
+        self._enabled = False
         self._highlighter: _SpellHighlighter | None = None
         self._timer = QTimer()
         self._timer.setSingleShot(True)
         self._timer.timeout.connect(self._check_spelling)
         self._load_dictionaries()
+        self._load_custom_dictionary()
 
     def _load_dictionaries(self) -> None:
         """Загружает словари для русского и английского языков."""
@@ -195,6 +251,38 @@ class SpellCheckerHandler(QObject):
             self._spell_en = None  # type: ignore[assignment]
             self._spell_ru = None  # type: ignore[assignment]
 
+    def _load_custom_dictionary(self) -> None:
+        """Загружает пользовательский словарь из настроек."""
+        try:
+            from markdown_editor_pkg.settings import Settings
+
+            settings = Settings()
+            custom_dict = settings.get(_CUSTOM_DICT_KEY, [])
+            if isinstance(custom_dict, list):
+                self._custom_dict: set[str] = set(custom_dict)
+                # Добавляем слова в словари pyspellchecker
+                if self._spell_en is not None:
+                    self._spell_en.word_frequency.load_words(self._custom_dict)
+                if self._spell_ru is not None:
+                    self._spell_ru.word_frequency.load_words(self._custom_dict)
+                logger.info("Loaded %d words from custom dictionary", len(self._custom_dict))
+            else:
+                self._custom_dict = set()
+        except Exception:
+            logger.warning("Failed to load custom dictionary", exc_info=True)
+            self._custom_dict = set()
+
+    def _save_custom_dictionary(self) -> None:
+        """Сохраняет пользовательский словарь в настройки."""
+        try:
+            from markdown_editor_pkg.settings import Settings
+
+            settings = Settings()
+            settings.set(_CUSTOM_DICT_KEY, sorted(self._custom_dict))
+            logger.info("Saved %d words to custom dictionary", len(self._custom_dict))
+        except Exception:
+            logger.warning("Failed to save custom dictionary", exc_info=True)
+
     def connect_signals(self) -> None:
         """Подключает сигналы редактора для автоматической проверки.
 
@@ -209,8 +297,39 @@ class SpellCheckerHandler(QObject):
             doc = editor_widget.document() if editor_widget is not None else None
             if doc is not None:
                 self._highlighter = _SpellHighlighter(doc, self)
+
+            # Подключаем контекстное меню и горячую клавишу
+            self._setup_context_menu()
+            self._setup_hotkeys()
+
+            # Загружаем состояние из настроек
+            self._load_state()
         except Exception:
             logger.warning("Failed to connect spell check signals", exc_info=True)
+
+    def _load_state(self) -> None:
+        """Загружает состояние проверки орфографии из настроек."""
+        try:
+            from markdown_editor_pkg.settings import Settings
+
+            settings = Settings()
+            enabled = settings.get("spell_check_enabled", False)
+            if enabled:
+                self.enable()
+            else:
+                self.disable()
+        except Exception:
+            logger.warning("Failed to load spell check state", exc_info=True)
+
+    def _save_state(self) -> None:
+        """Сохраняет состояние проверки орфографии в настройки."""
+        try:
+            from markdown_editor_pkg.settings import Settings
+
+            settings = Settings()
+            settings.set("spell_check_enabled", self._enabled)
+        except Exception:
+            logger.warning("Failed to save spell check state", exc_info=True)
 
     def _on_text_changed(self) -> None:
         """Запускает отложенную проверку орфографии при изменении текста."""
@@ -223,19 +342,271 @@ class SpellCheckerHandler(QObject):
         if self._highlighter is not None:
             self._highlighter.rehighlight()
 
+    def _setup_context_menu(self) -> None:
+        """Настраивает контекстное меню редактора."""
+        try:
+            editor_widget = self.editor.editor  # type: ignore[attr-defined]
+            if editor_widget is not None:
+                editor_widget.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+                editor_widget.customContextMenuRequested.connect(  # type: ignore[attr-defined]
+                    self._on_context_menu
+                )
+                # Также подключаем клик для misspelled words
+                self._original_mouse_press = getattr(editor_widget, "mousePressEvent", None)
+                editor_widget.mousePressEvent = self._on_mouse_press  # type: ignore[assignment]
+        except Exception:
+            logger.warning("Failed to setup context menu", exc_info=True)
+
+    def _setup_hotkeys(self) -> None:
+        """Настраивает горячие клавиши для проверки орфографии."""
+        try:
+            editor_widget = self.editor.editor  # type: ignore[attr-defined]
+            if editor_widget is None:
+                return
+
+            # Ctrl+Shift+S — проверить выделенный текст
+            shortcut_s = QShortcut(QKeySequence("Ctrl+Shift+S"), editor_widget)  # type: ignore[arg-type]
+            shortcut_s.activated.connect(self._check_selection)
+
+            # Ctrl+Shift+A — проверить всё
+            shortcut_a = QShortcut(QKeySequence("Ctrl+Shift+A"), editor_widget)  # type: ignore[arg-type]
+            shortcut_a.activated.connect(self._check_all)
+        except Exception:
+            logger.warning("Failed to setup hotkeys", exc_info=True)
+
+    def _on_context_menu(self, pos: QPoint) -> None:
+        """Показывает контекстное меню редактора со стандартными пунктами + наши."""
+        editor_widget = self.editor.editor  # type: ignore[attr-defined]
+        if editor_widget is None:
+            return
+
+        # Создаём меню вручную со стандартными действиями Qt
+        menu = QMenu(editor_widget)  # type: ignore[arg-type]
+
+        # Стандартные действия Qt
+        cursor = editor_widget.textCursor()  # type: ignore[attr-defined]
+        has_selection = cursor.hasSelection()
+
+        # Undo
+        undo_action = menu.addAction(tr("Undo"))  # type: ignore[union-attr]
+        undo_action.setShortcut(QKeySequence.StandardKey.Undo)  # type: ignore[union-attr]
+        undo_action.setEnabled(editor_widget.document().isUndoAvailable())  # type: ignore[union-attr, attr-defined]
+        undo_action.triggered.connect(editor_widget.undo)  # type: ignore[union-attr, attr-defined]
+
+        # Redo
+        redo_action = menu.addAction(tr("Redo"))  # type: ignore[union-attr]
+        redo_action.setShortcut(QKeySequence.StandardKey.Redo)  # type: ignore[union-attr]
+        redo_action.setEnabled(editor_widget.document().isRedoAvailable())  # type: ignore[union-attr, attr-defined]
+        redo_action.triggered.connect(editor_widget.redo)  # type: ignore[union-attr, attr-defined]
+
+        menu.addSeparator()
+
+        # Cut
+        cut_action = menu.addAction(tr("Cut"))  # type: ignore[union-attr]
+        cut_action.setShortcut(QKeySequence.StandardKey.Cut)  # type: ignore[union-attr]
+        cut_action.setEnabled(has_selection)  # type: ignore[union-attr]
+        cut_action.triggered.connect(editor_widget.cut)  # type: ignore[union-attr, attr-defined]
+
+        # Copy
+        copy_action = menu.addAction(tr("Copy"))  # type: ignore[union-attr]
+        copy_action.setShortcut(QKeySequence.StandardKey.Copy)  # type: ignore[union-attr]
+        copy_action.setEnabled(has_selection)  # type: ignore[union-attr]
+        copy_action.triggered.connect(editor_widget.copy)  # type: ignore[union-attr, attr-defined]
+
+        # Paste
+        paste_action = menu.addAction(tr("Paste"))  # type: ignore[union-attr]
+        paste_action.setShortcut(QKeySequence.StandardKey.Paste)  # type: ignore[union-attr]
+        paste_action.setEnabled(editor_widget.canPaste())  # type: ignore[union-attr, attr-defined]
+        paste_action.triggered.connect(editor_widget.paste)  # type: ignore[union-attr, attr-defined]
+
+        # Delete
+        delete_action = menu.addAction(tr("Delete"))  # type: ignore[union-attr]
+        delete_action.setEnabled(has_selection)  # type: ignore[union-attr]
+        delete_action.triggered.connect(  # type: ignore[union-attr]
+            lambda: editor_widget.textCursor().removeSelectedText()  # type: ignore[attr-defined]
+        )
+
+        menu.addSeparator()
+
+        # Select All
+        select_all_action = menu.addAction(tr("Select All"))  # type: ignore[union-attr]
+        select_all_action.setShortcut(QKeySequence.StandardKey.SelectAll)  # type: ignore[union-attr]
+        select_all_action.triggered.connect(editor_widget.selectAll)  # type: ignore[union-attr, attr-defined]
+
+        menu.addSeparator()
+
+        if not self._enabled:
+            # Когда проверка выключена — показываем действия проверки
+            check_selection_action = menu.addAction(tr("Check Selection"))  # type: ignore[union-attr]
+            check_selection_action.setEnabled(has_selection)  # type: ignore[union-attr]
+            check_selection_action.triggered.connect(self._check_selection)  # type: ignore[union-attr]
+
+            check_all_action = menu.addAction(tr("Check All"))  # type: ignore[union-attr]
+            check_all_action.triggered.connect(self._check_all)  # type: ignore[union-attr]
+
+            menu.addSeparator()
+
+        # Переключить проверку орфографии
+        toggle_action = menu.addAction(tr("Toggle Spell Check"))  # type: ignore[union-attr]
+        toggle_action.setCheckable(True)  # type: ignore[union-attr]
+        toggle_action.setChecked(self._enabled)  # type: ignore[union-attr]
+        toggle_action.triggered.connect(self._toggle)  # type: ignore[union-attr]
+
+        menu.exec(editor_widget.mapToGlobal(pos))  # type: ignore[attr-defined]
+
+    def _on_mouse_press(self, event) -> None:
+        """Обработчик нажатия мыши — проверяем, попал ли клик на misspelled word."""
+        try:
+            # Получаем позицию клика
+            pos = event.pos()  # type: ignore[union-attr]
+            editor_widget = self.editor.editor  # type: ignore[attr-defined]
+            if editor_widget is None:
+                return
+
+            # Получаем блок и позицию в блоке
+            doc = editor_widget.document()  # type: ignore[attr-defined]
+            if doc is None:
+                return
+
+            pos_in_block = editor_widget.cursorForPosition(pos).position()  # type: ignore[attr-defined]
+            # Находим блок, содержащий позицию
+            block = doc.firstBlock()
+            while block.isValid():
+                if block.position() <= pos_in_block < block.position() + block.length():
+                    break
+                block = block.next()
+            if not block.isValid():
+                return
+
+            text = block.text()
+            pos_in_block = pos_in_block - block.position()
+
+            # Ищем слово, содержащее позицию клика — перебираем все слова
+            word_match = None
+            for match in _WORD_RE.finditer(text):
+                if match.start() <= pos_in_block < match.end():
+                    word_match = match
+                    break
+
+            if word_match is None:
+                # Если не попали на слово — вызываем стандартный обработчик
+                if hasattr(self, "_original_mouse_press") and self._original_mouse_press:
+                    self._original_mouse_press(event)
+                else:
+                    from PyQt6.QtWidgets import QPlainTextEdit
+
+                    QPlainTextEdit.mousePressEvent(self.editor.editor, event)  # type: ignore[arg-type]
+                return
+
+            word = word_match.group(0)
+            word_start = word_match.start() + block.position()
+            word_end = word_match.end() + block.position()
+
+            # Проверяем, действительно ли это misspelled слово
+            if self._is_misspelled(word):
+                self._show_suggestions(word, word_start, word_end)
+                return
+
+            # Если не попали на misspelled word — вызываем стандартный обработчик
+            if hasattr(self, "_original_mouse_press") and self._original_mouse_press:
+                self._original_mouse_press(event)
+            else:
+                from PyQt6.QtWidgets import QPlainTextEdit
+
+                QPlainTextEdit.mousePressEvent(self.editor.editor, event)  # type: ignore[arg-type]
+        except Exception:
+            logger.warning("Error in mouse press handler", exc_info=True)
+
+    def _is_misspelled(self, word: str) -> bool:
+        """Проверяет, является ли слово неправильно написанным."""
+        if word in self._custom_dict:
+            return False
+        if len(word) < 3:
+            return False
+
+        lang = self._detect_language(word)
+        if lang == "ru" and self._spell_ru is not None:
+            return word in self._spell_ru.unknown([word])
+        elif lang == "en" and self._spell_en is not None:
+            return word in self._spell_en.unknown([word])
+        return False
+
+    def _get_suggestions(self, word: str) -> list[str]:
+        """Возвращает варианты замены для слова."""
+        if word in self._custom_dict:
+            return []
+
+        lang = self._detect_language(word)
+        if lang == "ru" and self._spell_ru is not None:
+            suggestions = self._spell_ru.candidates(word)  # type: ignore[arg-type]
+            return sorted(suggestions, key=len)[:5] if suggestions else []
+        elif lang == "en" and self._spell_en is not None:
+            suggestions = self._spell_en.candidates(word)  # type: ignore[arg-type]
+            return sorted(suggestions, key=len)[:5] if suggestions else []
+        return []
+
+    def _show_suggestions(self, word: str, start: int, end: int) -> None:
+        """Показывает диалог с вариантами замены и добавлением в словарь."""
+        suggestions = self._get_suggestions(word)
+
+        # Создаём диалог
+        dialog = QMessageBox(self.editor)  # type: ignore[arg-type]
+        dialog.setWindowTitle(tr("Spelling Suggestions"))
+        dialog.setText(tr('Misspelled word: "{word}"').format(word=word))
+
+        if suggestions:
+            dialog.setInformativeText(tr("Suggestions:"))
+            for sug in suggestions:
+                btn = dialog.addButton(sug, QMessageBox.ButtonRole.AcceptRole)  # type: ignore[attr-defined]
+                btn.clicked.connect(  # type: ignore[union-attr]
+                    lambda _=False, s=sug, st=start, e=end: self._replace_word(s, st, e)
+                )
+        else:
+            dialog.setInformativeText(tr("No suggestions found"))
+
+        add_btn = dialog.addButton(tr("Add to Dictionary"), QMessageBox.ButtonRole.AcceptRole)
+        add_btn.clicked.connect(lambda: self._add_to_custom_dict(word))  # type: ignore[union-attr]
+
+        dialog.addButton(QMessageBox.StandardButton.Cancel)
+        dialog.exec()
+
+    def _replace_word(self, suggestion: str, start: int, end: int) -> None:
+        """Заменяет misspelled слово на suggestion."""
+        cursor = self.editor.editor.textCursor()  # type: ignore[attr-defined]
+        cursor.setPosition(start)
+        cursor.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
+        cursor.insertText(suggestion)
+
+    def _add_to_custom_dict(self, word: str) -> None:
+        """Добавляет слово в пользовательский словарь."""
+        if word not in self._custom_dict:
+            self._custom_dict.add(word)
+            self._save_custom_dictionary()
+            # Обновляем словари pyspellchecker
+            if self._spell_en is not None:
+                self._spell_en.word_frequency.load_words([word])
+            if self._spell_ru is not None:
+                self._spell_ru.word_frequency.load_words([word])
+            # Пересчитываем подсветку
+            self._check_spelling()
+
     # ─── Публичный API ─────────────────────────────────────────────────
 
     def enable(self) -> None:
         """Включить проверку орфографии."""
         self._enabled = True
+        self._save_state()
+        self._update_menu_action()
         self._check_spelling()
 
     def disable(self) -> None:
         """Выключить проверку орфографии."""
         self._enabled = False
+        self._save_state()
+        self._update_menu_action()
         self._timer.stop()
         if self._highlighter is not None:
-            self._highlighter.rehighlight()
+            self._highlighter.clear()
 
     def toggle(self) -> None:
         """Переключить состояние проверки орфографии."""
@@ -244,10 +615,112 @@ class SpellCheckerHandler(QObject):
         else:
             self.enable()
 
+    def _toggle(self) -> None:
+        """Переключить состояние (для контекстного меню)."""
+        self.toggle()
+
+    def _update_menu_action(self) -> None:
+        """Обновляет состояние действия в меню Edit."""
+        action = getattr(self, "_spell_check_action", None)
+        if action is not None:
+            action.setChecked(self._enabled)
+
     @property
     def is_enabled(self) -> bool:
         """True если проверка орфографии включена."""
         return self._enabled
+
+    def _check_selection(self) -> None:
+        """Проверяет орфографию в выделенном тексте."""
+        cursor = self.editor.editor.textCursor()  # type: ignore[attr-defined]
+        if not cursor.hasSelection():
+            return
+
+        selected_text = cursor.selectedText()
+        self._perform_check(selected_text, "selection")
+
+    def _check_all(self) -> None:
+        """Проверяет орфографию во всём документе."""
+        text = self.editor.editor.toPlainText()  # type: ignore[attr-defined]
+        self._perform_check(text, "all")
+
+    def _perform_check(self, text: str, check_type: str) -> None:
+        """Выполняет проверку орфографии.
+
+        Args:
+            text: Текст для проверки.
+            check_type: 'selection' или 'all'.
+        """
+        if self._spell_en is None or self._spell_ru is None:
+            QMessageBox.warning(  # type: ignore[attr-defined]
+                self.editor,  # type: ignore[arg-type]
+                tr("Spell Checker"),
+                tr("Spell checker is not available (pyspellchecker not installed)"),
+            )
+            return
+
+        # Очищаем код и разметку
+        cleaned = _strip_code(text)
+        cleaned = _strip_markup_keep_text(cleaned)
+
+        # Извлекаем слова
+        spans = _extract_word_spans(cleaned)
+        if not spans:
+            return
+
+        # Разделяем слова по языкам
+        en_words: list[str] = []
+        ru_words: list[str] = []
+        for _start, _end, word in spans:
+            lang = self._detect_language(word)
+            if lang == "ru":
+                ru_words.append(word)
+            else:
+                en_words.append(word)
+
+        # Находим ошибки
+        misspelled_en = self._spell_en.unknown(en_words)
+        misspelled_ru = self._spell_ru.unknown(ru_words)
+
+        errors: list[tuple[int, str]] = []
+        for start, _end, word in spans:
+            lang = self._detect_language(word)
+            if (lang == "ru" and word in misspelled_ru) or (lang != "ru" and word in misspelled_en):
+                errors.append((start, word))
+
+        if not errors:
+            QMessageBox.information(  # type: ignore[attr-defined]
+                self.editor,  # type: ignore[arg-type]
+                tr("Spell Check Complete"),
+                tr("No spelling errors found"),
+            )
+            return
+
+        # Показываем результаты
+        dialog = QDialog(self.editor)  # type: ignore[arg-type]
+        dialog.setWindowTitle(tr("Spell Check Results"))
+        dialog.setMinimumSize(500, 300)
+
+        main_layout = QVBoxLayout(dialog)
+        title_label = QLabel(tr("Found {count} spelling error(s)").format(count=len(errors)))
+        title_label.setStyleSheet("font-weight: bold; font-size: 13px;")
+        main_layout.addWidget(title_label)
+
+        error_list = QTextEdit()
+        error_list.setReadOnly(True)
+        error_html = "<ul>"
+        for _pos, word in errors:
+            error_html += f"<li>{word}</li>"
+        error_html += "</ul>"
+        error_list.setHtml(error_html)
+        error_list.setMaximumHeight(200)
+        main_layout.addWidget(error_list)
+
+        close_btn = QPushButton(tr("Close"))
+        close_btn.clicked.connect(dialog.accept)
+        main_layout.addWidget(close_btn)
+
+        dialog.exec()
 
     @staticmethod
     def _detect_language(word: str) -> str | None:
