@@ -480,6 +480,11 @@
         <translation>Вставить изображение...</translation>
     </message>
     <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="713"/>
+        <source>Spell Check</source>
+        <translation>Проверка орфографии</translation>
+    </message>
+    <message>
         <location filename="../markdown_editor_pkg/editor_components.py" line="422"/>
         <source>View</source>
         <translation>Вид</translation>
