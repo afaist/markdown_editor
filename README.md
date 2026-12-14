@@ -288,7 +288,7 @@ When spell check is **disabled**, the context menu provides:
 - Up to 5 suggested corrections
 - **"Add to Dictionary"** button — adds the word to the custom dictionary
 
-**Custom dictionary**: Words added to the dictionary are persisted in `~/.markdown_editor_config.json` under the `spell_check_custom_dict` key. The dictionary is loaded on startup and words are excluded from future spell checks.
+**Custom dictionary**: Words added to the dictionary are persisted in a separate file `~/.markdown_editor_custom_dict.json`. The dictionary is loaded on startup and words are excluded from future spell checks.
 
 **Ignored content**: The spell checker ignores fenced code blocks (``` ``), inline code (backticks), HTML `<code>` tags, images, links, and HTML tags.
 
@@ -355,6 +355,7 @@ markdown_editor/
 │   ├── i18n_build.py            # i18n build script (lupdate/lrelease)
 │   ├── resource_path.py         # Resource path resolver (PyInstaller-aware)
 │   ├── settings.py              # Centralized settings manager (JSON-backed)
+│   ├── custom_dictionary.py     # CustomDictionary — spell check custom dictionary (separate JSON file)
 │   ├── emoji_picker.py          # EmojiPickerDialog — searchable emoji picker
 │   ├── mathjax/                 # MathJax library
 │   │   └── tex-mml-chtml.js

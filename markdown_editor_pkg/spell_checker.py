@@ -6,12 +6,12 @@ Uses ``pyspellchecker`` to check plain text while ignoring:
 - Code spans inside HTML <code> tags
 
 Misspelled words are highlighted in the editor with red wavy underlines
-via ``QSyntaxHighlighter`` — the Qt-native way to highlight text in a
+via QTextCursor — the Qt-native way to highlight text in a
 ``QTextDocument`` without affecting undo/redo history.
 
 Supports:
 - On-demand checking (selection or entire document) when spell check is OFF
-- Custom dictionary (words to always skip) persisted to settings
+- Custom dictionary (words to always skip) persisted to ~/.markdown_editor_custom_dict.json
 - Click on misspelled word → suggestions + "Add to dictionary"
 """
 
@@ -43,15 +43,13 @@ from PyQt6.QtWidgets import (
 if TYPE_CHECKING:
     from markdown_editor_pkg.editor import MarkdownEditorPyQt
 
+from markdown_editor_pkg.custom_dictionary import CustomDictionary
 from markdown_editor_pkg.i18n import tr
 
 logger = logging.getLogger(__name__)
 
 # Максимальное количество слов для проверки (защита от зависаний)
 _MAX_SPELL_CHECK_WORDS = 2000
-
-# Ключ настройки для пользовательского словаря
-_CUSTOM_DICT_KEY = "spell_check_custom_dict"
 
 
 # ─── Patterns для удаления кодовых блоков ──────────────────────────────────
@@ -86,6 +84,9 @@ class _SpellHighlighter:
 
     QSyntaxHighlighter не работает с QPlainTextEdit в PyQt6,
     поэтому используем QTextCursor напрямую для применения форматирования.
+
+    Хранит список ранее подсвеченных слов, чтобы корректно снимать
+    подчёркивание при изменении текста.
     """
 
     def __init__(self, document: QTextDocument, handler: SpellCheckerHandler) -> None:
@@ -102,6 +103,8 @@ class _SpellHighlighter:
         self._format.setForeground(
             QApplication.palette().color(QApplication.palette().ColorRole.Dark)
         )
+        # Список ранее подсвеченных слов: (start_pos, end_pos, word)
+        self._highlighted: list[tuple[int, int, str]] = []
 
     def rehighlight(self) -> None:
         """Пересчитывает подсветку для всего документа."""
@@ -110,37 +113,69 @@ class _SpellHighlighter:
         if self._handler._spell_en is None or self._handler._spell_ru is None:
             return
 
-        # Сначала очищаем всё форматирование
-        self.clear()
+        # Блокируем сигналы редактора на время перерисовки, чтобы
+        # mergeCharFormat() не вызывал textChanged → preview_timer → рекурсию
+        editor_widget = self._handler.editor.editor  # type: ignore[attr-defined]
+        if editor_widget is not None:
+            editor_widget.blockSignals(True)
 
-        # Затем применяем подсветку ошибок
-        block = self._document.firstBlock()
-        while block.isValid():
-            self._highlight_block(block)
-            block = block.next()
+        try:
+            # Собираем новые подсвеченные слова
+            new_highlighted: list[tuple[int, int, str]] = []
+            block = self._document.firstBlock()
+            while block.isValid():
+                self._highlight_block(block, new_highlighted)
+                block = block.next()
+
+            # Снимаем подчёркивание с ранее подсвеченных слов, которых больше нет
+            self._remove_old_highlights(new_highlighted)
+
+            # Применяем подчёркивание к новым словам
+            self._apply_highlights(new_highlighted)
+
+            self._highlighted = new_highlighted
+        finally:
+            if editor_widget is not None:
+                editor_widget.blockSignals(False)
+
+    def _remove_old_highlights(self, keep: list[tuple[int, int, str]]) -> None:
+        """Снимает spell-check underline с ранее подсвеченных слов, которых нет в keep."""
+        keep_set = {(s, e) for s, e, _ in keep}
+        for start, end, _ in self._highlighted:
+            if (start, end) not in keep_set:
+                cursor = QTextCursor(self._document)
+                cursor.setPosition(start)
+                cursor.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
+                # Убираем underline, сохраняя остальные стили
+                fmt = cursor.charFormat()
+                fmt.setUnderlineStyle(QTextCharFormat.UnderlineStyle.NoUnderline)
+                cursor.mergeCharFormat(fmt)
+
+    def _apply_highlights(self, highlighted: list[tuple[int, int, str]]) -> None:
+        """Применяет spell-check underline к словам."""
+        for start, end, _ in highlighted:
+            cursor = QTextCursor(self._document)
+            cursor.setPosition(start)
+            cursor.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
+            cursor.mergeCharFormat(self._format)
 
     def clear(self) -> None:
-        """Очищает всё форматирование подсветки ошибок."""
-        block = self._document.firstBlock()
-        while block.isValid():
-            text = block.text()
-            if not text:
-                block = block.next()
-                continue
+        """Снимает spell-check underline со всех слов (не трогая другие стили)."""
+        for start, end, _ in self._highlighted:
+            cursor = QTextCursor(self._document)
+            cursor.setPosition(start)
+            cursor.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
+            fmt = cursor.charFormat()
+            fmt.setUnderlineStyle(QTextCharFormat.UnderlineStyle.NoUnderline)
+            cursor.mergeCharFormat(fmt)
+        self._highlighted.clear()
 
-            # Очищаем форматирование для всего блока
-            block_cursor = QTextCursor(block)
-            block_cursor.setPosition(block.position())
-            block_cursor.setPosition(block.position() + len(text), QTextCursor.MoveMode.KeepAnchor)
-            # Сбрасываем форматирование к дефолтному
-            block_cursor.setCharFormat(QTextCharFormat())
-            block = block.next()
-
-    def _highlight_block(self, block) -> None:
-        """Подсвечивает неправильно написанные слова в блоке.
+    def _highlight_block(self, block, highlighted: list) -> None:
+        """Собирает список неправильно написанных слов в блоке.
 
         Args:
             block: QTextBlock для подсветки.
+            highlighted: Список для добавления (start, end, word).
         """
         text = block.text()
         if not text:
@@ -184,15 +219,12 @@ class _SpellHighlighter:
             if w in misspelled_ru:
                 misspelled_starts.add(s)
 
-        # Подсвечиваем ошибки через QTextCursor
-        block_cursor = QTextCursor(block)
+        # Собираем подсвеченные слова
         for start, _end, word in spans:
             if start in misspelled_starts:
-                block_cursor.setPosition(block.position() + start)
-                block_cursor.setPosition(
-                    block.position() + start + len(word), QTextCursor.MoveMode.KeepAnchor
+                highlighted.append(
+                    (block.position() + start, block.position() + start + len(word), word)
                 )
-                block_cursor.mergeCharFormat(self._format)
 
 
 def _extract_word_spans(text: str) -> list[tuple[int, int, str]]:
@@ -232,6 +264,7 @@ class SpellCheckerHandler(QObject):
         self._timer.setSingleShot(True)
         self._timer.timeout.connect(self._check_spelling)
         self._load_dictionaries()
+        self._custom_dict = CustomDictionary()
         self._load_custom_dictionary()
 
     def _load_dictionaries(self) -> None:
@@ -252,36 +285,32 @@ class SpellCheckerHandler(QObject):
             self._spell_ru = None  # type: ignore[assignment]
 
     def _load_custom_dictionary(self) -> None:
-        """Загружает пользовательский словарь из настроек."""
+        """Загружает пользовательский словарь из файла."""
         try:
-            from markdown_editor_pkg.settings import Settings
-
-            settings = Settings()
-            custom_dict = settings.get(_CUSTOM_DICT_KEY, [])
-            if isinstance(custom_dict, list):
-                self._custom_dict: set[str] = set(custom_dict)
-                # Добавляем слова в словари pyspellchecker
-                if self._spell_en is not None:
-                    self._spell_en.word_frequency.load_words(self._custom_dict)
-                if self._spell_ru is not None:
-                    self._spell_ru.word_frequency.load_words(self._custom_dict)
-                logger.info("Loaded %d words from custom dictionary", len(self._custom_dict))
-            else:
-                self._custom_dict = set()
+            custom_words = self._custom_dict.get_all()
+            # Добавляем слова в словари pyspellchecker
+            if self._spell_en is not None:
+                self._spell_en.word_frequency.load_words(custom_words)
+            if self._spell_ru is not None:
+                self._spell_ru.word_frequency.load_words(custom_words)
+            logger.info("Loaded %d words from custom dictionary", len(custom_words))
         except Exception:
             logger.warning("Failed to load custom dictionary", exc_info=True)
-            self._custom_dict = set()
 
-    def _save_custom_dictionary(self) -> None:
-        """Сохраняет пользовательский словарь в настройки."""
-        try:
-            from markdown_editor_pkg.settings import Settings
+    def _add_to_custom_dict(self, word: str) -> None:
+        """Добавляет слово в пользовательский словарь.
 
-            settings = Settings()
-            settings.set(_CUSTOM_DICT_KEY, sorted(self._custom_dict))
-            logger.info("Saved %d words to custom dictionary", len(self._custom_dict))
-        except Exception:
-            logger.warning("Failed to save custom dictionary", exc_info=True)
+        Args:
+            word: Слово для добавления.
+        """
+        self._custom_dict.add(word)
+        # Обновляем словари pyspellchecker
+        if self._spell_en is not None:
+            self._spell_en.word_frequency.load_words([word.lower()])
+        if self._spell_ru is not None:
+            self._spell_ru.word_frequency.load_words([word.lower()])
+        # Пересчитываем подсветку
+        self._check_spelling()
 
     def connect_signals(self) -> None:
         """Подключает сигналы редактора для автоматической проверки.
@@ -519,7 +548,7 @@ class SpellCheckerHandler(QObject):
 
     def _is_misspelled(self, word: str) -> bool:
         """Проверяет, является ли слово неправильно написанным."""
-        if word in self._custom_dict:
+        if self._custom_dict.contains(word):
             return False
         if len(word) < 3:
             return False
@@ -533,7 +562,7 @@ class SpellCheckerHandler(QObject):
 
     def _get_suggestions(self, word: str) -> list[str]:
         """Возвращает варианты замены для слова."""
-        if word in self._custom_dict:
+        if self._custom_dict.contains(word):
             return []
 
         lang = self._detect_language(word)
@@ -576,19 +605,6 @@ class SpellCheckerHandler(QObject):
         cursor.setPosition(start)
         cursor.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
         cursor.insertText(suggestion)
-
-    def _add_to_custom_dict(self, word: str) -> None:
-        """Добавляет слово в пользовательский словарь."""
-        if word not in self._custom_dict:
-            self._custom_dict.add(word)
-            self._save_custom_dictionary()
-            # Обновляем словари pyspellchecker
-            if self._spell_en is not None:
-                self._spell_en.word_frequency.load_words([word])
-            if self._spell_ru is not None:
-                self._spell_ru.word_frequency.load_words([word])
-            # Пересчитываем подсветку
-            self._check_spelling()
 
     # ─── Публичный API ─────────────────────────────────────────────────
 

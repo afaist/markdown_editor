@@ -288,7 +288,7 @@ sudo dnf install -y libglvnd-glx libxkbcommon libegl libwebp fontconfig glib2
 - До 5 вариантов замены
 - Кнопкой **«Добавить в словарь»** — добавляет слово в пользовательский словарь
 
-**Пользовательский словарь**: Слова, добавленные в словарь, сохраняются в `~/.markdown_editor_config.json` под ключом `spell_check_custom_dict`. Словарь загружается при запуске, и слова исключаются из будущих проверок.
+**Пользовательский словарь**: Слова, добавленные в словарь, сохраняются в отдельном файле `~/.markdown_editor_custom_dict.json`. Словарь загружается при запуске, и слова исключаются из будущих проверок.
 
 **Игнорируемый контент**: Проверка орфографии игнорирует fenced code blocks (``` ``), inline code (обратные кавычки), HTML `<code>` теги, изображения, ссылки и HTML-теги.
 
@@ -355,6 +355,7 @@ markdown_editor/
 │   ├── i18n_build.py            # i18n build script (lupdate/lrelease)
 │   ├── resource_path.py         # Resource path resolver (PyInstaller-aware)
 │   ├── settings.py              # Centralized settings manager (JSON-backed)
+│   ├── custom_dictionary.py     # CustomDictionary — пользовательский словарь орфографии (отдельный JSON-файл)
 │   ├── emoji_picker.py          # EmojiPickerDialog — диалог выбора emoji
 │   ├── mathjax/                 # Библиотека MathJax
 │   │   └── tex-mml-chtml.js

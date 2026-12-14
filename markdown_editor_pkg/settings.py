@@ -37,7 +37,6 @@ DEFAULTS: dict[str, Any] = {
     "disable_gpu": False,
     "show_line_numbers": False,
     "spell_check_enabled": False,
-    "spell_check_custom_dict": [],
 }
 
 
