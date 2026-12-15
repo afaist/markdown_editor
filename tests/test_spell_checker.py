@@ -52,6 +52,32 @@ Goodbye"""
         assert "code here" not in result
         assert "more text" in result
 
+    def test_inline_latex(self) -> None:
+        text = "Formula $x^2 + y^2 = r^2$ here"
+        result = _strip_code(text)
+        assert "Formula" in result
+        assert "here" in result
+        assert "x" not in result or "x^2" not in result  # math content stripped
+        assert "$" not in result
+
+    def test_single_line_latex_block(self) -> None:
+        text = "Before $$E = mc^2$$ after"
+        result = _strip_code(text)
+        assert "Before" in result
+        assert "after" in result
+        assert "E" not in result or "mc" not in result
+        assert "$$" not in result
+
+    def test_multiline_latex_block(self) -> None:
+        text = """Before $$
+line1
+line2
+$$ after"""
+        result = _strip_code(text)
+        assert "Before" in result
+        assert "after" in result
+        assert "$$" not in result
+
 
 class TestStripMarkup:
     """Тесты на удаление разметки с сохранением текста."""

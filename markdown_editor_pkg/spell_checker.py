@@ -60,9 +60,7 @@ _INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
 _HTML_CODE_RE = re.compile(r"<code[^>]*>[\s\S]*?</code>", re.IGNORECASE)
 _LATEX_BLOCK_RE = re.compile(r"[$][$].*?[$][$]", re.DOTALL)
 _LATEX_INLINE_RE = re.compile(r"(?<![$])[$][^$]*[$](?![/$])", re.DOTALL)
-_LATEX_ENV_RE = re.compile(
-    r"\\begin\{[^}]+\}[\s\S]*?\\end\{[^}]+\}", re.MULTILINE
-)
+_LATEX_ENV_RE = re.compile(r"\\begin\{[^}]+\}[\s\S]*?\\end\{[^}]+\}", re.MULTILINE)
 _IMAGE_RE = re.compile(r"!\[([^\]]*)\]\([^)]*\)")
 _LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]*\)")
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
@@ -185,6 +183,25 @@ class _SpellHighlighter:
             cursor.mergeCharFormat(fmt)
         self._highlighted.clear()
 
+    def _extract_latex_block_regions(self) -> list[tuple[int, int]]:
+        """Возвращает список регионов (start, end) многострочных $$...$$ блоков.
+
+        Возвращает пустой список, если нет многострочных блоков.
+        """
+        doc = self._document
+        full_text = doc.toPlainText()
+        if not full_text:
+            return []
+
+        regions: list[tuple[int, int]] = []
+        for m in _LATEX_BLOCK_RE.finditer(full_text):
+            # Проверяем, что начало и конец на разных строках
+            start_line = doc.findBlock(m.start()).blockNumber()
+            end_line = doc.findBlock(m.end() - 2).blockNumber()
+            if start_line != end_line:
+                regions.append((m.start(), m.end()))
+        return regions
+
     def _highlight_block(self, block, highlighted: list) -> None:
         """Собирает список неправильно написанных слов в блоке.
 
@@ -195,6 +212,9 @@ class _SpellHighlighter:
         text = block.text()
         if not text:
             return
+
+        # Получаем регионы многострочных $$...$$ блоков из полного текста
+        latex_regions = self._extract_latex_block_regions()
 
         # Очищаем код и разметку
         cleaned = _strip_code(text)
@@ -209,12 +229,19 @@ class _SpellHighlighter:
         if len(spans) > _MAX_SPELL_CHECK_WORDS:
             return
 
-        # Разделяем слова по языкам
+        block_pos = block.position()
+
+        # Разделяем слова по языкам, пропуская слова внутри многострочных LaTeX блоков
         en_words: list[str] = []
         ru_words: list[str] = []
         en_starts: list[int] = []
         ru_starts: list[int] = []
         for start, _end, word in spans:
+            abs_pos = block_pos + start
+            # Проверяем, не попадает ли слово в регион многострочного $$...$$
+            in_latex_block = any(s <= abs_pos < e for s, e in latex_regions)
+            if in_latex_block:
+                continue
             lang = self._handler._detect_language(word)
             if lang == "ru":
                 ru_words.append(word)
@@ -236,10 +263,12 @@ class _SpellHighlighter:
 
         # Собираем подсвеченные слова
         for start, _end, word in spans:
+            abs_pos = block_pos + start
+            in_latex_block = any(s <= abs_pos < e for s, e in latex_regions)
+            if in_latex_block:
+                continue
             if start in misspelled_starts:
-                highlighted.append(
-                    (block.position() + start, block.position() + start + len(word), word)
-                )
+                highlighted.append((block_pos + start, block_pos + start + len(word), word))
 
 
 def _extract_word_spans(text: str) -> list[tuple[int, int, str]]:
