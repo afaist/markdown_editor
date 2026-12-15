@@ -4,6 +4,7 @@ Uses ``pyspellchecker`` to check plain text while ignoring:
 - Fenced code blocks (```)
 - Inline code (backticks)
 - Code spans inside HTML <code> tags
+- LaTeX formulas (inline `$...$` and block `$$...$$`)
 
 Misspelled words are highlighted in the editor with red wavy underlines
 via QTextCursor — the Qt-native way to highlight text in a
@@ -52,11 +53,16 @@ logger = logging.getLogger(__name__)
 _MAX_SPELL_CHECK_WORDS = 2000
 
 
-# ─── Patterns для удаления кодовых блоков ──────────────────────────────────
+# ─── Patterns для удаления кодовых блоков и LaTeX ──────────────────────────
 
 _FENCED_CODE_RE = re.compile(r"```[\s\S]*?```", re.MULTILINE)
 _INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
 _HTML_CODE_RE = re.compile(r"<code[^>]*>[\s\S]*?</code>", re.IGNORECASE)
+_LATEX_BLOCK_RE = re.compile(r"[$][$].*?[$][$]", re.DOTALL)
+_LATEX_INLINE_RE = re.compile(r"(?<![$])[$][^$]*[$](?![/$])", re.DOTALL)
+_LATEX_ENV_RE = re.compile(
+    r"\\begin\{[^}]+\}[\s\S]*?\\end\{[^}]+\}", re.MULTILINE
+)
 _IMAGE_RE = re.compile(r"!\[([^\]]*)\]\([^)]*\)")
 _LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]*\)")
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
@@ -64,10 +70,19 @@ _WORD_RE = re.compile(r"[A-Za-z\u0400-\u04FF\u0500-\u052F]+", re.UNICODE)
 
 
 def _strip_code(text: str) -> str:
-    """Удаляет из Markdown-текста все кодовые блоки, оставляя пробелы."""
+    """Удаляет из Markdown-текста все кодовые блоки и LaTeX, оставляя пробелы.
+
+    Порядок важен: сначала блочные формулы $$...$$, потом inline $...$,
+    чтобы inline-regex не совпадал с первым $ внутри $$ блока.
+    """
     text = _FENCED_CODE_RE.sub(" ", text)
     text = _INLINE_CODE_RE.sub(" ", text)
     text = _HTML_CODE_RE.sub(" ", text)
+    # Сначала блочные формулы (двойной $)
+    text = _LATEX_BLOCK_RE.sub(" ", text)
+    # Потом inline формулы (одинарный $) — после замены блоков они корректны
+    text = _LATEX_INLINE_RE.sub(" ", text)
+    text = _LATEX_ENV_RE.sub(" ", text)
     return text
 
 

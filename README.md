@@ -290,7 +290,7 @@ When spell check is **disabled**, the context menu provides:
 
 **Custom dictionary**: Words added to the dictionary are persisted in a separate file `~/.markdown_editor_custom_dict.json`. The dictionary is loaded on startup and words are excluded from future spell checks.
 
-**Ignored content**: The spell checker ignores fenced code blocks (``` ``), inline code (backticks), HTML `<code>` tags, images, links, and HTML tags.
+**Ignored content**: The spell checker ignores fenced code blocks (``` ``), inline code (backticks), HTML `<code>` tags, LaTeX formulas (inline `$...$` and block `$$...$$`), images, links, and HTML tags.
 
 ### Hotkeys
 
