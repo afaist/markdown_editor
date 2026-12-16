@@ -4,29 +4,29 @@
 <context>
     <name></name>
     <message>
-        <location filename="../markdown_editor_pkg/editor.py" line="66"/>
-        <location filename="../markdown_editor_pkg/editor.py" line="250"/>
+        <location filename="../markdown_editor_pkg/editor.py" line="67"/>
+        <location filename="../markdown_editor_pkg/editor.py" line="256"/>
         <location filename="../markdown_editor_pkg/editor_help.py" line="80"/>
         <source>Markdown Editor (PyQt6)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor.py" line="377"/>
+        <location filename="../markdown_editor_pkg/editor.py" line="388"/>
         <source>Language Changed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor.py" line="378"/>
+        <location filename="../markdown_editor_pkg/editor.py" line="389"/>
         <source>Language changed. Some UI elements will update after restart.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor.py" line="388"/>
+        <location filename="../markdown_editor_pkg/editor.py" line="399"/>
         <source>GPU Acceleration Changed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor.py" line="391"/>
+        <location filename="../markdown_editor_pkg/editor.py" line="402"/>
         <source>GPU acceleration setting changed. The application must be restarted for changes to take effect.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -80,10 +80,10 @@
         <location filename="../markdown_editor_pkg/text_insertions.py" line="122"/>
         <location filename="../markdown_editor_pkg/text_insertions.py" line="127"/>
         <location filename="../markdown_editor_pkg/text_insertions.py" line="131"/>
-        <location filename="../markdown_editor_pkg/text_insertions.py" line="495"/>
-        <location filename="../markdown_editor_pkg/text_insertions.py" line="597"/>
-        <location filename="../markdown_editor_pkg/text_insertions.py" line="625"/>
-        <location filename="../markdown_editor_pkg/text_insertions.py" line="630"/>
+        <location filename="../markdown_editor_pkg/text_insertions.py" line="653"/>
+        <location filename="../markdown_editor_pkg/text_insertions.py" line="755"/>
+        <location filename="../markdown_editor_pkg/text_insertions.py" line="783"/>
+        <location filename="../markdown_editor_pkg/text_insertions.py" line="788"/>
         <source>text</source>
         <translation type="unfinished"></translation>
     </message>
@@ -106,44 +106,44 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/text_insertions.py" line="417"/>
-        <location filename="../markdown_editor_pkg/text_insertions.py" line="419"/>
+        <location filename="../markdown_editor_pkg/text_insertions.py" line="575"/>
+        <location filename="../markdown_editor_pkg/text_insertions.py" line="577"/>
         <source>Insert Link</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/text_insertions.py" line="417"/>
+        <location filename="../markdown_editor_pkg/text_insertions.py" line="575"/>
         <source>URL:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/text_insertions.py" line="419"/>
+        <location filename="../markdown_editor_pkg/text_insertions.py" line="577"/>
         <source>Link text:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/text_insertions.py" line="431"/>
+        <location filename="../markdown_editor_pkg/text_insertions.py" line="589"/>
         <source>Insert Image</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/text_insertions.py" line="472"/>
-        <location filename="../markdown_editor_pkg/text_insertions.py" line="524"/>
+        <location filename="../markdown_editor_pkg/text_insertions.py" line="630"/>
+        <location filename="../markdown_editor_pkg/text_insertions.py" line="682"/>
         <source>comment</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/text_insertions.py" line="609"/>
+        <location filename="../markdown_editor_pkg/text_insertions.py" line="767"/>
         <source>abbreviation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/text_insertions.py" line="620"/>
+        <location filename="../markdown_editor_pkg/text_insertions.py" line="778"/>
         <source>class</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/text_insertions.py" line="659"/>
+        <location filename="../markdown_editor_pkg/text_insertions.py" line="817"/>
         <source>footnote text</source>
         <translation type="unfinished"></translation>
     </message>
@@ -399,7 +399,7 @@
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_components.py" line="477"/>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="806"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="821"/>
         <source>Reset Font</source>
         <translation type="unfinished"></translation>
     </message>
@@ -461,6 +461,7 @@
     <message>
         <location filename="../markdown_editor_pkg/editor_components.py" line="645"/>
         <location filename="../markdown_editor_pkg/editor_help.py" line="150"/>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="779"/>
         <source>Close</source>
         <translation type="unfinished"></translation>
     </message>
@@ -484,30 +485,35 @@
     <message>
         <location filename="../markdown_editor_pkg/editor_components.py" line="668"/>
         <location filename="../markdown_editor_pkg/editor_help.py" line="157"/>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="464"/>
         <source>Undo</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_components.py" line="674"/>
         <location filename="../markdown_editor_pkg/editor_help.py" line="158"/>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="470"/>
         <source>Redo</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_components.py" line="681"/>
         <location filename="../markdown_editor_pkg/editor_help.py" line="159"/>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="478"/>
         <source>Cut</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_components.py" line="687"/>
         <location filename="../markdown_editor_pkg/editor_help.py" line="160"/>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="484"/>
         <source>Copy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_components.py" line="693"/>
         <location filename="../markdown_editor_pkg/editor_help.py" line="161"/>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="490"/>
         <source>Paste</source>
         <translation type="unfinished"></translation>
     </message>
@@ -525,157 +531,162 @@
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_components.py" line="713"/>
+        <source>Spell Check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="728"/>
         <location filename="../markdown_editor_pkg/editor_help.py" line="166"/>
         <source>View</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="716"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="731"/>
         <source>Refresh Preview</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="720"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="735"/>
         <source>Show Line Numbers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="734"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="749"/>
         <source>Theme: Light</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="735"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="750"/>
         <source>Theme: Dark</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="736"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="751"/>
         <source>Theme: Contrast</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="738"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="753"/>
         <source>Theme: Monokai</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="739"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="754"/>
         <source>Theme: Dracula</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="740"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="755"/>
         <source>Theme: One Dark</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="742"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="757"/>
         <source>Theme: GitHub Dark</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="745"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="760"/>
         <source>Theme: Solarized Dark</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="752"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="767"/>
         <source>Editor Theme: Light</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="756"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="771"/>
         <source>Editor Theme: Dark</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="760"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="775"/>
         <source>Editor Theme: Contrast</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="766"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="781"/>
         <source>Editor Theme: Monokai</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="771"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="786"/>
         <source>Editor Theme: Dracula</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="776"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="791"/>
         <source>Editor Theme: One Dark</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="781"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="796"/>
         <source>Editor Theme: GitHub Dark</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="786"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="801"/>
         <source>Editor Theme: Solarized Dark</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="794"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="809"/>
         <source>Increase Font</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="800"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="815"/>
         <source>Decrease Font</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="817"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="832"/>
         <source>Language</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="843"/>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="853"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="858"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="868"/>
         <source>Disable GPU acceleration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="843"/>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="853"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="858"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="868"/>
         <source>Enable GPU acceleration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="863"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="878"/>
         <source>Help</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="866"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="881"/>
         <location filename="../markdown_editor_pkg/editor_help.py" line="75"/>
         <source>About</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="867"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="882"/>
         <location filename="../markdown_editor_pkg/editor_help.py" line="133"/>
         <source>Keyboard Shortcuts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="868"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="883"/>
         <location filename="../markdown_editor_pkg/editor_help.py" line="292"/>
         <source>Markdown Help</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="878"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="893"/>
         <source>No recent files</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="909"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="924"/>
         <source>Clear Recent</source>
         <translation type="unfinished"></translation>
     </message>
@@ -754,37 +765,37 @@ Development assisted by &lt;a href=&quot;{}&quot;&gt;GigaCode&lt;/a&gt;</source>
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_help.py" line="193"/>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="230"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="267"/>
         <source>Heading 1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_help.py" line="194"/>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="231"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="268"/>
         <source>Heading 2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_help.py" line="195"/>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="232"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="269"/>
         <source>Heading 3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_help.py" line="196"/>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="233"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="270"/>
         <source>Heading 4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_help.py" line="197"/>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="234"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="271"/>
         <source>Heading 5</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_help.py" line="198"/>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="235"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="272"/>
         <source>Heading 6</source>
         <translation type="unfinished"></translation>
     </message>
@@ -931,43 +942,43 @@ Development assisted by &lt;a href=&quot;{}&quot;&gt;GigaCode&lt;/a&gt;</source>
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_help.py" line="257"/>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="290"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="327"/>
         <source>Horizontal Rule (---)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_help.py" line="258"/>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="295"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="332"/>
         <source>Table</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_help.py" line="259"/>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="300"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="337"/>
         <source>HTML Comment</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_help.py" line="216"/>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="214"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="251"/>
         <source>Structure</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_help.py" line="218"/>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="249"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="286"/>
         <source>Table of Contents</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_help.py" line="219"/>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="255"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="292"/>
         <source>Comment {#...#}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_help.py" line="220"/>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="261"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="298"/>
         <source>Metadata</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1041,71 +1052,146 @@ Development assisted by &lt;a href=&quot;{}&quot;&gt;GigaCode&lt;/a&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="213"/>
+        <source>Пакеты</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="218"/>
+        <source>ams (align, boxed)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="219"/>
+        <source>color (textcolor, fcolorbox)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="220"/>
+        <source>cancel (cancel, bcancel)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="221"/>
+        <source>physics (dv, grad, div, curl)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="222"/>
+        <source>mhchem (химические формулы)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="223"/>
+        <source>bbox (CSS-блоки)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="224"/>
+        <source>mathtools (xrightarrow, colon)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="225"/>
+        <source>upgreek / boldsymbol (типографика)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="226"/>
+        <source>enclose (геометрические контуры)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="235"/>
+        <source>mhchem</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="238"/>
+        <source>Основные реакции</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="239"/>
+        <source>Окислительно-восстановительные</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="240"/>
+        <source>Органические реакции</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="241"/>
+        <source>Ионные уравнения</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="258"/>
         <source>Main Heading {.main-title}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="268"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="305"/>
         <source>Extensions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="273"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="310"/>
         <source>Highlight (==text==)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="274"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="311"/>
         <source>Abbreviation (*[ABC])</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="275"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="312"/>
         <source>Attributes { .class }</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="276"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="313"/>
         <source>Subscript (~text~)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="277"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="314"/>
         <source>Superscript (^text^)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="278"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="315"/>
         <source>Definition List</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="279"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="316"/>
         <source>Footnote [^1]</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="305"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="342"/>
         <location filename="../markdown_editor_pkg/emoji_picker.py" line="1090"/>
         <source>Emoji</source>
         <translation type="unfinished">Эмодзи</translation>
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_help.py" line="234"/>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="311"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="348"/>
         <source>Fix</source>
         <translation type="unfinished">Исправить</translation>
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_help.py" line="236"/>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="313"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="350"/>
         <source>Fix All</source>
         <translation type="unfinished">Исправить всё</translation>
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_help.py" line="237"/>
-        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="318"/>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="355"/>
         <source>Remove Trailing Whitespace</source>
         <translation type="unfinished">Удалить пробелы в конце строк</translation>
     </message>
@@ -1116,7 +1202,7 @@ Development assisted by &lt;a href=&quot;{}&quot;&gt;GigaCode&lt;/a&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/editor_components.py" line="899"/>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="914"/>
         <location filename="../markdown_editor_pkg/file_operations.py" line="129"/>
         <location filename="../markdown_editor_pkg/file_operations.py" line="151"/>
         <location filename="../markdown_editor_pkg/file_operations.py" line="283"/>
@@ -1386,6 +1472,86 @@ Development assisted by &lt;a href=&quot;{}&quot;&gt;GigaCode&lt;/a&gt;</source>
     <message>
         <location filename="../markdown_editor_pkg/file_operations.py" line="429"/>
         <source>Print error: {e}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="496"/>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="505"/>
+        <source>Select All</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="513"/>
+        <source>Check Selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="517"/>
+        <source>Check All</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="523"/>
+        <source>Toggle Spell Check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="627"/>
+        <source>Spelling Suggestions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="628"/>
+        <source>Misspelled word: &quot;{word}&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="631"/>
+        <source>Suggestions:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="638"/>
+        <source>No suggestions found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="640"/>
+        <source>Add to Dictionary</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="717"/>
+        <source>Spell Checker</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="718"/>
+        <source>Spell checker is not available (pyspellchecker not installed)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="754"/>
+        <source>Spell Check Complete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="755"/>
+        <source>No spelling errors found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="761"/>
+        <source>Spell Check Results</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/spell_checker.py" line="765"/>
+        <source>Found {count} spelling error(s)</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
