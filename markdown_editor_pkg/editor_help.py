@@ -252,6 +252,20 @@ class HelpHandler:
                 ],
             ),
             (
+                tr("LaTeX Packages"),
+                [
+                    (tr("ams (align, boxed)"), ""),
+                    (tr("color (textcolor, fcolorbox)"), ""),
+                    (tr("cancel (cancel, bcancel)"), ""),
+                    (tr("physics (dv, grad, div, curl)"), ""),
+                    (tr("mhchem (chemical formulas)"), ""),
+                    (tr("bbox (CSS-styled boxes)"), ""),
+                    (tr("mathtools (xrightarrow, colon)"), ""),
+                    (tr("upgreek / boldsymbol (typography)"), ""),
+                    (tr("enclose (geometric outlines)"), ""),
+                ],
+            ),
+            (
                 tr("Extras"),
                 [
                     (tr("Horizontal Rule (---)"), "Ctrl+Shift+H"),
