@@ -13,6 +13,8 @@ hiddenimports = [
     'markdown', 'markdown.extensions.fenced_code',
     'markdown.extensions.tables', 'markdown.extensions.toc',
     'markdown_editor_pkg.themes_data',
+    'spellchecker',
+    'pyspellchecker',
 ]
 
 # Collect all markdown_editor_pkg files
@@ -75,7 +77,9 @@ if libpython:
         if f.startswith('libpython') and (f.endswith('.so') or f.endswith('.so.1.0')):
             binaries.append((os.path.join(libpython, f), '.'))
 
-# Include translation files
+# Collect spellchecker data files (language dictionaries)
+spellchecker_ret = collect_data_files('spellchecker')
+datas += spellchecker_ret
 locales_dir = Path("locales")
 if locales_dir.is_dir():
     for qm in locales_dir.glob("*.qm"):
