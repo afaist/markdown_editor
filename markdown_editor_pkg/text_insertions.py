@@ -410,6 +410,164 @@ class TextInsertions:
         c.set_text_cursor(cursor)
         self._notify()
 
+    # ─── LaTeX Packages ─────────────────────────────────────────────────
+
+    def _insert_block_latex_template(self, template: str, cursor_pos_offset: int = 0) -> None:
+        """Вставляет шаблон в блочный LaTeX и перемещает курсор.
+
+        Args:
+            template: Шаблон для вставки (без $$).
+            cursor_pos_offset: Смещение курсора от конца вставки (отрицательное).
+        """
+        c = self._cursor()
+        cursor = c.text_cursor()
+        full = c.full_text()
+        if full.strip() and not full.endswith("\n\n"):
+            cursor.insertText("\n")
+        cursor.insertText(f"\n$$\n{template}\n$$")
+        if cursor_pos_offset:
+            cursor.movePosition(QTextCursor.MoveOperation.StartOfLine, n=cursor_pos_offset)
+        c.set_text_cursor(cursor)
+        self._notify()
+
+    def insert_latex_package_ams(self) -> None:
+        """Вставляет пример ams пакета (align, boxed)."""
+        template = (
+            r"\begin{align*}"
+            "\n"
+            r"  f(x) &= (x + 2)^2 - 4 \\"
+            "\n"
+            r"       &= x^2 + 4x + 4 - 4 \\"
+            "\n"
+            r"       &= \boxed{x^2 + 4x}"
+            "\n"
+            r"\end{align*}"
+        )
+        self._insert_block_latex_template(template, cursor_pos_offset=-3)
+
+    def insert_latex_package_color(self) -> None:
+        """Вставляет пример color пакета (textcolor, fcolorbox)."""
+        template = (
+            r"\definecolor{myblue}{RGB}{30, 114, 178}"
+            "\n"
+            "\n"
+            r"\textcolor{red}{a^2} + \textcolor{myblue}{b^2} ="
+            "\n"
+            r"\fcolorbox{ForestGreen}{Apricot}{c+b}"
+        )
+        self._insert_block_latex_template(template, cursor_pos_offset=-3)
+
+    def insert_latex_package_cancel(self) -> None:
+        """Вставляет пример cancel пакета (cancel, bcancel, cancelto)."""
+        template = (
+            r"\frac{(x - 3)\cancel{(x + 5)}}{\cancel{(x + 5)}(x + 1)} = "
+            r"\frac{x - 3}{x + 1}, \qquad"
+            "\n"
+            r"x + \bcancel{y} - \bcancel{y} = x, \qquad"
+            "\n"
+            r"\cancelto{0}{\lim_{x \to \infty} \frac{1}{x}}"
+        )
+        self._insert_block_latex_template(template, cursor_pos_offset=-3)
+
+    def insert_latex_package_physics(self) -> None:
+        """Вставляет пример physics пакета (dv, pdv, grad, div, curl)."""
+        template = (
+            r"\require{physics}"
+            "\n"
+            r"\dv{f}{x}, \quad \pdv{u}{t},"
+            "\n"
+            r"\grad \phi, \quad \div \vb{E}, \quad \curl \vb{B}"
+        )
+        self._insert_block_latex_template(template, cursor_pos_offset=-3)
+
+    def insert_latex_package_mhchem(self) -> None:
+        """Вставляет пример mhchem пакета (chemical formulas)."""
+        template = (
+            r"\ce{2H2 + O2 -> 2H2O}"
+            "\n"
+            "\n"
+            r"\ce{Fe^{2+} + 2OH- -> Fe(OH)2 v}, \qquad "
+            r"\ce{CO2 + C <=>[\text{t°}] 2CO}"
+        )
+        self._insert_block_latex_template(template, cursor_pos_offset=-3)
+
+    def insert_latex_package_mhchem_redox(self) -> None:
+        """Вставляет примеры redox реакций (окислительно-восстановительные)."""
+        template = (
+            r"\ce{Zn ->[H+] Zn^{2+} + 2e-}"
+            "\n"
+            "\n"
+            r"\ce{2Ag+ + 2e- -> 2Ag}"
+            "\n"
+            "\n"
+            r"\ce{Zn + 2Ag+ -> Zn^{2+} + 2Ag}"
+        )
+        self._insert_block_latex_template(template, cursor_pos_offset=-3)
+
+    def insert_latex_package_mhchem_organic(self) -> None:
+        """Вставляет примеры органических реакций."""
+        template = (
+            r"\ce{CH4 + 2O2 -> CO2 + 2H2O}"
+            "\n"
+            "\n"
+            r"\ce{C2H5OH + 3O2 -> 2CO2 + 3H2O}"
+            "\n"
+            "\n"
+            r"\ce{CH3COOH + CH3OH ->[\text{H+}] CH3COOCH3 + H2O}"
+        )
+        self._insert_block_latex_template(template, cursor_pos_offset=-3)
+
+    def insert_latex_package_mhchem_ions(self) -> None:
+        """Вставляет примеры ионных уравнений."""
+        template = (
+            r"\ce{NaCl ->[H2O] Na+ + Cl-}"
+            "\n"
+            "\n"
+            r"\ce{CaCl2 ->[H2O] Ca^{2+} + 2Cl-}"
+            "\n"
+            "\n"
+            r"\ce{Al2(SO4)3 ->[H2O] 2Al^{3+} + 3SO4^{2-}}"
+        )
+        self._insert_block_latex_template(template, cursor_pos_offset=-3)
+
+    def insert_latex_package_bbox(self) -> None:
+        """Вставляет пример bbox пакета (CSS-styled boxes)."""
+        template = r"\bbox[8px, border: 2px solid #dc2626; background: #fef2f2]{E = mc^2}"
+        self._insert_block_latex_template(template, cursor_pos_offset=-2)
+
+    def insert_latex_package_mathtools(self) -> None:
+        """Вставляет пример mathtools пакета (xrightarrow, colon, matrices)."""
+        template = (
+            r"f(x) \colon x^2 + 1 \xrightarrow[\text{as } x \to 0]{\text{tends to}} 1, "
+            r"\qquad"
+            "\n"
+            r"\begin{pmatrix}[r]"
+            "\n"
+            r"  -1 & 2 \\"
+            "\n"
+            r"   3 & -4"
+            "\n"
+            r"\end{pmatrix}"
+        )
+        self._insert_block_latex_template(template, cursor_pos_offset=-4)
+
+    def insert_latex_package_upgreek_boldsymbol(self) -> None:
+        """Вставляет пример upgreek и boldsymbol пакетов (типографика)."""
+        template = (
+            r"S = \qquad \boldsymbol{\nabla} \times \boldsymbol{E} = "
+            r"-\frac{\partial \boldsymbol{B}}{\partial t}"
+        )
+        self._insert_block_latex_template(template, cursor_pos_offset=-2)
+
+    def insert_latex_package_enclose(self) -> None:
+        """Вставляет пример enclose пакета (geometric outlines)."""
+        template = (
+            r'\enclose{circle}[mathcolor="blue"]{x^2} + '
+            r'\enclose{roundedbox}[mathbackground="#e0f2fe"]{2x + 1} = '
+            r"\enclose{updiagonalstrike}{0}"
+        )
+        self._insert_block_latex_template(template, cursor_pos_offset=-2)
+
     # ─── Ссылки и изображения ───────────────────────────────────────────
 
     def insert_link(self) -> None:

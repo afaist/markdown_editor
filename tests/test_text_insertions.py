@@ -584,3 +584,160 @@ class TestTextInsertions:
         ti.insert_block_latex()
         text = mock.editor.toPlainText()
         assert "\n$$\nE=mc2\n$$" in text
+
+    def test_insert_latex_package_mhchem(self):
+        """Вставка примера mhchem пакета."""
+        from markdown_editor_pkg.text_insertions import TextInsertions
+
+        mock = self._create_mock_editor()
+        ti = TextInsertions(mock)
+
+        cursor = mock.editor.textCursor()
+        cursor.select(cursor.SelectionType.Document)
+        mock.editor.setTextCursor(cursor)
+
+        ti.insert_latex_package_mhchem()
+        text = mock.editor.toPlainText()
+        assert "\n$$" in text
+        assert "\\ce{" in text
+        assert "2H2 + O2 -> 2H2O" in text
+
+    def test_insert_latex_package_mhchem_redox(self):
+        """Вставка примера redox реакций mhchem."""
+        from markdown_editor_pkg.text_insertions import TextInsertions
+
+        mock = self._create_mock_editor()
+        ti = TextInsertions(mock)
+
+        cursor = mock.editor.textCursor()
+        cursor.select(cursor.SelectionType.Document)
+        mock.editor.setTextCursor(cursor)
+
+        ti.insert_latex_package_mhchem_redox()
+        text = mock.editor.toPlainText()
+        assert "\n$$" in text
+        assert "\\ce{" in text
+        assert "Zn ->[H+]" in text
+        assert "2Ag+ + 2e- -> 2Ag" in text
+
+    def test_insert_latex_package_mhchem_organic(self):
+        """Вставка примера органических реакций mhchem."""
+        from markdown_editor_pkg.text_insertions import TextInsertions
+
+        mock = self._create_mock_editor()
+        ti = TextInsertions(mock)
+
+        cursor = mock.editor.textCursor()
+        cursor.select(cursor.SelectionType.Document)
+        mock.editor.setTextCursor(cursor)
+
+        ti.insert_latex_package_mhchem_organic()
+        text = mock.editor.toPlainText()
+        assert "\n$$" in text
+        assert "\\ce{" in text
+        assert "CH4 + 2O2 -> CO2 + 2H2O" in text
+        assert "CH3COOH + CH3OH" in text
+
+    def test_insert_latex_package_mhchem_ions(self):
+        """Вставка примера ионных уравнений mhchem."""
+        from markdown_editor_pkg.text_insertions import TextInsertions
+
+        mock = self._create_mock_editor()
+        ti = TextInsertions(mock)
+
+        cursor = mock.editor.textCursor()
+        cursor.select(cursor.SelectionType.Document)
+        mock.editor.setTextCursor(cursor)
+
+        ti.insert_latex_package_mhchem_ions()
+        text = mock.editor.toPlainText()
+        assert "\n$$" in text
+        assert "\\ce{" in text
+        assert "NaCl ->[H2O] Na+ + Cl-" in text
+        assert "Al2(SO4)3" in text
+
+    def test_insert_latex_package_ams(self):
+        """Вставка примера ams пакета."""
+        from markdown_editor_pkg.text_insertions import TextInsertions
+
+        mock = self._create_mock_editor()
+        ti = TextInsertions(mock)
+
+        cursor = mock.editor.textCursor()
+        cursor.select(cursor.SelectionType.Document)
+        mock.editor.setTextCursor(cursor)
+
+        ti.insert_latex_package_ams()
+        text = mock.editor.toPlainText()
+        assert "\n$$" in text
+        assert "\\begin{align*}" in text
+        assert "\\boxed{" in text
+        assert "\\end{align*}" in text
+
+    def test_insert_latex_package_color(self):
+        """Вставка примера color пакета."""
+        from markdown_editor_pkg.text_insertions import TextInsertions
+
+        mock = self._create_mock_editor()
+        ti = TextInsertions(mock)
+
+        cursor = mock.editor.textCursor()
+        cursor.select(cursor.SelectionType.Document)
+        mock.editor.setTextCursor(cursor)
+
+        ti.insert_latex_package_color()
+        text = mock.editor.toPlainText()
+        assert "\n$$" in text
+        assert "\\textcolor{" in text
+        assert "\\fcolorbox{" in text
+
+    def test_insert_latex_package_cancel(self):
+        """Вставка примера cancel пакета."""
+        from markdown_editor_pkg.text_insertions import TextInsertions
+
+        mock = self._create_mock_editor()
+        ti = TextInsertions(mock)
+
+        cursor = mock.editor.textCursor()
+        cursor.select(cursor.SelectionType.Document)
+        mock.editor.setTextCursor(cursor)
+
+        ti.insert_latex_package_cancel()
+        text = mock.editor.toPlainText()
+        assert "\n$$" in text
+        assert "\\cancel{" in text
+        assert "\\bcancel{" in text
+
+    def test_insert_latex_package_physics(self):
+        """Вставка примера physics пакета."""
+        from markdown_editor_pkg.text_insertions import TextInsertions
+
+        mock = self._create_mock_editor()
+        ti = TextInsertions(mock)
+
+        cursor = mock.editor.textCursor()
+        cursor.select(cursor.SelectionType.Document)
+        mock.editor.setTextCursor(cursor)
+
+        ti.insert_latex_package_physics()
+        text = mock.editor.toPlainText()
+        assert "\n$$" in text
+        assert "\\dv{" in text
+        assert "\\grad" in text
+
+    def test_insert_latex_package_mathtools(self):
+        """Вставка примера mathtools пакета."""
+        from markdown_editor_pkg.text_insertions import TextInsertions
+
+        mock = self._create_mock_editor()
+        ti = TextInsertions(mock)
+
+        cursor = mock.editor.textCursor()
+        cursor.select(cursor.SelectionType.Document)
+        mock.editor.setTextCursor(cursor)
+
+        ti.insert_latex_package_mathtools()
+        text = mock.editor.toPlainText()
+        assert "\n$$" in text
+        assert "\\xrightarrow" in text
+        assert "\\begin{pmatrix}" in text
