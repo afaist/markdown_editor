@@ -219,7 +219,6 @@ class MarkdownMenuBuilder:
             (tr("color (textcolor, fcolorbox)"), "insert_latex_package_color"),
             (tr("cancel (cancel, bcancel)"), "insert_latex_package_cancel"),
             (tr("physics (dv, grad, div, curl)"), "insert_latex_package_physics"),
-            (tr("mhchem (химические формулы)"), "insert_latex_package_mhchem"),
             (tr("bbox (CSS-блоки)"), "insert_latex_package_bbox"),
             (tr("mathtools (xrightarrow, colon)"), "insert_latex_package_mathtools"),
             (tr("upgreek / boldsymbol (типографика)"), "insert_latex_package_upgreek_boldsymbol"),
@@ -232,7 +231,7 @@ class MarkdownMenuBuilder:
             packages_menu.addAction(action)
 
         # ─── mhchem sub-submenu ─────────────────────────────────────────
-        mhchem_menu = packages_menu.addMenu(tr("mhchem"))
+        mhchem_menu = packages_menu.addMenu(tr("mhchem (химические формулы)"))
         if mhchem_menu is not None:
             for label, method in [
                 (tr("Основные реакции"), "insert_latex_package_mhchem"),
