@@ -1,5 +1,6 @@
 """Pytest configuration for markdown_editor tests."""
 
+import atexit
 import os
 import sys
 import tempfile
@@ -34,6 +35,9 @@ if qt_app is None:
 
 import pytest
 
+# Track all created editors for cleanup
+_editor_instances: list = []
+
 
 @pytest.fixture(scope="session")
 def qapp():
@@ -50,6 +54,7 @@ def markdown_editor():
     editor.setWindowTitle("Test Editor")
     # Stop auto_save_timer to prevent it from triggering during tests
     editor.auto_save_timer.stop()
+    _editor_instances.append(editor)
     yield editor
     # Stop all timers before cleanup
     editor.auto_save_timer.stop()
@@ -93,3 +98,41 @@ def _isolate_settings(tmp_path, monkeypatch):
     # Restore original state
     _settings.Settings._instance = None
     _settings.Settings._instance_id = None
+
+
+def _cleanup_webengine_resources() -> None:
+    """Cleanup Qt WebEngine resources to prevent segfault on exit.
+
+    Qt6 WebEngine segfault is caused by wrong destruction order:
+    background Chromium threads keep running while QWebEnginePage/QWebEngineView
+    are already destroyed by Python GC or C++ destructors.
+
+    Correct order: view.setPage(None) -> page.deleteLater() -> view.deleteLater()
+    -> window.deleteLater() -> app.processEvents()
+    """
+    app: QApplication | None = QApplication.instance()
+    if app is None:
+        return
+    # Step 1: Detach page from view (stops Chromium IPC to the page)
+    for editor in _editor_instances:
+        if hasattr(editor, "preview") and editor.preview is not None:
+            editor.preview.setPage(None)
+    # Step 2: Schedule deferred deletion of the view and window
+    for editor in _editor_instances:
+        if hasattr(editor, "preview"):
+            editor.preview.deleteLater()
+        editor.deleteLater()
+    _editor_instances.clear()
+    # Step 3: Process events so Qt can run the deferred deletions
+    app.processEvents()
+    # Step 4: Terminate process before Python's atexit handlers run.
+    # Python cleanup triggers Qt WebEngine segfault because
+    # C++ destructors run in arbitrary order during interpreter shutdown.
+    # pytest has already reported results at this point
+    import os
+
+    os._exit(0)
+
+
+# Register atexit handler to cleanup Qt WebEngine resources before Python exit
+atexit.register(_cleanup_webengine_resources)
