@@ -6,12 +6,12 @@ import logging
 import os
 from typing import TYPE_CHECKING
 
-logger = logging.getLogger(__name__)
-
-from markdown_editor_pkg.session_manager import SessionManager
+from markdown_editor_pkg.settings import Settings
 
 if TYPE_CHECKING:
     from markdown_editor_pkg.editor import MarkdownEditorPyQt
+
+logger = logging.getLogger(__name__)
 
 
 class SessionHandler:
@@ -26,12 +26,12 @@ class SessionHandler:
         self.editor = editor
 
     def save_session(self, filepath: str) -> None:
-        """Сохранить путь к файлу в сессии через SessionManager.
+        """Сохранить путь к файлу в сессии через Settings.
 
         Args:
             filepath: Абсолютный путь к сохранённому файлу.
         """
-        SessionManager.save(filepath)
+        Settings().set("last_file", filepath)
 
     def load_session(self) -> None:
         """Загрузить последнюю сессию: открыть последний файл, если он существует.
@@ -39,7 +39,8 @@ class SessionHandler:
         Читает содержимое последнего файла, устанавливает текст в редактор,
         обновляет статус и предпросмотр.
         """
-        last_file = SessionManager.load()
+        settings = Settings()
+        last_file = settings.get("last_file", "")
         if last_file and os.path.exists(last_file):
             self.editor.preview_timer.stop()
             try:

@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import logging
 from typing import ClassVar
 
 from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import QPlainTextEdit, QTextEdit
 
 from markdown_editor_pkg.themes_loader import load_editor_themes, load_preview_themes
+
+logger = logging.getLogger(__name__)
 
 
 class ThemesManager:
@@ -97,7 +100,13 @@ class ThemesManager:
 
     def toggle_preview_theme(self) -> str:
         """Переключить тему предпросмотра. Возвращает новое имя темы."""
-        current_idx = self.THEME_ORDER.index(self.theme_name)
+        try:
+            current_idx = self.THEME_ORDER.index(self.theme_name)
+        except ValueError:
+            # Повреждённый конфиг — сбрасываем на первую тему
+            logger.warning("Unknown preview theme '%s', resetting to 'light'", self.theme_name)
+            self.theme_name = "light"
+            current_idx = 0
         self.theme_name = self.THEME_ORDER[(current_idx + 1) % len(self.THEME_ORDER)]
         self._persist_theme()
         return self.theme_name
@@ -131,7 +140,12 @@ class ThemesManager:
 
     def toggle_editor_theme(self) -> str:
         """Переключить тему редактора. Возвращает новое имя темы."""
-        current_idx = self.THEME_ORDER.index(self.editor_theme)
+        try:
+            current_idx = self.THEME_ORDER.index(self.editor_theme)
+        except ValueError:
+            logger.warning("Unknown editor theme '%s', resetting to 'light'", self.editor_theme)
+            self.editor_theme = "light"
+            current_idx = 0
         self.editor_theme = self.THEME_ORDER[(current_idx + 1) % len(self.THEME_ORDER)]
         self._persist_editor_theme()
         return self.editor_theme

@@ -67,12 +67,11 @@ def tmp_md(tmp_path):
 
 @pytest.fixture(autouse=True)
 def _isolate_settings(tmp_path, monkeypatch):
-    """Isolate Settings and SessionManager from the real user config.
+    """Isolate Settings from the real user config.
 
     Patches Path.home() to return a temp directory, and resets the
     Settings singleton so that tests never touch ~/.markdown_editor_config.json.
     """
-    from markdown_editor_pkg import session_manager as _sm
     from markdown_editor_pkg import settings as _settings
 
     # Create a temporary "home" directory for this test
@@ -84,7 +83,6 @@ def _isolate_settings(tmp_path, monkeypatch):
 
     # Also patch the module-level config paths
     _settings.CONFIG_FILE = _temp_home / "markdown_editor_config.json"
-    _sm.SESSION_CONFIG_FILE = _temp_home / "markdown_editor_config.json"
 
     # Reset Settings singleton
     _settings.Settings._instance = None

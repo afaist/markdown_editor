@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import os
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 logger = logging.getLogger(__name__)
 
@@ -481,12 +481,45 @@ class MarkdownEditorPyQt(QMainWindow):
 
     @property
     def is_dirty(self) -> bool:
-        return self._file_state.is_dirty
+        """Флаг наличия несохранённых изменений.
+
+        Вычисляется автоматически: True если текущий текст отличается
+        от последнего сохранённого содержимого.
+        """
+        current_text = self.editor.toPlainText()
+        saved = self._file_state._last_saved_content
+        # _DIRTY_MARKER = принудительный dirty (установлен через setter is_dirty = True)
+        if saved == self._DIRTY_MARKER:
+            return True
+        # None = файл никогда не был сохранён, эквивалентно пустому содержимому
+        if saved is None:
+            saved = ""
+        # Если файл никогда не был сохранён и пользователь ещё не редактировал — чистый
+        if self._file_state._last_saved_content is None and not self._file_state._has_been_edited:
+            return False
+        return current_text != saved
 
     @is_dirty.setter
     def is_dirty(self, value: bool) -> None:
-        """Установить флаг наличия несохранённых изменений."""
+        """Установить флаг наличия несохранённых изменений.
+
+        Используется для обратной совместимости с тестами.
+        """
+        if value:
+            # is_dirty=True → принудительно dirty (маркер)
+            self._file_state._last_saved_content = self._DIRTY_MARKER
+        else:
+            # is_dirty=False → содержимое сохранено
+            self._file_state._last_saved_content = self.editor.toPlainText()
         self._file_state.is_dirty = value
+
+    @staticmethod
+    def _dirty_marker() -> str:
+        """Special marker for forced dirty state (setter compatibility)."""
+        return "\x00_DIRTY_MARKER\x00"
+
+    # Alias for use in property
+    _DIRTY_MARKER: ClassVar[str] = "\x00_DIRTY_MARKER\x00"
 
     @property
     def theme_name(self) -> str:

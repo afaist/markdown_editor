@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-import base64
 import logging
 import os
-import re
 import tempfile
 from dataclasses import dataclass
 
@@ -15,6 +13,7 @@ from PyQt6.QtCore import QTimer, QUrl
 from PyQt6.QtWidgets import QFileDialog, QMessageBox
 
 from markdown_editor_pkg.i18n import tr
+from markdown_editor_pkg.image_utils import embed_images
 from markdown_editor_pkg.markdown_renderer import MarkdownRenderer
 from markdown_editor_pkg.resource_path import get_base_dir
 
@@ -25,11 +24,13 @@ class EditorState:
 
     Attributes:
         current_file: Путь к текущему открытому файлу или None.
-        is_dirty: Флаг наличия несохранённых изменений.
+        is_dirty: Флаг наличия несохранённых изменений (вычисляется автоматически).
     """
 
     current_file: str | None = None
-    is_dirty: bool = False
+    is_dirty: bool = False  # legacy: используется тестами, вычисляется через _last_saved_content
+    _last_saved_content: str | None = None  # None = файл никогда не был сохранён
+    _has_been_edited: bool = False  # True после первого редактирования
 
     def mark_clean(self) -> None:
         """Установить флаг is_dirty в False."""
@@ -38,6 +39,10 @@ class EditorState:
     def mark_dirty(self) -> None:
         """Установить флаг is_dirty в True."""
         self.is_dirty = True
+
+    def mark_saved(self, content: str) -> None:
+        """Зафиксировать текущее содержимое как сохранённое."""
+        self._last_saved_content = content
 
 
 class FileIO:
@@ -95,7 +100,7 @@ class FileIO:
 
         self._editor._set_editor_text_without_dirty(content)
         self._state.current_file = filepath
-        self._state.mark_clean()
+        self._state.mark_saved(content)
         self._editor.update_preview()
         self._editor.update_char_count()
         self._editor.update_validation()
@@ -141,7 +146,7 @@ class FileIO:
         try:
             content = self._editor.editor.toPlainText()
             self._write_file(self._state.current_file, content)
-            self._state.mark_clean()
+            self._state.mark_saved(content)
             self._editor.update_file_status()
             self._status_msg(tr("File saved: {path}").format(path=self._state.current_file))
             logger.info("File saved: %s (%d chars)", self._state.current_file, len(content))
@@ -193,9 +198,9 @@ class FileIO:
         self._state.current_file = None
         self._state.mark_clean()
         # Очистить last_file в конфиге — нового файла пока нет
-        from markdown_editor_pkg.session_manager import SessionManager
+        from markdown_editor_pkg.settings import Settings
 
-        SessionManager.save("")
+        Settings().set("last_file", "")
         self._editor.update_preview()
         self._editor.update_file_status()
         self._status_msg(tr("New file created"))
@@ -253,6 +258,10 @@ class FileExport:
             "header_text": "",
             "footer_text": "",
         }
+
+    def _embed_images(self, html: str, file_dir: str) -> str:
+        """Заменить src у <img> на data URI (обёртка для обратной совместимости)."""
+        return embed_images(html, file_dir)
 
     # ─── Экспорт ────────────────────────────────────────────────────────
 
@@ -352,7 +361,7 @@ class FileExport:
         if current_file:
             file_dir = os.path.dirname(os.path.abspath(current_file))
 
-        html_content = self._embed_images(html_content, file_dir)
+        html_content = embed_images(html_content, file_dir)
 
         tmp_path: str | None = None
         with tempfile.NamedTemporaryFile(
@@ -362,50 +371,6 @@ class FileExport:
             tmp_path = tmp.name
 
         return tmp_path  # type: ignore[return-value]
-
-    @staticmethod
-    def _embed_images(html: str, file_dir: str) -> str:
-        """Заменить src у <img> на data URI для корректного отображения в PDF."""
-
-        def replace_img_src(match: re.Match) -> str:
-            full_tag: str = match.group(0)
-            src_match = re.search(r'src=["\']([^"\']*)["\']', full_tag)
-            if not src_match:
-                return full_tag
-
-            src = src_match.group(1)
-            # Пропускаем http(s), data:, и другие внешние URL
-            if src.startswith(("http://", "https://", "data:", "mailto:")):
-                return full_tag
-
-            # Определяем MIME-тип по расширению
-            ext = os.path.splitext(src)[1].lower()
-            mime_map = {
-                ".png": "image/png",
-                ".jpg": "image/jpeg",
-                ".jpeg": "image/jpeg",
-                ".gif": "image/gif",
-                ".webp": "image/webp",
-                ".svg": "image/svg+xml",
-                ".bmp": "image/bmp",
-            }
-            mime_type = mime_map.get(ext, "image/png")
-
-            # Разрешаем путь относительно директории markdown-файла
-            if not os.path.isabs(src):
-                resolved = os.path.normpath(os.path.join(file_dir, src))
-            else:
-                resolved = src
-
-            # Читаем файл и конвертируем в base64
-            try:
-                with open(resolved, "rb") as f:
-                    data = base64.b64encode(f.read()).decode("ascii")
-                return full_tag.replace(src, f"data:{mime_type};base64,{data}", 1)
-            except OSError:
-                return full_tag
-
-        return re.sub(r"<img[^>]+>", replace_img_src, html)
 
     def _do_pdf_write(self, page, filepath: str, tmp_path: str) -> None:
         """Выполняет запись PDF из страницы."""

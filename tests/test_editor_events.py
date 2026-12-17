@@ -18,18 +18,19 @@ class TestOnTextChange:
     """Тесты on_text_change()."""
 
     def test_sets_dirty_on_text(self, markdown_editor):
-        """on_text_change устанавливает is_dirty при наличии текста."""
+        """on_text_change вычисляет is_dirty из сравнения с сохранённым."""
+        # _last_saved_content = "" (из fixture), текст "Hello" != "" → dirty
         markdown_editor.editor.setPlainText("Hello")
         with mock.patch.object(markdown_editor.auto_save_timer, "start"):
             markdown_editor.event_handler.on_text_change()
         assert markdown_editor.is_dirty is True
 
-    def test_sets_dirty_empty_text(self, markdown_editor):
-        """on_text_change устанавливает is_dirty даже для пустого текста."""
+    def test_no_dirty_when_text_unchanged(self, markdown_editor):
+        """is_dirty=False когда текст не отличается от сохранённого."""
         markdown_editor.editor.setPlainText("")
         with mock.patch.object(markdown_editor.auto_save_timer, "start"):
             markdown_editor.event_handler.on_text_change()
-        # on_text_change устанавливает is_dirty = bool(text.strip())
+        # _last_saved_content = "" и текст = "" → не dirty
         assert markdown_editor.is_dirty is False
 
     def test_stops_preview_timer(self, markdown_editor):
@@ -71,7 +72,8 @@ class TestUpdateFileStatus:
     def test_update_file_status_dirty(self, markdown_editor):
         """update_file_status показывает статус несохранённого файла."""
         markdown_editor.current_file = "/home/user/test.md"
-        markdown_editor.is_dirty = True
+        # Делаем редактор dirty: текст отличается от сохранённого
+        markdown_editor.editor.setPlainText("modified content")
         markdown_editor.event_handler.update_file_status()
         assert "Unsaved" in markdown_editor.file_name_label.text()
 

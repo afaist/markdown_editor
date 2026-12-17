@@ -210,7 +210,7 @@ class MarkdownMenuBuilder:
         )  # type: ignore[attr-defined]
 
         # ─── LaTeX Packages submenu ─────────────────────────────────────
-        packages_menu = latex_menu.addMenu(tr("Пакеты"))
+        packages_menu = latex_menu.addMenu(tr("Packages"))
         if packages_menu is None:
             return
 

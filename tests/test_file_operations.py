@@ -13,11 +13,13 @@ class TestFileOperationsHeaders:
     def setup_method(self):
         self.editor = MarkdownEditorPyQt()
         self.editor.setWindowTitle("Test Editor")
+        self.editor.auto_save_timer.stop()
+        self.editor.preview_timer.stop()
 
     def teardown_method(self):
-        self.editor.is_dirty = False
-        self.editor.editor.setPlainText("")
-        self.editor.close()
+        self.editor.auto_save_timer.stop()
+        self.editor.preview_timer.stop()
+        self.editor.deleteLater()
 
     def test_get_pdf_headers_no_file(self):
         """Колонтитулы без открытого файла выключены по умолчанию."""
@@ -42,11 +44,13 @@ class TestFileOperationsIO:
     def setup_method(self):
         self.editor = MarkdownEditorPyQt()
         self.editor.setWindowTitle("Test Editor")
+        self.editor.auto_save_timer.stop()
+        self.editor.preview_timer.stop()
 
     def teardown_method(self):
-        self.editor.is_dirty = False
-        self.editor.editor.setPlainText("")
-        self.editor.close()
+        self.editor.auto_save_timer.stop()
+        self.editor.preview_timer.stop()
+        self.editor.deleteLater()
 
     def test_save_file_no_path_calls_save_as(self):
         """save_file без пути должен вызвать save_file_as."""
@@ -95,11 +99,13 @@ class TestFileOperationsExport:
     def setup_method(self):
         self.editor = MarkdownEditorPyQt()
         self.editor.setWindowTitle("Test Editor")
+        self.editor.auto_save_timer.stop()
+        self.editor.preview_timer.stop()
 
     def teardown_method(self):
-        self.editor.is_dirty = False
-        self.editor.editor.setPlainText("")
-        self.editor.close()
+        self.editor.auto_save_timer.stop()
+        self.editor.preview_timer.stop()
+        self.editor.deleteLater()
 
     def test_export_to_html(self):
         """Экспорт в HTML записывает файл с HTML-контентом."""
@@ -201,6 +207,8 @@ class TestFileIO:
     def setup_method(self):
         self.editor = MarkdownEditorPyQt()
         self.editor.setWindowTitle("Test Editor")
+        self.editor.auto_save_timer.stop()
+        self.editor.preview_timer.stop()
 
     def test_read_file(self):
         """_read_file читает содержимое файла."""
@@ -270,6 +278,8 @@ class TestFileExportEmbed:
     def setup_method(self):
         self.editor = MarkdownEditorPyQt()
         self.editor.setWindowTitle("Test Editor")
+        self.editor.auto_save_timer.stop()
+        self.editor.preview_timer.stop()
 
     def test_embed_images_skips_http(self):
         """_embed_images пропускает http(s) URL."""
@@ -364,6 +374,8 @@ class TestFileIOStatus:
     def setup_method(self):
         self.editor = MarkdownEditorPyQt()
         self.editor.setWindowTitle("Test Editor")
+        self.editor.auto_save_timer.stop()
+        self.editor.preview_timer.stop()
 
     def test_status_msg(self):
         """_status_msg показывает сообщение в статусбаре."""

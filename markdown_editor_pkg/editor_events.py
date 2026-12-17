@@ -44,8 +44,8 @@ class EventHandler:
 
     def on_text_change(self) -> None:
         """Обработка изменения текста."""
-        text = self.editor.editor.toPlainText()
-        self.editor.is_dirty = bool(text.strip())
+        # Помечаем, что пользователь редактировал файл
+        self.editor._file_state._has_been_edited = True
         self.editor.update_char_count()
         self.editor._update_window_title()
 
@@ -194,7 +194,6 @@ class EventHandler:
 
         if fixed_text != text:
             self.set_editor_text_without_dirty(fixed_text)
-            self.editor.is_dirty = True
             if self.editor._statusbar_ref:
                 self.editor._statusbar_ref.showMessage(tr("Trailing whitespace removed"))
             # Обновляем статус файла и валидацию
@@ -214,7 +213,6 @@ class EventHandler:
 
         if fixed_text != text:
             self.set_editor_text_without_dirty(fixed_text)
-            self.editor.is_dirty = True
             if self.editor._statusbar_ref:
                 self.editor._statusbar_ref.showMessage(tr("All fixable issues removed"))
             self.editor.update_file_status()
