@@ -1,0 +1,64 @@
+{
+  "latex_packages": {
+    "ams": {
+      "label": "ams (align, boxed)",
+      "template": "\\begin{align*}\\n  f(x) &= (x + 2)^2 - 4 \\\\\\n       &= x^2 + 4x + 4 - 4 \\\\\\n       &= \\boxed{x^2 + 4x}\\n\\end{align*}",
+      "cursor_offset": -3
+    },
+    "color": {
+      "label": "color (textcolor, fcolorbox)",
+      "template": "\\definecolor{myblue}{RGB}{30, 114, 178}\\n\\n\\textcolor{red}{a^2} + \\textcolor{myblue}{b^2} =\\n\\fcolorbox{ForestGreen}{Apricot}{c+b}",
+      "cursor_offset": -3
+    },
+    "cancel": {
+      "label": "cancel (cancel, bcancel)",
+      "template": "\\frac{(x - 3)\\cancel{(x + 5)}}{\\cancel{(x + 5)}(x + 1)} = \\frac{x - 3}{x + 1}, \\qquad\\nx + \\bcancel{y} - \\bcancel{y} = x, \\qquad\\n\\cancelto{0}{\\lim_{x \\to \\infty} \\frac{1}{x}}",
+      "cursor_offset": -3
+    },
+    "physics": {
+      "label": "physics (dv, grad, div, curl)",
+      "template": "\\require{physics}\\n\\dv{f}{x}, \\quad \\pdv{u}{t},\\n\\grad \\phi, \\quad \\div \\vb{E}, \\quad \\curl \\vb{B}",
+      "cursor_offset": -3
+    },
+    "mhchem": {
+      "label": "mhchem (chemical formulas)",
+      "template": "\\ce{2H2 + O2 -> 2H2O}\\n\\n\\ce{Fe^{2+} + 2OH- -> Fe(OH)2 v}, \\qquad \\ce{CO2 + C <=>[\\text{t°}] 2CO}",
+      "cursor_offset": -3
+    },
+    "mhchem_redox": {
+      "label": "mhchem redox (redox reactions)",
+      "template": "\\ce{Zn ->[H+] Zn^{2+} + 2e-}\\n\\n\\ce{2Ag+ + 2e- -> 2Ag}\\n\\n\\ce{Zn + 2Ag+ -> Zn^{2+} + 2Ag}",
+      "cursor_offset": -3
+    },
+    "mhchem_organic": {
+      "label": "mhchem organic (organic reactions)",
+      "template": "\\ce{CH4 + 2O2 -> CO2 + 2H2O}\\n\\n\\ce{C2H5OH + 3O2 -> 2CO2 + 3H2O}\\n\\n\\ce{CH3COOH + CH3OH ->[\\text{H+}] CH3COOCH3 + H2O}",
+      "cursor_offset": -3
+    },
+    "mhchem_ions": {
+      "label": "mhchem ions (ionic equations)",
+      "template": "\\ce{NaCl ->[H2O] Na+ + Cl-}\\n\\n\\ce{CaCl2 ->[H2O] Ca^{2+} + 2Cl-}\\n\\n\\ce{Al2(SO4)3 ->[H2O] 2Al^{3+} + 3SO4^{2-}}",
+      "cursor_offset": -3
+    },
+    "bbox": {
+      "label": "bbox (CSS-styled boxes)",
+      "template": "\\bbox[8px, border: 2px solid #dc2626; background: #fef2f2]{E = mc^2}",
+      "cursor_offset": -2
+    },
+    "mathtools": {
+      "label": "mathtools (xrightarrow, colon)",
+      "template": "f(x) \\colon x^2 + 1 \\xrightarrow[\\text{as } x \\to 0]{\\text{tends to}} 1, \\qquad\\n\\begin{pmatrix}[r]\\n  -1 & 2 \\\\\\n   3 & -4\\n\\end{pmatrix}",
+      "cursor_offset": -4
+    },
+    "upgreek_boldsymbol": {
+      "label": "upgreek / boldsymbol (typography)",
+      "template": "S = \\qquad \\boldsymbol{\\nabla} \\times \\boldsymbol{E} = -\\frac{\\partial \\boldsymbol{B}}{\\partial t}",
+      "cursor_offset": -2
+    },
+    "enclose": {
+      "label": "enclose (geometric outlines)",
+      "template": "\\enclose{circle}[mathcolor=\"blue\"]{x^2} + \\enclose{roundedbox}[mathbackground=\"#e0f2fe\"]{2x + 1} = \\enclose{updiagonalstrike}{0}",
+      "cursor_offset": -2
+    }
+  }
+}

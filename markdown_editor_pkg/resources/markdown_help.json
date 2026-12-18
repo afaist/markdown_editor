@@ -1,0 +1,44 @@
+{
+  "Headings": [
+    "# Heading 1",
+    "## Heading 2",
+    "### Heading 3"
+  ],
+  "Emphasis": [
+    "**Bold text**",
+    "*Italic text*",
+    "~~Strikethrough~~",
+    "`inline code`"
+  ],
+  "Lists": [
+    "- Unordered list item",
+    "1. Ordered list item",
+    "- [ ] Task list item"
+  ],
+  "Links & Images": [
+    "[Link text](https://example.com)",
+    "![Alt text](image.png)"
+  ],
+  "Code Blocks": [
+    "```python",
+    "code here",
+    "```"
+  ],
+  "Blockquote": [
+    "> Blockquoted text"
+  ],
+  "LaTeX": [
+    "Inline: $E = mc^2$",
+    "Block: $$\\sum_{i=1}^{n} x_i$$"
+  ],
+  "Callouts": [
+    "> [!NOTE]",
+    "> [!TIP]",
+    "> [!IMPORTANT]",
+    "> [!WARNING]",
+    "> [!CAUTION]"
+  ],
+  "Horizontal Rule": [
+    "---"
+  ]
+}

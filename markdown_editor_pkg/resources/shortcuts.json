@@ -1,0 +1,94 @@
+{
+  "File": [
+    ["New", "Ctrl+N"],
+    ["Open", "Ctrl+O"],
+    ["Save", "Ctrl+S"],
+    ["Close", "Ctrl+W"],
+    ["Exit", "Ctrl+Q"]
+  ],
+  "Edit": [
+    ["Undo", "Ctrl+Z"],
+    ["Redo", "Ctrl+Shift+Z"],
+    ["Cut", "Ctrl+X"],
+    ["Copy", "Ctrl+C"],
+    ["Paste", "Ctrl+V"],
+    ["Find and Replace", "Ctrl+F"]
+  ],
+  "View": [
+    ["Zoom In", "Ctrl++"],
+    ["Zoom Out", "Ctrl+-"],
+    ["Reset Zoom", "Ctrl+0"]
+  ],
+  "Styles": [
+    ["Bold", "Ctrl+B"],
+    ["Italic", "Ctrl+I"],
+    ["Strikethrough", "Ctrl+Shift+X"],
+    ["Inline Code", "Ctrl+`"]
+  ],
+  "Lists": [
+    ["Bulleted List", "Ctrl+Shift+U"],
+    ["Numbered List", "Ctrl+Shift+O"],
+    ["Task List", "Ctrl+Shift+T"]
+  ],
+  "Headings": [
+    ["Heading 1", "Ctrl+Shift+1"],
+    ["Heading 2", "Ctrl+Shift+2"],
+    ["Heading 3", "Ctrl+Shift+3"],
+    ["Heading 4", "Ctrl+Shift+4"],
+    ["Heading 5", "Ctrl+Shift+5"],
+    ["Heading 6", "Ctrl+Shift+6"]
+  ],
+  "Blockquote": [
+    ["Quote", "Ctrl+Shift+Q"]
+  ],
+  "Callouts": [
+    ["Note", "Ctrl+Shift+7"],
+    ["Tip", "Ctrl+Shift+8"],
+    ["Important", "Ctrl+Shift+9"],
+    ["Warning", "Ctrl+Shift+0"],
+    ["Caution", "Ctrl+Shift+-"]
+  ],
+  "Structure": [
+    ["Table of Contents", "Ctrl+Shift+D"],
+    ["Comment {#...#}", "Ctrl+Shift+C"],
+    ["Metadata", "Ctrl+Shift+M"]
+  ],
+  "Code Blocks": [
+    ["Python", "Ctrl+Shift+C"],
+    ["Bash", "Ctrl+Shift+B"],
+    ["Markdown", "Ctrl+Shift+M"],
+    ["C++", "Ctrl+Shift+P"],
+    ["Rust", "Ctrl+Shift+R"]
+  ],
+  "Fix": [
+    ["Fix All", "Ctrl+Shift+F"],
+    ["Remove Trailing Whitespace", "Ctrl+Shift+K"]
+  ],
+  "LaTeX": [
+    ["Inline ($...$)", "Ctrl+L"],
+    ["Block ($...$)", "Ctrl+Shift+L"],
+    ["Fraction (\\frac)", "Ctrl+Shift+F"],
+    ["Square Root (\\sqrt)", "Ctrl+Shift+R"],
+    ["Superscript", "Ctrl+Shift+S"],
+    ["Subscript", "Ctrl+Shift+N"],
+    ["Sum (\\sum)", "Ctrl+Shift+A"],
+    ["Integral (\\int)", "Ctrl+Shift+G"],
+    ["Matrix (\\begin{matrix})", "Ctrl+Shift+M"]
+  ],
+  "LaTeX Packages": [
+    ["ams (align, boxed)", ""],
+    ["color (textcolor, fcolorbox)", ""],
+    ["cancel (cancel, bcancel)", ""],
+    ["physics (dv, grad, div, curl)", ""],
+    ["mhchem (chemical formulas)", ""],
+    ["bbox (CSS-styled boxes)", ""],
+    ["mathtools (xrightarrow, colon)", ""],
+    ["upgreek / boldsymbol (typography)", ""],
+    ["enclose (geometric outlines)", ""]
+  ],
+  "Extras": [
+    ["Horizontal Rule (---)", "Ctrl+Shift+H"],
+    ["Table", "Ctrl+Shift+Tab"],
+    ["HTML Comment", "Ctrl+Shift+/"]
+  ]
+}

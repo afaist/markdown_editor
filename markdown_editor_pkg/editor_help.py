@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import subprocess
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from PyQt6.QtCore import Qt, QUrl
 from PyQt6.QtGui import QDesktopServices, QFont
@@ -21,6 +22,7 @@ from PyQt6.QtWidgets import (
 
 from markdown_editor_pkg import __version__
 from markdown_editor_pkg.i18n import tr
+from markdown_editor_pkg.resource_path import resource_path
 
 logger = logging.getLogger(__name__)
 
@@ -37,6 +39,25 @@ _MARKDOWN_GUIDE_URL = "https://www.markdownguide.org"
 class HelpHandler:
     """Help handler and About dialog."""
 
+    _help_data: ClassVar[dict] = {}
+
+    @classmethod
+    def _load_help_data(cls) -> dict:
+        """Загружает справочные данные из JSON-файла.
+
+        Returns:
+            Словарь с данными для справки.
+        """
+        if cls._help_data:
+            return cls._help_data
+        try:
+            path = resource_path("resources/help_data.json")
+            with open(path, encoding="utf-8") as f:
+                cls._help_data = json.load(f)
+        except (OSError, json.JSONDecodeError):
+            cls._help_data = {}
+        return cls._help_data
+
     def __init__(self, editor: MarkdownEditorPyQt):
         """Инициализация обработчика справки.
 
@@ -44,6 +65,24 @@ class HelpHandler:
             editor: Ссылка на основной объект MarkdownEditorPyQt.
         """
         self.editor = editor
+
+    @staticmethod
+    def _load_json(key: str) -> Any:
+        """Загрузить JSON-файл из ресурсов.
+
+        Args:
+            key: Имя файла в resources/.
+
+        Returns:
+            Загруженные данные или пустой список при ошибке.
+        """
+        try:
+            path = resource_path(key)
+            with open(path, encoding="utf-8") as f:
+                return json.load(f)
+        except (OSError, json.JSONDecodeError):
+            logger.exception("Failed to load %s", key)
+            return []
 
     @staticmethod
     def _open_markdown_guide(url: str) -> None:
@@ -127,7 +166,8 @@ class HelpHandler:
     def show_shortcuts(self) -> None:
         """Показать диалог со справкой по горячим клавишам.
 
-        Отображает таблицу сочетаний клавиш для всех разделов меню.
+        Отображает таблицу сочетаний клавиш для всех разделов меню,
+        загруженных из help_data.json.
         """
         dialog = QDialog(self.editor)
         dialog.setWindowTitle(tr("Keyboard Shortcuts"))
@@ -140,149 +180,16 @@ class HelpHandler:
         scroll_content = QWidget()
         scroll_layout = QVBoxLayout(scroll_content)
 
-        sections: list[tuple[str, list[tuple[str, str]]]] = [
-            (
-                tr("File"),
-                [
-                    (tr("New"), "Ctrl+N"),
-                    (tr("Open"), "Ctrl+O"),
-                    (tr("Save"), "Ctrl+S"),
-                    (tr("Close"), "Ctrl+W"),
-                    (tr("Exit"), "Ctrl+Q"),
-                ],
-            ),
-            (
-                tr("Edit"),
-                [
-                    (tr("Undo"), "Ctrl+Z"),
-                    (tr("Redo"), "Ctrl+Shift+Z"),
-                    (tr("Cut"), "Ctrl+X"),
-                    (tr("Copy"), "Ctrl+C"),
-                    (tr("Paste"), "Ctrl+V"),
-                    (tr("Find and Replace"), "Ctrl+F"),
-                ],
-            ),
-            (
-                tr("View"),
-                [
-                    (tr("Zoom In"), "Ctrl++"),
-                    (tr("Zoom Out"), "Ctrl+-"),
-                    (tr("Reset Zoom"), "Ctrl+0"),
-                ],
-            ),
-            (
-                tr("Styles"),
-                [
-                    (tr("Bold"), "Ctrl+B"),
-                    (tr("Italic"), "Ctrl+I"),
-                    (tr("Strikethrough"), "Ctrl+Shift+X"),
-                    (tr("Inline Code"), "Ctrl+`"),
-                ],
-            ),
-            (
-                tr("Lists"),
-                [
-                    (tr("Bulleted List"), "Ctrl+Shift+U"),
-                    (tr("Numbered List"), "Ctrl+Shift+O"),
-                    (tr("Task List"), "Ctrl+Shift+T"),
-                ],
-            ),
-            (
-                tr("Headings"),
-                [
-                    (tr("Heading 1"), "Ctrl+Shift+1"),
-                    (tr("Heading 2"), "Ctrl+Shift+2"),
-                    (tr("Heading 3"), "Ctrl+Shift+3"),
-                    (tr("Heading 4"), "Ctrl+Shift+4"),
-                    (tr("Heading 5"), "Ctrl+Shift+5"),
-                    (tr("Heading 6"), "Ctrl+Shift+6"),
-                ],
-            ),
-            (
-                tr("Blockquote"),
-                [(tr("Quote"), "Ctrl+Shift+Q")],
-            ),
-            (
-                tr("Callouts"),
-                [
-                    (tr("Note"), "Ctrl+Shift+7"),
-                    (tr("Tip"), "Ctrl+Shift+8"),
-                    (tr("Important"), "Ctrl+Shift+9"),
-                    (tr("Warning"), "Ctrl+Shift+0"),
-                    (tr("Caution"), "Ctrl+Shift+-"),
-                ],
-            ),
-            (
-                tr("Structure"),
-                [
-                    (tr("Table of Contents"), "Ctrl+Shift+D"),
-                    (tr("Comment {#...#}"), "Ctrl+Shift+C"),
-                    (tr("Metadata"), "Ctrl+Shift+M"),
-                ],
-            ),
-            (
-                tr("Code Blocks"),
-                [
-                    (tr("Python"), "Ctrl+Shift+C"),
-                    (tr("Bash"), "Ctrl+Shift+B"),
-                    (tr("Markdown"), "Ctrl+Shift+M"),
-                    (tr("C++"), "Ctrl+Shift+P"),
-                    (tr("Rust"), "Ctrl+Shift+R"),
-                ],
-            ),
-            (
-                tr("Fix"),
-                [
-                    (tr("Fix All"), "Ctrl+Shift+F"),
-                    (tr("Remove Trailing Whitespace"), "Ctrl+Shift+K"),
-                ],
-            ),
-            (
-                tr("LaTeX"),
-                [
-                    (tr("Inline ($...$)"), "Ctrl+L"),
-                    (tr("Block ($...$)"), "Ctrl+Shift+L"),
-                    (tr("Fraction (\\frac)"), "Ctrl+Shift+F"),
-                    (tr("Square Root (\\sqrt)"), "Ctrl+Shift+R"),
-                    (tr("Superscript"), "Ctrl+Shift+S"),
-                    (tr("Subscript"), "Ctrl+Shift+N"),
-                    (tr("Sum (\\sum)"), "Ctrl+Shift+A"),
-                    (tr("Integral (\\int)"), "Ctrl+Shift+G"),
-                    (tr("Matrix (\\begin{matrix})"), "Ctrl+Shift+M"),
-                ],
-            ),
-            (
-                tr("LaTeX Packages"),
-                [
-                    (tr("ams (align, boxed)"), ""),
-                    (tr("color (textcolor, fcolorbox)"), ""),
-                    (tr("cancel (cancel, bcancel)"), ""),
-                    (tr("physics (dv, grad, div, curl)"), ""),
-                    (tr("mhchem (chemical formulas)"), ""),
-                    (tr("bbox (CSS-styled boxes)"), ""),
-                    (tr("mathtools (xrightarrow, colon)"), ""),
-                    (tr("upgreek / boldsymbol (typography)"), ""),
-                    (tr("enclose (geometric outlines)"), ""),
-                ],
-            ),
-            (
-                tr("Extras"),
-                [
-                    (tr("Horizontal Rule (---)"), "Ctrl+Shift+H"),
-                    (tr("Table"), "Ctrl+Shift+Tab"),
-                    (tr("HTML Comment"), "Ctrl+Shift+/"),
-                ],
-            ),
-        ]
+        shortcuts_data = self._help_data.get("shortcuts", {})
 
-        for section_title, items in sections:
-            section_label = QLabel(section_title)
+        for section_title, items in shortcuts_data.items():
+            section_label = QLabel(tr(section_title))
             section_label.setFont(QFont("", 0, QFont.Weight.Bold))
             section_label.setStyleSheet("margin-top: 8px;")
             scroll_layout.addWidget(section_label)
 
             for action_name, shortcut in items:
-                row = QLabel(f"{action_name}    {shortcut}")
+                row = QLabel(f"{tr(action_name)}    {shortcut}")
                 row.setStyleSheet("padding: 1px 0;")
                 scroll_layout.addWidget(row)
 
@@ -301,6 +208,7 @@ class HelpHandler:
 
         Отображает примеры основных элементов синтаксиса и ссылку
         на подробное руководство на markdownguide.org.
+        Данные загружаются из help_data.json.
         """
         dialog = QDialog(self.editor)
         dialog.setWindowTitle(tr("Markdown Help"))
@@ -319,80 +227,10 @@ class HelpHandler:
         scroll_content = QWidget()
         scroll_layout = QVBoxLayout(scroll_content)
 
-        sections: list[tuple[str, list[str]]] = [
-            (
-                tr("Headings"),
-                [
-                    "# Heading 1",
-                    "## Heading 2",
-                    "### Heading 3",
-                ],
-            ),
-            (
-                tr("Emphasis"),
-                [
-                    "**Bold text**",
-                    "*Italic text*",
-                    "~~Strikethrough~~",
-                    "`inline code`",
-                ],
-            ),
-            (
-                tr("Lists"),
-                [
-                    "- Unordered list item",
-                    "1. Ordered list item",
-                    "- [ ] Task list item",
-                ],
-            ),
-            (
-                tr("Links & Images"),
-                [
-                    "[Link text](https://example.com)",
-                    "![Alt text](image.png)",
-                ],
-            ),
-            (
-                tr("Code Blocks"),
-                [
-                    "```python",
-                    "code here",
-                    "```",
-                ],
-            ),
-            (
-                tr("Blockquote"),
-                [
-                    "> Blockquoted text",
-                ],
-            ),
-            (
-                tr("LaTeX"),
-                [
-                    "Inline: $E = mc^2$",
-                    "Block: $$\\sum_{i=1}^{n} x_i$$",
-                ],
-            ),
-            (
-                tr("Callouts"),
-                [
-                    "> [!NOTE]",
-                    "> [!TIP]",
-                    "> [!IMPORTANT]",
-                    "> [!WARNING]",
-                    "> [!CAUTION]",
-                ],
-            ),
-            (
-                tr("Horizontal Rule"),
-                [
-                    "---",
-                ],
-            ),
-        ]
+        markdown_help_data = self._help_data.get("markdown_help", {})
 
-        for section_title, items in sections:
-            section_label = QLabel(section_title)
+        for section_title, items in markdown_help_data.items():
+            section_label = QLabel(tr(section_title))
             section_label.setFont(QFont("", 0, QFont.Weight.Bold))
             section_label.setStyleSheet(
                 "margin-top: 8px; color: #f0f0f0; background-color: transparent;"

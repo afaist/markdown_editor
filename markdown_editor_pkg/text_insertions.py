@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import json
 import re
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 from PyQt6.QtGui import QTextCursor
 from PyQt6.QtWidgets import QFileDialog, QInputDialog
 
 from markdown_editor_pkg.i18n import tr
+from markdown_editor_pkg.resource_path import resource_path
 
 if TYPE_CHECKING:
     from PyQt6.QtWidgets import QTextEdit
@@ -85,7 +87,29 @@ class TextInsertions:
 
     Поддерживает вставку: жирного, курсива, зачёркивания, кода, заголовков,
     списков, цитат, LaTeX, ссылок, изображений и других элементов.
+
+    LaTeX-шаблоны пакетов загружаются из resources/text_insertion_templates.json.
     """
+
+    _templates: ClassVar[dict] = {}
+
+    @classmethod
+    def _load_templates(cls) -> dict:
+        """Загружает шаблоны из JSON-файла.
+
+        Returns:
+            Словарь с шаблонами LaTeX-пакетов.
+        """
+        if cls._templates:
+            return cls._templates
+        try:
+            path = resource_path("resources/text_insertion_templates.json")
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+            cls._templates = data.get("latex_packages", {})
+        except (OSError, json.JSONDecodeError):
+            cls._templates = {}
+        return cls._templates
 
     def __init__(self, editor):
         """Инициализация обработчика вставок текста.
@@ -94,6 +118,7 @@ class TextInsertions:
             editor: Ссылка на основной объект MarkdownEditorPyQt.
         """
         self.editor = editor
+        self._templates = self._load_templates()
 
     def _cursor(self) -> EditorCursor:
         return EditorCursor(self.editor.editor)
@@ -184,8 +209,21 @@ class TextInsertions:
 
     # ─── Списки ─────────────────────────────────────────────────────────
 
-    def insert_unordered_list(self) -> None:
-        """Вставить маркированный список (- элемент) или применить к выделению."""
+    def _insert_list(
+        self,
+        prefix: str,
+        suffix: str = "",
+        placeholder_key: str = "list item",
+        numbered: bool = False,
+    ) -> None:
+        """Вставить список (маркированный, нумерованный или task-list).
+
+        Args:
+            prefix: Префикс элемента (например "- ", "1. ", "- [ ] ").
+            suffix: Суффикс после элемента (например " ").
+            placeholder_key: Ключ перевода для placeholder.
+            numbered: True для нумерованного списка (автонумерация).
+        """
         c = self._cursor()
         cursor = c.text_cursor()
         selection = cursor.selectedText()
@@ -195,91 +233,44 @@ class TextInsertions:
             selection = ""
 
         if not selection:
-            # Если текст не пустой и не заканчивается пустой строкой, добавляем пустую строку
             if full.strip() and not full.endswith("\n\n"):
                 cursor.insertText("\n")
-            text_to_insert = f"- {tr('list item')}"
+            placeholder = tr(placeholder_key)
+            if numbered:
+                text_to_insert = f"1. {placeholder}"
+            else:
+                text_to_insert = f"{prefix}{placeholder}{suffix}"
             cursor.insertText(text_to_insert)
             end_pos = cursor.position()
-            start_pos = end_pos - len(tr("list item"))
+            start_pos = end_pos - len(placeholder)
             cursor.setPosition(start_pos)
             cursor.movePosition(
                 QTextCursor.MoveOperation.Right,
                 QTextCursor.MoveMode.KeepAnchor,
-                len(tr("list item")),
+                len(placeholder),
             )
         else:
-            lines = selection.split("\n")
-            list_items = "\n".join(f"- {line}" for line in lines if line.strip())
+            lines = [line for line in selection.split("\n") if line.strip()]
+            if numbered:
+                list_items = "\n".join(f"{i + 1}. {line}" for i, line in enumerate(lines))
+            else:
+                list_items = "\n".join(f"{prefix}{line}{suffix}" for line in lines)
             cursor.insertText(list_items)
 
         c.set_text_cursor(cursor)
         self._notify()
+
+    def insert_unordered_list(self) -> None:
+        """Вставить маркированный список (- элемент) или применить к выделению."""
+        self._insert_list("- ", suffix=" ")
 
     def insert_ordered_list(self) -> None:
         """Вставить нумерованный список (1. элемент) или применить к выделению."""
-        c = self._cursor()
-        cursor = c.text_cursor()
-        selection = cursor.selectedText()
-        full = c.full_text()
-
-        if selection == full and selection:
-            selection = ""
-
-        if not selection:
-            # Если текст не пустой и не заканчивается пустой строкой, добавляем пустую строку
-            if full.strip() and not full.endswith("\n\n"):
-                cursor.insertText("\n")
-            text_to_insert = f"1. {tr('list item')}"
-            cursor.insertText(text_to_insert)
-            end_pos = cursor.position()
-            start_pos = end_pos - len(tr("list item"))
-            cursor.setPosition(start_pos)
-            cursor.movePosition(
-                QTextCursor.MoveOperation.Right,
-                QTextCursor.MoveMode.KeepAnchor,
-                len(tr("list item")),
-            )
-        else:
-            lines = [line for line in selection.split("\n") if line.strip()]
-            list_items = "\n".join(f"{i + 1}. {line}" for i, line in enumerate(lines))
-            cursor.insertText(list_items)
-
-        c.set_text_cursor(cursor)
-        self._notify()
+        self._insert_list("", suffix=" ", numbered=True)
 
     def insert_task_list(self) -> None:
         """Вставить список задач (- [ ] task) или применить к выделению."""
-        c = self._cursor()
-        cursor = c.text_cursor()
-        selection = cursor.selectedText()
-        full = c.full_text()
-
-        if selection == full and selection:
-            selection = ""
-
-        if not selection:
-            # Если текст не пустой и не заканчивается пустой строкой, добавляем пустую строку
-            if full.strip() and not full.endswith("\n\n"):
-                cursor.insertText("\n")
-            task_placeholder = tr("task")
-            text_to_insert = f"- [ ] {task_placeholder}"
-            cursor.insertText(text_to_insert)
-            end_pos = cursor.position()
-            start_pos = end_pos - len(task_placeholder)
-            cursor.setPosition(start_pos)
-            cursor.movePosition(
-                QTextCursor.MoveOperation.Right,
-                QTextCursor.MoveMode.KeepAnchor,
-                len(task_placeholder),
-            )
-        else:
-            lines = [line for line in selection.split("\n") if line.strip()]
-            list_items = "\n".join(f"- [ ] {line}" for line in lines)
-            cursor.insertText(list_items)
-
-        c.set_text_cursor(cursor)
-        self._notify()
+        self._insert_list("- [ ] ", placeholder_key="task")
 
     # ─── Цитата ─────────────────────────────────────────────────────────
 
@@ -430,143 +421,68 @@ class TextInsertions:
         c.set_text_cursor(cursor)
         self._notify()
 
+    def _insert_latex_package(self, key: str) -> None:
+        """Вставляет шаблон LaTeX-пакета из JSON.
+
+        Args:
+            key: Ключ шаблона (например "ams", "mhchem", "bbox").
+        """
+        pkg = self._templates.get(key)
+        if pkg is None:
+            return
+        template = pkg["template"].replace("\\n", "\n")
+        cursor_offset = pkg.get("cursor_offset", 0)
+        self._insert_block_latex_template(template, cursor_pos_offset=cursor_offset)
+
+    # ── Обёртки для обратной совместимости ──────────────────────────────
+
     def insert_latex_package_ams(self) -> None:
         """Вставляет пример ams пакета (align, boxed)."""
-        template = (
-            r"\begin{align*}"
-            "\n"
-            r"  f(x) &= (x + 2)^2 - 4 \\"
-            "\n"
-            r"       &= x^2 + 4x + 4 - 4 \\"
-            "\n"
-            r"       &= \boxed{x^2 + 4x}"
-            "\n"
-            r"\end{align*}"
-        )
-        self._insert_block_latex_template(template, cursor_pos_offset=-3)
+        self._insert_latex_package("ams")
 
     def insert_latex_package_color(self) -> None:
         """Вставляет пример color пакета (textcolor, fcolorbox)."""
-        template = (
-            r"\definecolor{myblue}{RGB}{30, 114, 178}"
-            "\n"
-            "\n"
-            r"\textcolor{red}{a^2} + \textcolor{myblue}{b^2} ="
-            "\n"
-            r"\fcolorbox{ForestGreen}{Apricot}{c+b}"
-        )
-        self._insert_block_latex_template(template, cursor_pos_offset=-3)
+        self._insert_latex_package("color")
 
     def insert_latex_package_cancel(self) -> None:
         """Вставляет пример cancel пакета (cancel, bcancel, cancelto)."""
-        template = (
-            r"\frac{(x - 3)\cancel{(x + 5)}}{\cancel{(x + 5)}(x + 1)} = "
-            r"\frac{x - 3}{x + 1}, \qquad"
-            "\n"
-            r"x + \bcancel{y} - \bcancel{y} = x, \qquad"
-            "\n"
-            r"\cancelto{0}{\lim_{x \to \infty} \frac{1}{x}}"
-        )
-        self._insert_block_latex_template(template, cursor_pos_offset=-3)
+        self._insert_latex_package("cancel")
 
     def insert_latex_package_physics(self) -> None:
         """Вставляет пример physics пакета (dv, pdv, grad, div, curl)."""
-        template = (
-            r"\require{physics}"
-            "\n"
-            r"\dv{f}{x}, \quad \pdv{u}{t},"
-            "\n"
-            r"\grad \phi, \quad \div \vb{E}, \quad \curl \vb{B}"
-        )
-        self._insert_block_latex_template(template, cursor_pos_offset=-3)
+        self._insert_latex_package("physics")
 
     def insert_latex_package_mhchem(self) -> None:
         """Вставляет пример mhchem пакета (chemical formulas)."""
-        template = (
-            r"\ce{2H2 + O2 -> 2H2O}"
-            "\n"
-            "\n"
-            r"\ce{Fe^{2+} + 2OH- -> Fe(OH)2 v}, \qquad "
-            r"\ce{CO2 + C <=>[\text{t°}] 2CO}"
-        )
-        self._insert_block_latex_template(template, cursor_pos_offset=-3)
+        self._insert_latex_package("mhchem")
 
     def insert_latex_package_mhchem_redox(self) -> None:
         """Вставляет примеры redox реакций (окислительно-восстановительные)."""
-        template = (
-            r"\ce{Zn ->[H+] Zn^{2+} + 2e-}"
-            "\n"
-            "\n"
-            r"\ce{2Ag+ + 2e- -> 2Ag}"
-            "\n"
-            "\n"
-            r"\ce{Zn + 2Ag+ -> Zn^{2+} + 2Ag}"
-        )
-        self._insert_block_latex_template(template, cursor_pos_offset=-3)
+        self._insert_latex_package("mhchem_redox")
 
     def insert_latex_package_mhchem_organic(self) -> None:
         """Вставляет примеры органических реакций."""
-        template = (
-            r"\ce{CH4 + 2O2 -> CO2 + 2H2O}"
-            "\n"
-            "\n"
-            r"\ce{C2H5OH + 3O2 -> 2CO2 + 3H2O}"
-            "\n"
-            "\n"
-            r"\ce{CH3COOH + CH3OH ->[\text{H+}] CH3COOCH3 + H2O}"
-        )
-        self._insert_block_latex_template(template, cursor_pos_offset=-3)
+        self._insert_latex_package("mhchem_organic")
 
     def insert_latex_package_mhchem_ions(self) -> None:
         """Вставляет примеры ионных уравнений."""
-        template = (
-            r"\ce{NaCl ->[H2O] Na+ + Cl-}"
-            "\n"
-            "\n"
-            r"\ce{CaCl2 ->[H2O] Ca^{2+} + 2Cl-}"
-            "\n"
-            "\n"
-            r"\ce{Al2(SO4)3 ->[H2O] 2Al^{3+} + 3SO4^{2-}}"
-        )
-        self._insert_block_latex_template(template, cursor_pos_offset=-3)
+        self._insert_latex_package("mhchem_ions")
 
     def insert_latex_package_bbox(self) -> None:
         """Вставляет пример bbox пакета (CSS-styled boxes)."""
-        template = r"\bbox[8px, border: 2px solid #dc2626; background: #fef2f2]{E = mc^2}"
-        self._insert_block_latex_template(template, cursor_pos_offset=-2)
+        self._insert_latex_package("bbox")
 
     def insert_latex_package_mathtools(self) -> None:
         """Вставляет пример mathtools пакета (xrightarrow, colon, matrices)."""
-        template = (
-            r"f(x) \colon x^2 + 1 \xrightarrow[\text{as } x \to 0]{\text{tends to}} 1, "
-            r"\qquad"
-            "\n"
-            r"\begin{pmatrix}[r]"
-            "\n"
-            r"  -1 & 2 \\"
-            "\n"
-            r"   3 & -4"
-            "\n"
-            r"\end{pmatrix}"
-        )
-        self._insert_block_latex_template(template, cursor_pos_offset=-4)
+        self._insert_latex_package("mathtools")
 
     def insert_latex_package_upgreek_boldsymbol(self) -> None:
         """Вставляет пример upgreek и boldsymbol пакетов (типографика)."""
-        template = (
-            r"S = \qquad \boldsymbol{\nabla} \times \boldsymbol{E} = "
-            r"-\frac{\partial \boldsymbol{B}}{\partial t}"
-        )
-        self._insert_block_latex_template(template, cursor_pos_offset=-2)
+        self._insert_latex_package("upgreek_boldsymbol")
 
     def insert_latex_package_enclose(self) -> None:
         """Вставляет пример enclose пакета (geometric outlines)."""
-        template = (
-            r'\enclose{circle}[mathcolor="blue"]{x^2} + '
-            r'\enclose{roundedbox}[mathbackground="#e0f2fe"]{2x + 1} = '
-            r"\enclose{updiagonalstrike}{0}"
-        )
-        self._insert_block_latex_template(template, cursor_pos_offset=-2)
+        self._insert_latex_package("enclose")
 
     # ─── Ссылки и изображения ───────────────────────────────────────────
 

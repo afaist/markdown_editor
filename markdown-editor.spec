@@ -85,6 +85,12 @@ if locales_dir.is_dir():
     for qm in locales_dir.glob("*.qm"):
         datas.append((str(qm), "locales"))
 
+# Include editor help JSON resources
+resources_dir = Path("markdown_editor_pkg/resources")
+if resources_dir.is_dir():
+    for json_file in resources_dir.glob("*.json"):
+        datas.append((str(json_file), "resources"))
+
 # Include runtime hooks
 runtime_hooks = [
     str(Path("runtime_hook_gio.py")),
