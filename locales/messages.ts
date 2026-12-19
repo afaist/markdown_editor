@@ -358,14 +358,14 @@
     <message>
         <location filename="../markdown_editor_pkg/editor_components.py" line="457"/>
         <location filename="../markdown_editor_pkg/editor_components.py" line="651"/>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="303"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="345"/>
         <source>Export to PDF</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_components.py" line="458"/>
         <location filename="../markdown_editor_pkg/editor_components.py" line="650"/>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="271"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="313"/>
         <source>Export to HTML</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1060,14 +1060,14 @@ Development assisted by &lt;a href=&quot;{}&quot;&gt;GigaCode&lt;/a&gt;</source>
     </message>
     <message>
         <location filename="../markdown_editor_pkg/editor_components.py" line="914"/>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="134"/>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="156"/>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="292"/>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="321"/>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="333"/>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="343"/>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="386"/>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="394"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="148"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="186"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="334"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="363"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="375"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="385"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="428"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="436"/>
         <location filename="../markdown_editor_pkg/markdown_validator.py" line="108"/>
         <location filename="../markdown_editor_pkg/markdown_validator.py" line="148"/>
         <source>Error</source>
@@ -1227,107 +1227,122 @@ Development assisted by &lt;a href=&quot;{}&quot;&gt;GigaCode&lt;/a&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="123"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="137"/>
         <source>Open File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="125"/>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="170"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="139"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="212"/>
         <source>Markdown files (*.md);;Text files (*.txt);;All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="134"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="148"/>
         <source>Failed to open file:
 {path}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="151"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="157"/>
+        <source>Set default directory?</source>
+        <translation>Установить каталог по умолчанию?</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="158"/>
+        <source>Make the folder of this file the default directory for opening files?</source>
+        <translation>Сделать папку с этим файлом папкой по умолчанию для открытия файлов?</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="164"/>
+        <source>Default directory set: {path}</source>
+        <translation>Каталог по умолчанию установлен: {path}</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="181"/>
         <source>File saved: {path}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="157"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="187"/>
         <source>Failed to save file:
 {path}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="168"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="210"/>
         <source>Save As</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="187"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="229"/>
         <source>Save?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="188"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="230"/>
         <source>Save the current file?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="206"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="248"/>
         <source>New file created</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="271"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="313"/>
         <source>HTML files (*.html);;All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="287"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="329"/>
         <source>HTML export completed: {path}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="292"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="334"/>
         <source>Failed to export to HTML:
 {path}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="305"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="347"/>
         <source>PDF files (*.pdf);;All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="313"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="355"/>
         <source>Exporting to PDF... Generating PDF</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="321"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="363"/>
         <source>Failed to load HTML for export.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="333"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="375"/>
         <source>Preview page not initialized.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="343"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="385"/>
         <source>Failed to start PDF export:
 {e}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="383"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="425"/>
         <source>PDF export completed: {path}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="386"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="428"/>
         <source>Failed to write PDF file: {e}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../markdown_editor_pkg/file_operations.py" line="394"/>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="436"/>
         <source>Print error: {e}</source>
         <translation type="unfinished"></translation>
     </message>

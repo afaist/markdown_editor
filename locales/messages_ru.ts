@@ -1502,5 +1502,21 @@ LaTeX and Markdown support.</source>
         <source>Ionic equations</source>
         <translation>Ионные уравнения</translation>
     </message>
+    <!-- file_operations.py — default directory -->
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="157"/>
+        <source>Set default directory?</source>
+        <translation>Установить каталог по умолчанию?</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="158"/>
+        <source>Make the folder of this file the default directory for opening files?</source>
+        <translation>Сделать папку с этим файлом папкой по умолчанию для открытия файлов?</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="164"/>
+        <source>Default directory set: {path}</source>
+        <translation>Каталог по умолчанию установлен: {path}</translation>
+    </message>
 </context>
 </TS>
