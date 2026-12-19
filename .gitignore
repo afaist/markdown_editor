@@ -46,6 +46,9 @@ project/
 temp/
 tmp/
 *.tmp
+*.png
+!logo.png
+!icon.png
 
 # Project-specific
 .markdown_editor_session.json
