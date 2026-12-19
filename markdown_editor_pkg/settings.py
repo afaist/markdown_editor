@@ -32,6 +32,7 @@ DEFAULTS: dict[str, Any] = {
     "editor_font": "Consolas",
     "editor_font_size": 11,
     "last_file": "",
+    "default_directory": "",
     "window_width": 1400,
     "window_height": 800,
     "disable_gpu": False,

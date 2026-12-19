@@ -116,12 +116,26 @@ class FileIO:
         """Открыть Markdown-файл через диалог выбора файла.
 
         Показывает QFileDialog, читает содержимое, обновляет редактор,
-        статус и предпросмотр.
+        статус и предпросмотр. Если каталог по умолчанию не задан,
+        использует последний открытый каталог. После успешного открытия
+        предлагает сделать текущую папку папкой по умолчанию.
         """
+        from markdown_editor_pkg.settings import Settings
+
+        settings = Settings()
+        default_dir = settings.get("default_directory", "")
+        if not default_dir or not os.path.isdir(default_dir):
+            # Fallback: используем последний открытый файл
+            last_file = settings.get("last_file", "")
+            if last_file:
+                default_dir = os.path.dirname(os.path.abspath(last_file))
+            else:
+                default_dir = ""
+
         filepath, _ = QFileDialog.getOpenFileName(
             self._editor,
             tr("Open File"),
-            "",
+            default_dir,
             tr("Markdown files (*.md);;Text files (*.txt);;All files (*)"),
         )
         if not filepath:
@@ -132,6 +146,22 @@ class FileIO:
         except Exception:
             logger.exception("Failed to open file: %s", filepath)
             self._error_msg(tr("Error"), tr("Failed to open file:\n{path}").format(path=filepath))
+            return
+
+        # Предложить сделать папку с файлом папкой по умолчанию
+        file_dir = os.path.dirname(os.path.abspath(filepath))
+        current_default = settings.get("default_directory", "")
+        if current_default != file_dir:
+            result = QMessageBox.question(
+                self._editor,
+                tr("Set default directory?"),
+                tr("Make the folder of this file the default directory for opening files?"),
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if result == QMessageBox.StandardButton.Yes:
+                settings.set("default_directory", file_dir)
+                self._status_msg(tr("Default directory set: {path}").format(path=file_dir))
 
     def save_file(self) -> None:
         """Сохранить текущий файл в _state.current_file.
@@ -162,11 +192,23 @@ class FileIO:
 
         Устанавливает новый путь в _state.current_file и вызывает save_file().
         Автоматически добавляет расширение .md, если оно не указано.
+        Использует default_directory из настроек или текущую папку открытого файла.
         """
+        from markdown_editor_pkg.settings import Settings
+
+        settings = Settings()
+        default_dir = settings.get("default_directory", "")
+        if not default_dir or not os.path.isdir(default_dir):
+            # Fallback: используем текущий открытый файл или его папку
+            if self._state.current_file:
+                default_dir = os.path.dirname(os.path.abspath(self._state.current_file))
+            else:
+                default_dir = ""
+
         filepath, _ = QFileDialog.getSaveFileName(
             self._editor,
             tr("Save As"),
-            "",
+            default_dir,
             tr("Markdown files (*.md);;Text files (*.txt);;All files (*)"),
         )
         if filepath:
