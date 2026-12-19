@@ -219,10 +219,10 @@ class MarkdownMenuBuilder:
             (tr("color (textcolor, fcolorbox)"), "insert_latex_package_color"),
             (tr("cancel (cancel, bcancel)"), "insert_latex_package_cancel"),
             (tr("physics (dv, grad, div, curl)"), "insert_latex_package_physics"),
-            (tr("bbox (CSS-блоки)"), "insert_latex_package_bbox"),
+            (tr("bbox (CSS-styled boxes)"), "insert_latex_package_bbox"),
             (tr("mathtools (xrightarrow, colon)"), "insert_latex_package_mathtools"),
-            (tr("upgreek / boldsymbol (типографика)"), "insert_latex_package_upgreek_boldsymbol"),
-            (tr("enclose (геометрические контуры)"), "insert_latex_package_enclose"),
+            (tr("upgreek / boldsymbol (typography)"), "insert_latex_package_upgreek_boldsymbol"),
+            (tr("enclose (geometric outlines)"), "insert_latex_package_enclose"),
         ]:
             action = QAction(label, parent)
             action.triggered.connect(
@@ -231,13 +231,13 @@ class MarkdownMenuBuilder:
             packages_menu.addAction(action)
 
         # ─── mhchem sub-submenu ─────────────────────────────────────────
-        mhchem_menu = packages_menu.addMenu(tr("mhchem (химические формулы)"))
+        mhchem_menu = packages_menu.addMenu(tr("mhchem (chemical formulas)"))
         if mhchem_menu is not None:
             for label, method in [
-                (tr("Основные реакции"), "insert_latex_package_mhchem"),
-                (tr("Окислительно-восстановительные"), "insert_latex_package_mhchem_redox"),
-                (tr("Органические реакции"), "insert_latex_package_mhchem_organic"),
-                (tr("Ионные уравнения"), "insert_latex_package_mhchem_ions"),
+                (tr("Basic reactions"), "insert_latex_package_mhchem"),
+                (tr("Redox reactions"), "insert_latex_package_mhchem_redox"),
+                (tr("Organic reactions"), "insert_latex_package_mhchem_organic"),
+                (tr("Ionic equations"), "insert_latex_package_mhchem_ions"),
             ]:
                 action = QAction(label, parent)
                 action.triggered.connect(

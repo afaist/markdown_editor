@@ -65,6 +65,7 @@ class HelpHandler:
             editor: Ссылка на основной объект MarkdownEditorPyQt.
         """
         self.editor = editor
+        HelpHandler._load_help_data()
 
     @staticmethod
     def _load_json(key: str) -> Any:
@@ -180,7 +181,7 @@ class HelpHandler:
         scroll_content = QWidget()
         scroll_layout = QVBoxLayout(scroll_content)
 
-        shortcuts_data = self._help_data.get("shortcuts", {})
+        shortcuts_data = HelpHandler._help_data.get("shortcuts", {})
 
         for section_title, items in shortcuts_data.items():
             section_label = QLabel(tr(section_title))
@@ -227,7 +228,7 @@ class HelpHandler:
         scroll_content = QWidget()
         scroll_layout = QVBoxLayout(scroll_content)
 
-        markdown_help_data = self._help_data.get("markdown_help", {})
+        markdown_help_data = HelpHandler._help_data.get("markdown_help", {})
 
         for section_title, items in markdown_help_data.items():
             section_label = QLabel(tr(section_title))

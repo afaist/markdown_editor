@@ -1431,5 +1431,76 @@ LaTeX and Markdown support.</source>
         <source>Footnote [^1]</source>
         <translation>Сноска [^1]</translation>
     </message>
+    <!-- editor_markdown_menu.py — LaTeX Packages -->
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="213"/>
+        <source>Packages</source>
+        <translation>Пакеты</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="218"/>
+        <source>ams (align, boxed)</source>
+        <translation>ams (align, boxed)</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="219"/>
+        <source>color (textcolor, fcolorbox)</source>
+        <translation>color (textcolor, fcolorbox)</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="220"/>
+        <source>cancel (cancel, bcancel)</source>
+        <translation>cancel (cancel, bcancel)</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="221"/>
+        <source>physics (dv, grad, div, curl)</source>
+        <translation>physics (dv, grad, div, curl)</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="222"/>
+        <source>bbox (CSS-styled boxes)</source>
+        <translation>bbox (CSS-блоки)</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="223"/>
+        <source>mathtools (xrightarrow, colon)</source>
+        <translation>mathtools (xrightarrow, colon)</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="224"/>
+        <source>upgreek / boldsymbol (typography)</source>
+        <translation>upgreek / boldsymbol (типографика)</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="225"/>
+        <source>enclose (geometric outlines)</source>
+        <translation>enclose (геометрические контуры)</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="234"/>
+        <source>mhchem (chemical formulas)</source>
+        <translation>mhchem (химические формулы)</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="237"/>
+        <source>Basic reactions</source>
+        <translation>Основные реакции</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="238"/>
+        <source>Redox reactions</source>
+        <translation>Окислительно-восстановительные</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="239"/>
+        <source>Organic reactions</source>
+        <translation>Органические реакции</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="240"/>
+        <source>Ionic equations</source>
+        <translation>Ионные уравнения</translation>
+    </message>
 </context>
 </TS>
