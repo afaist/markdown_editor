@@ -143,9 +143,7 @@ class ThemesManager:
         Returns:
             QSS-строка для текущей темы редактора.
         """
-        return self._editor_themes.get(
-            self.editor_theme, self._editor_themes.get("light", "")
-        )
+        return self._editor_themes.get(self.editor_theme, self._editor_themes.get("light", ""))
 
     def toggle_editor_theme(self) -> str:
         """Переключить тему редактора. Возвращает новое имя темы."""
