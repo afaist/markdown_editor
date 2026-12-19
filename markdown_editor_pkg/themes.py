@@ -54,9 +54,18 @@ class ThemesManager:
         """Инициализация менеджера тем с настройками по умолчанию."""
         self.theme_name = "light"
         self.editor_theme = "light"
+        # Кэшируем темы — загружаются один раз при инициализации
+        self._preview_themes: dict[str, str] = {}
+        self._editor_themes: dict[str, str] = {}
+        self._load_themes_once()
         # Шрифт и размер шрифта по умолчанию
         self._font_family = "Consolas"
         self._font_size = 11
+
+    def _load_themes_once(self) -> None:
+        """Загрузить все темы один раз при старте."""
+        self._preview_themes = load_preview_themes()
+        self._editor_themes = load_editor_themes()
 
     # ─── Персистентность ──────────────────────────────────────────────
 
@@ -92,11 +101,10 @@ class ThemesManager:
         Returns:
             CSS-строка для текущей темы (light/dark/contrast).
         """
-        themes = self._get_themes_css()
-        if self.theme_name in themes:
-            return themes[self.theme_name]
+        if self.theme_name in self._preview_themes:
+            return self._preview_themes[self.theme_name]
         # Fallback to light, or empty string if light is also missing
-        return themes.get("light", "")
+        return self._preview_themes.get("light", "")
 
     def toggle_preview_theme(self) -> str:
         """Переключить тему предпросмотра. Возвращает новое имя темы."""
@@ -135,8 +143,9 @@ class ThemesManager:
         Returns:
             QSS-строка для текущей темы редактора.
         """
-        base = self._get_editor_styles().get(self.editor_theme, self._get_editor_styles()["light"])
-        return base
+        return self._editor_themes.get(
+            self.editor_theme, self._editor_themes.get("light", "")
+        )
 
     def toggle_editor_theme(self) -> str:
         """Переключить тему редактора. Возвращает новое имя темы."""
@@ -164,10 +173,10 @@ class ThemesManager:
             text_edit: Виджет QTextEdit/QPlainTextEdit для применения стиля.
             persist: Сохранять ли тему в Settings (по True).
         """
-        if theme_name in self._get_editor_styles():
+        if theme_name in self._editor_themes:
             self.editor_theme = theme_name
             if text_edit is not None:
-                text_edit.setStyleSheet(self._get_editor_styles()[theme_name])
+                text_edit.setStyleSheet(self._editor_themes[theme_name])
             if persist:
                 self._persist_editor_theme()
 

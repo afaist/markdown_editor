@@ -140,7 +140,7 @@ class LaTeXProcessor:
         # Затем встроенные $...$
         result = re.sub(r"(?<!\$)\$(.+?)\$(?!\$)", store_inline, result)
 
-        logger.info(
+        logger.debug(
             "LaTeXProcessor.process: extracted %d display and %d inline formulas",
             len(self.display_math_cache),
             len(self.inline_math_cache),

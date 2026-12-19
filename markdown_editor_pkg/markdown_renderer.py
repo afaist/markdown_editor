@@ -208,7 +208,7 @@ class MarkdownRenderer:
         # Встраиваем Prism.js
         full_html = self.prism_processor.inject_prism(full_html, theme_name, base_dir)
 
-        logger.info(
+        logger.debug(
             "MarkdownRenderer.render: generated %d bytes HTML (theme: %s)",
             len(full_html),
             theme_name,
