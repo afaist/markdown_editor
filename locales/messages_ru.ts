@@ -1390,5 +1390,46 @@ LaTeX and Markdown support.</source>
         <source>Log file: &lt;a href=&quot;{}&quot;&gt;{}&lt;/a&gt;</source>
         <translation>Файл журнала: &lt;a href=&quot;{}&quot;&gt;{}&lt;/a&gt;</translation>
     </message>
+    <!-- editor_markdown_menu.py — Extensions -->
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="304"/>
+        <source>Extensions</source>
+        <translation>Расширения</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="310"/>
+        <source>Highlight (==text==)</source>
+        <translation>Выделение (==текст==)</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="311"/>
+        <source>Abbreviation (*[ABC])</source>
+        <translation>Аббревиатура (*[ABC])</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="312"/>
+        <source>Attributes { .class }</source>
+        <translation>Атрибуты { .class }</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="313"/>
+        <source>Subscript (~text~)</source>
+        <translation>Подстрочный (~текст~)</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="314"/>
+        <source>Superscript (^text^)</source>
+        <translation>Надстрочный (^текст^)</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="315"/>
+        <source>Definition List</source>
+        <translation>Список определений</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_markdown_menu.py" line="316"/>
+        <source>Footnote [^1]</source>
+        <translation>Сноска [^1]</translation>
+    </message>
 </context>
 </TS>
