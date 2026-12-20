@@ -1604,5 +1604,15 @@ LaTeX and Markdown support.</source>
         <source>Close</source>
         <translation>Закрыть</translation>
     </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="887"/>
+        <source>GPU acceleration: disabled</source>
+        <translation>Ускорение GPU: отключено</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="887"/>
+        <source>GPU acceleration: enabled</source>
+        <translation>Ускорение GPU: включено</translation>
+    </message>
 </context>
 </TS>

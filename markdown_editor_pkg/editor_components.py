@@ -885,17 +885,17 @@ class MenuBuilder:
         _disable_gpu = bool(gpu_settings.get("disable_gpu", False))
 
         _gpu_action = QAction(
-            tr("Disable GPU acceleration") if _disable_gpu else tr("Enable GPU acceleration"),
+            tr("GPU acceleration: disabled") if _disable_gpu else tr("GPU acceleration: enabled"),
             parent,
         )
         _gpu_action.setCheckable(True)
-        _gpu_action.setChecked(_disable_gpu)
+        _gpu_action.setChecked(not _disable_gpu)
 
         def _toggle_gpu() -> None:
-            new_val = not _disable_gpu
-            gpu_settings.set("disable_gpu", new_val)
+            new_val = not _gpu_action.isChecked()
+            gpu_settings.set("disable_gpu", not new_val)
             _gpu_action.setText(
-                tr("Disable GPU acceleration") if new_val else tr("Enable GPU acceleration")
+                tr("GPU acceleration: disabled") if not new_val else tr("GPU acceleration: enabled")
             )
             _gpu_action.setChecked(new_val)
             parent._show_gpu_restart_notification()
