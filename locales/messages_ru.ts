@@ -1584,5 +1584,25 @@ LaTeX and Markdown support.</source>
         <source>Reset all settings...</source>
         <translation>Сбросить все настройки...</translation>
     </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="852"/>
+        <source>Open last file on start</source>
+        <translation>При запуске открывать последний файл</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="988"/>
+        <source>Settings</source>
+        <translation>Настройки</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="1023"/>
+        <source>Show settings...</source>
+        <translation>Показать настройки...</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="1028"/>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
 </context>
 </TS>

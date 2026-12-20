@@ -33,6 +33,7 @@ DEFAULTS: dict[str, Any] = {
     "editor_font_size": 11,
     "last_file": "",
     "default_directory": "",
+    "open_last_file_on_start": True,
     "window_width": 1400,
     "window_height": 800,
     "disable_gpu": False,

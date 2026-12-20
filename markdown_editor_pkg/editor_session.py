@@ -37,9 +37,15 @@ class SessionHandler:
         """Загрузить последнюю сессию: открыть последний файл, если он существует.
 
         Читает содержимое последнего файла, устанавливает текст в редактор,
-        обновляет статус и предпросмотр.
+        обновляет статус и предпросмотр. Открывает файл только если включена
+        настройка open_last_file_on_start.
         """
         settings = Settings()
+        open_last = bool(settings.get("open_last_file_on_start", True))
+        if not open_last:
+            logger.debug("Open last file on start is disabled, skipping")
+            return
+
         last_file = settings.get("last_file", "")
         if last_file and os.path.exists(last_file):
             self.editor.preview_timer.stop()

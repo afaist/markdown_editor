@@ -19,6 +19,7 @@ from PyQt6.QtWebEngineCore import QWebEnginePage
 from PyQt6.QtWebEngineWidgets import QWebEngineView
 from PyQt6.QtWidgets import (
     QComboBox,
+    QDialog,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -831,7 +832,7 @@ class MenuBuilder:
 
     def _build_options_menu(self, menubar: QMenuBar, parent: MarkdownEditorPyQt) -> None:
         """Создать меню Параметры."""
-        from markdown_editor_pkg.i18n import get_available_languages, load_language
+        from markdown_editor_pkg.i18n import get_available_languages
         from markdown_editor_pkg.settings import Settings
 
         options_menu = menubar.addMenu(tr("Options"))
@@ -850,8 +851,26 @@ class MenuBuilder:
             def _make_lang_callback(code: str) -> Callable[[], None]:
                 def _callback() -> None:
                     lang_settings.set("language", code)
-                    load_language(code)
-                    parent._show_restart_notification()
+
+                    # Сохраняем текущий файл перед перезапуском
+                    if parent._file_state.current_file:
+                        try:
+                            content = parent.editor.toPlainText()
+                            with open(parent._file_state.current_file, "w", encoding="utf-8") as f:
+                                f.write(content)
+                            parent._file_state.mark_saved(content)
+                            logger.info(
+                                "File saved before language restart: %s",
+                                parent._file_state.current_file,
+                            )
+                        except OSError:
+                            logger.exception("Failed to save file before restart")
+
+                    # Перезапускаем приложение
+                    import os
+                    import sys
+
+                    os.execv(sys.executable, [sys.executable, *sys.argv])
 
                 return _callback
 
@@ -900,6 +919,22 @@ class MenuBuilder:
         # Обновляем состояние при загрузке
         parent.spell_checker._spell_check_action = self._spell_check_action  # type: ignore[attr-defined]
 
+        # ── Open last file on start ────────────────────────────────────
+        open_last_settings = Settings()
+        _open_last_on_start = bool(open_last_settings.get("open_last_file_on_start", True))
+
+        _open_last_action = QAction(tr("Open last file on start"), parent)
+        _open_last_action.setCheckable(True)
+        _open_last_action.setChecked(_open_last_on_start)
+
+        def _toggle_open_last() -> None:
+            new_val = not _open_last_on_start
+            open_last_settings.set("open_last_file_on_start", new_val)
+            _open_last_action.setChecked(new_val)
+
+        _open_last_action.triggered.connect(_toggle_open_last)
+        options_menu.addAction(_open_last_action)
+
         options_menu.addSeparator()
 
         # ── Default directory ──────────────────────────────────────────
@@ -937,6 +972,53 @@ class MenuBuilder:
         _clear_action = QAction(tr("Clear"), parent)
         _clear_action.triggered.connect(_clear_default_directory)
         default_dir_menu.addAction(_clear_action)
+
+        # ── Show settings ──────────────────────────────────────────────
+        def _show_settings_dialog() -> None:
+            from PyQt6.QtWidgets import QScrollArea, QVBoxLayout, QWidget
+
+            settings = Settings()
+            all_settings = settings.get_all()
+
+            dialog = QDialog(parent)
+            dialog.setWindowTitle(tr("Settings"))
+            dialog.setMinimumSize(500, 400)
+
+            layout = QVBoxLayout(dialog)
+
+            scroll = QScrollArea()
+            scroll.setWidgetResizable(True)
+            scroll_content = QWidget()
+            scroll_layout = QVBoxLayout(scroll_content)
+
+            for key, value in sorted(all_settings.items()):
+                row = QWidget()
+                row_layout = QHBoxLayout(row)
+                row_layout.setContentsMargins(0, 2, 0, 2)
+
+                label = QLabel(f"<b>{key}</b>")
+                value_label = QLabel(str(value))
+                value_label.setWordWrap(True)
+
+                row_layout.addWidget(label)
+                row_layout.addStretch()
+                row_layout.addWidget(value_label)
+
+                scroll_layout.addWidget(row)
+
+            scroll_layout.addStretch()
+            scroll.setWidget(scroll_content)
+            layout.addWidget(scroll)
+
+            close_button = QPushButton(tr("Close"))
+            close_button.clicked.connect(dialog.accept)
+            layout.addWidget(close_button)
+
+            dialog.exec()
+
+        _show_settings_action = QAction(tr("Show settings..."), parent)
+        _show_settings_action.triggered.connect(_show_settings_dialog)
+        options_menu.addAction(_show_settings_action)
 
         options_menu.addSeparator()
 
