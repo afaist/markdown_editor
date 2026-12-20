@@ -1614,5 +1614,17 @@ LaTeX and Markdown support.</source>
         <source>GPU acceleration: enabled</source>
         <translation>Ускорение GPU: включено</translation>
     </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="1064"/>
+        <location filename="../markdown_editor_pkg/editor_help.py" line="174"/>
+        <source>Keyboard Shortcuts</source>
+        <translation>Горячие клавиши</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="1065"/>
+        <location filename="../markdown_editor_pkg/editor_help.py" line="215"/>
+        <source>Markdown Help</source>
+        <translation>Справка по Markdown</translation>
+    </message>
 </context>
 </TS>
