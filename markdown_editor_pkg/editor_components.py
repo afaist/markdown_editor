@@ -891,13 +891,11 @@ class MenuBuilder:
         _gpu_action.setCheckable(True)
         _gpu_action.setChecked(not _disable_gpu)
 
-        def _toggle_gpu() -> None:
-            new_val = not _gpu_action.isChecked()
-            gpu_settings.set("disable_gpu", not new_val)
+        def _toggle_gpu(checked: bool) -> None:
+            gpu_settings.set("disable_gpu", not checked)
             _gpu_action.setText(
-                tr("GPU acceleration: disabled") if not new_val else tr("GPU acceleration: enabled")
+                tr("GPU acceleration: disabled") if not checked else tr("GPU acceleration: enabled")
             )
-            _gpu_action.setChecked(new_val)
             parent._show_gpu_restart_notification()
 
         _gpu_action.triggered.connect(_toggle_gpu)
