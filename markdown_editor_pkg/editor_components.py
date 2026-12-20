@@ -8,6 +8,7 @@ Contains:
 
 from __future__ import annotations
 
+import os
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
@@ -607,6 +608,7 @@ class MenuBuilder:
         self._build_file_menu(menubar, parent)
         self._build_edit_menu(menubar, parent)
         self._build_view_menu(menubar, parent)
+        self._build_options_menu(menubar, parent)
         # Markdown menu must be before Help (Help is always last)
         self._editor.markdown_menu_builder.build()
         self._build_help_menu(menubar, parent)
@@ -709,20 +711,6 @@ class MenuBuilder:
         )
         edit_menu.addSeparator()
 
-        # Spell check toggle
-        self._spell_check_action = QAction(tr("Spell Check"), parent)
-        self._spell_check_action.setCheckable(True)
-        self._spell_check_action.setChecked(parent.spell_checker.is_enabled)  # type: ignore[attr-defined]
-        self._spell_check_action.triggered.connect(
-            lambda checked: (
-                parent.spell_checker.enable() if checked else parent.spell_checker.disable()  # type: ignore[attr-defined]
-            )
-        )
-        edit_menu.addAction(self._spell_check_action)
-
-        # Обновляем состояние при загрузке
-        parent.spell_checker._spell_check_action = self._spell_check_action  # type: ignore[attr-defined]
-
     def _build_view_menu(self, menubar: QMenuBar, parent: MarkdownEditorPyQt) -> None:
         """Создать меню Вид."""
         view_menu = menubar.addMenu(tr("View"))
@@ -824,12 +812,17 @@ class MenuBuilder:
         )
         view_menu.addSeparator()
 
-        # Language selector
+    def _build_options_menu(self, menubar: QMenuBar, parent: MarkdownEditorPyQt) -> None:
+        """Создать меню Параметры."""
         from markdown_editor_pkg.i18n import get_available_languages, load_language
         from markdown_editor_pkg.settings import Settings
 
+        options_menu = menubar.addMenu(tr("Options"))
+        assert options_menu is not None
+
+        # ── Language selector ──────────────────────────────────────────
         lang_settings = Settings()
-        lang_menu = view_menu.addMenu(tr("Language"))
+        lang_menu = options_menu.addMenu(tr("Language"))
         for lang in get_available_languages():
             lang_action = QAction(lang["name"], parent)
             lang_action.setCheckable(True)
@@ -849,8 +842,9 @@ class MenuBuilder:
             assert lang_menu is not None
             lang_menu.addAction(lang_action)
 
+        options_menu.addSeparator()
+
         # ── GPU acceleration toggle ────────────────────────────────────
-        view_menu.addSeparator()
         gpu_settings = Settings()
         _disable_gpu = bool(gpu_settings.get("disable_gpu", False))
 
@@ -871,7 +865,61 @@ class MenuBuilder:
             parent._show_gpu_restart_notification()
 
         _gpu_action.triggered.connect(_toggle_gpu)
-        view_menu.addAction(_gpu_action)
+        options_menu.addAction(_gpu_action)
+
+        options_menu.addSeparator()
+
+        # ── Spell check toggle ─────────────────────────────────────────
+        self._spell_check_action = QAction(tr("Spell Check"), parent)
+        self._spell_check_action.setCheckable(True)
+        self._spell_check_action.setChecked(parent.spell_checker.is_enabled)  # type: ignore[attr-defined]
+        self._spell_check_action.triggered.connect(
+            lambda checked: (
+                parent.spell_checker.enable() if checked else parent.spell_checker.disable()  # type: ignore[attr-defined]
+            )
+        )
+        options_menu.addAction(self._spell_check_action)
+
+        # Обновляем состояние при загрузке
+        parent.spell_checker._spell_check_action = self._spell_check_action  # type: ignore[attr-defined]
+
+        options_menu.addSeparator()
+
+        # ── Default directory ──────────────────────────────────────────
+        default_dir_menu = options_menu.addMenu(tr("Default directory"))
+        assert default_dir_menu is not None
+
+        def _change_default_directory() -> None:
+            from PyQt6.QtWidgets import QFileDialog
+
+            current = lang_settings.get("default_directory", "")
+            if not current or not os.path.isdir(current):
+                current = ""
+
+            directory = QFileDialog.getExistingDirectory(
+                parent,
+                tr("Select default directory"),
+                current,
+            )
+            if directory:
+                lang_settings.set("default_directory", directory)
+                if parent._statusbar_ref is not None:
+                    parent._statusbar_ref.showMessage(
+                        tr("Default directory set: {path}").format(path=directory)
+                    )
+
+        def _clear_default_directory() -> None:
+            lang_settings.set("default_directory", "")
+            if parent._statusbar_ref is not None:
+                parent._statusbar_ref.showMessage(tr("Default directory cleared"))
+
+        _change_action = QAction(tr("Change..."), parent)
+        _change_action.triggered.connect(_change_default_directory)
+        default_dir_menu.addAction(_change_action)
+
+        _clear_action = QAction(tr("Clear"), parent)
+        _clear_action.triggered.connect(_clear_default_directory)
+        default_dir_menu.addAction(_clear_action)
 
     def _build_help_menu(self, menubar: QMenuBar, parent: MarkdownEditorPyQt) -> None:
         """Создать меню Справка."""

@@ -1518,5 +1518,56 @@ LaTeX and Markdown support.</source>
         <source>Default directory set: {path}</source>
         <translation>Каталог по умолчанию установлен: {path}</translation>
     </message>
+    <!-- editor_components.py — Options menu -->
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="820"/>
+        <source>Options</source>
+        <translation>Параметры</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="873"/>
+        <source>Spell Check</source>
+        <translation>Проверка орфографии</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="716"/>
+        <source>View</source>
+        <translation>Вид</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="719"/>
+        <source>Refresh Preview</source>
+        <translation>Обновить предпросмотр</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="723"/>
+        <source>Show Line Numbers</source>
+        <translation>Показывать номера строк</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="835"/>
+        <source>Default directory</source>
+        <translation>Рабочий каталог</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="873"/>
+        <source>Select default directory</source>
+        <translation>Выбрать рабочий каталог</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="912"/>
+        <source>Default directory cleared</source>
+        <translation>Рабочий каталог очищен</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="914"/>
+        <source>Change...</source>
+        <translation>Изменить...</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="918"/>
+        <source>Clear</source>
+        <translation>Очистить</translation>
+    </message>
 </context>
 </TS>
