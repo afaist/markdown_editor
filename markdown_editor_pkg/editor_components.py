@@ -8,6 +8,7 @@ Contains:
 
 from __future__ import annotations
 
+import logging
 import os
 from collections.abc import Callable
 from typing import TYPE_CHECKING
@@ -25,6 +26,7 @@ from PyQt6.QtWidgets import (
     QMainWindow,
     QMenu,
     QMenuBar,
+    QMessageBox,
     QPushButton,
     QSplitter,
     QStatusBar,
@@ -36,6 +38,8 @@ from PyQt6.QtWidgets import (
 
 from markdown_editor_pkg.editor_keypress import MarkdownTextEdit
 from markdown_editor_pkg.i18n import tr
+
+logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     from markdown_editor_pkg.editor import MarkdownEditorPyQt
@@ -711,6 +715,19 @@ class MenuBuilder:
         )
         edit_menu.addSeparator()
 
+        # Fix submenu
+        fix_menu = edit_menu.addMenu(tr("Fix"))
+        assert fix_menu is not None
+        fix_all_action = QAction(tr("Fix All"), parent)
+        fix_all_action.setShortcut(QKeySequence("Ctrl+Shift+F"))
+        fix_all_action.triggered.connect(parent.event_handler.fix_all)  # type: ignore[attr-defined]
+        fix_menu.addAction(fix_all_action)
+
+        fix_ws_action = QAction(tr("Remove Trailing Whitespace"), parent)
+        fix_ws_action.setShortcut(QKeySequence("Ctrl+Shift+K"))
+        fix_ws_action.triggered.connect(parent.event_handler.fix_trailing_whitespace)  # type: ignore[attr-defined]
+        fix_menu.addAction(fix_ws_action)
+
     def _build_view_menu(self, menubar: QMenuBar, parent: MarkdownEditorPyQt) -> None:
         """Создать меню Вид."""
         view_menu = menubar.addMenu(tr("View"))
@@ -920,6 +937,41 @@ class MenuBuilder:
         _clear_action = QAction(tr("Clear"), parent)
         _clear_action.triggered.connect(_clear_default_directory)
         default_dir_menu.addAction(_clear_action)
+
+        options_menu.addSeparator()
+
+        # ── Reset all settings ─────────────────────────────────────────
+        def _reset_all_settings() -> None:
+            result = QMessageBox.question(
+                parent,
+                tr("Reset settings"),
+                tr("Are you sure you want to reset all settings? The application will restart."),
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if result == QMessageBox.StandardButton.Yes:
+                from pathlib import Path
+
+                config_path = Path.home() / ".markdown_editor_config.json"
+
+                try:
+                    if config_path.exists():
+                        config_path.unlink()
+                        logger.info("Config file deleted: %s", config_path)
+                    else:
+                        logger.info("Config file not found: %s", config_path)
+                except OSError:
+                    logger.exception("Failed to delete config file: %s", config_path)
+
+                # Replace current process with a new one (clears all in-memory state)
+                import os
+                import sys
+
+                os.execv(sys.executable, [sys.executable, *sys.argv])
+
+        _reset_action = QAction(tr("Reset all settings..."), parent)
+        _reset_action.triggered.connect(_reset_all_settings)
+        options_menu.addAction(_reset_action)
 
     def _build_help_menu(self, menubar: QMenuBar, parent: MarkdownEditorPyQt) -> None:
         """Создать меню Справка."""

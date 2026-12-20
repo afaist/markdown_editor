@@ -1569,5 +1569,20 @@ LaTeX and Markdown support.</source>
         <source>Clear</source>
         <translation>Очистить</translation>
     </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="943"/>
+        <source>Reset settings</source>
+        <translation>Сброс настроек</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="944"/>
+        <source>Are you sure you want to reset all settings? The application will restart.</source>
+        <translation>Вы уверены, что хотите сбросить все настройки? Приложение будет перезапущено.</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="952"/>
+        <source>Reset all settings...</source>
+        <translation>Сбросить все настройки...</translation>
+    </message>
 </context>
 </TS>
