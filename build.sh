@@ -84,10 +84,39 @@ build() {
     log_success "Сборка завершена!"
     log_info "Артефакты в: dist/"
 
-    # Показываем размер
+    # Упаковка браузеров Playwright (для PDF-экспорта)
     if [ "$mode" = "onedir" ]; then
+        local dist_dir="dist/markdown-editor"
+        local playwright_cache="${HOME}/.cache/ms-playwright"
+        local bundled_browsers="$dist_dir/playwright-browsers"
+
+        if [ -d "$playwright_cache" ]; then
+            mkdir -p "$bundled_browsers"
+            for browser_dir in "$playwright_cache"/chromium* "$playwright_cache"/firefox* "$playwright_cache"/webkit*; do
+                if [ -d "$browser_dir" ]; then
+                    cp -r "$browser_dir" "$bundled_browsers/"
+                    log_info "  Браузер упакован: $(basename "$browser_dir")"
+                fi
+            done
+        fi
+
+        # Создаём обёртку с PLAYWRIGHT_BROWSERS_PATH
+        local orig_bin="$dist_dir/markdown-editor"
+        if [ -f "$orig_bin" ]; then
+            mv "$orig_bin" "${orig_bin}.bin"
+            cat > "$orig_bin" << WRAPPER
+#!/bin/bash
+_SCRIPT_DIR="\$(cd "\$(dirname "\$(readlink -f "\$0")")" && pwd)"
+export PLAYWRIGHT_BROWSERS_PATH="\${_SCRIPT_DIR}/playwright-browsers"
+exec "\${_SCRIPT_DIR}/markdown-editor.bin" "\$@"
+WRAPPER
+            chmod +x "$orig_bin"
+            log_info "Обёртка создана"
+        fi
+
+        # Показываем размер
         local size
-        size=$(du -sh "dist/markdown-editor" 2>/dev/null | cut -f1)
+        size=$(du -sh "$dist_dir" 2>/dev/null | cut -f1)
         log_info "Размер сборки: $size"
     fi
 }

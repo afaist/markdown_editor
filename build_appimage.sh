@@ -103,10 +103,37 @@ except Exception:
     # Копируем собранные файлы
     cp -r dist/${app_name}/* "$appimage_dir/${app_name}.appdir/usr/bin/"
 
-    # Создаём обёртку для предотвращения конфликтов системных GIO-модулей
-    # AppImage собран на Ubuntu 24.04 (glib 2.80), запускается на системах
-    # с glib 2.74 — системный libgvfsdbus.so ищет символы, которых нет.
-    # GIO_USE_VFS=local + GIO_EXTRA_MODULES="" предотвращают загрузку GIO-модулей.
+    # ─── Упаковка браузеров Playwright ────────────────────────────────────
+    log_info "Упаковка браузеров Playwright..."
+
+    local playwright_cache="${HOME}/.cache/ms-playwright"
+    local bundled_browsers="$appimage_dir/${app_name}.appdir/usr/share/playwright-browsers"
+
+    if [ -d "$playwright_cache" ]; then
+        mkdir -p "$bundled_browsers"
+        # Копируем все установленные браузеры (chromium, firefox, webkit)
+        for browser_dir in "$playwright_cache"/chromium* "$playwright_cache"/firefox* "$playwright_cache"/webkit*; do
+            if [ -d "$browser_dir" ]; then
+                local bname
+                bname=$(basename "$browser_dir")
+                cp -r "$browser_dir" "$bundled_browsers/"
+                log_info "  Браузер упакован: $bname"
+            fi
+        done
+
+        # Проверяем, что хотя бы один браузер упакован
+        if [ -d "$bundled_browsers" ] && [ "$(ls -A "$bundled_browsers" 2>/dev/null)" ]; then
+            log_success "Браузеры Playwright упакованы"
+        else
+            log_warn "Браузеры Playwright не найдены в $playwright_cache"
+            log_warn "PDF-экспорт может не работать. Установите: playwright install"
+        fi
+    else
+        log_warn "Кэш Playwright не найден: $playwright_cache"
+        log_warn "PDF-экспорт может не работать. Установите: playwright install"
+    fi
+
+    # ─── Создание обёртки ────────────────────────────────────────────────
     local orig_bin="$appimage_dir/${app_name}.appdir/usr/bin/${app_name}"
     if [ -f "$orig_bin" ]; then
         mv "$orig_bin" "${orig_bin}.bin"
@@ -120,9 +147,11 @@ export QT_QPA_PLATFORM=xcb
 # QTWEBENGINE_RESOURCES_PATH — icudtl.dat, qtwebengine_resources.pak
 # QTWEBENGINE_LOCALES_PATH   — qtwebengine_locales/ (директория с en-US.pak)
 # Структура: usr/lib/qt6/resources/ и usr/lib/qt6/translations/qtwebengine_locales/
+# PLAYWRIGHT_BROWSERS_PATH — путь к упакованным браузерам для PDF-экспорта
 _SCRIPT_DIR="\$(cd "\$(dirname "\$(readlink -f "\$0")")" && pwd)"
 export QTWEBENGINE_RESOURCES_PATH="\${_SCRIPT_DIR}/../lib/qt6/resources"
 export QTWEBENGINE_LOCALES_PATH="\${_SCRIPT_DIR}/../lib/qt6/translations/qtwebengine_locales"
+export PLAYWRIGHT_BROWSERS_PATH="\${_SCRIPT_DIR}/../share/playwright-browsers"
 exec "\${_SCRIPT_DIR}/${app_name}.bin" "\$@"
 WRAPPER
         chmod +x "$orig_bin"
