@@ -24,7 +24,7 @@
             .callout-caution {{ border-color: #cf222e; background-color: #ffebe9; color: #1a1a1a; }}
             .callout-caution.dark {{ background-color: #1a1a1a; color: #ffffff; }}
 
-            /* Общие стили для колонтитулов (скрыты на экране) */
+            /* Общие стили для колонтитулов (скрыты на экране и при печати через Playwright) */
             .page-header {{
                 display: none;
             }}
@@ -32,7 +32,7 @@
                 display: none;
             }}
 
-            /* Стили для печати/PDF */
+            /* Стили для печати/PDF (Playwright генерирует колонтитулы сам) */
             @media print {{
                 h1, h2, h3, h4, h5, h6 {{
                     page-break-after: avoid;
@@ -51,44 +51,6 @@
                 body {{
                     -webkit-print-color-adjust: exact;
                     print-color-adjust: exact;
-                }}
-
-                @page {{
-                    margin: 2cm;
-                }}
-
-                .page-header {{
-                    display: block !important;
-                    position: fixed;
-                    top: 0;
-                    left: 0;
-                    right: 0;
-                    padding: 1cm;
-                    text-align: center;
-                    font-size: 9px;
-                    color: #888;
-                    border-bottom: 1px solid #ddd;
-                    background: white;
-                    z-index: 1000;
-                }}
-                .page-footer {{
-                    display: block !important;
-                    position: fixed;
-                    bottom: 0;
-                    left: 0;
-                    right: 0;
-                    padding: 1cm;
-                    text-align: center;
-                    font-size: 9px;
-                    color: #888;
-                    border-top: 1px solid #ddd;
-                    background: white;
-                    z-index: 1000;
-                }}
-
-                body {{
-                    padding-top: 1.5cm;
-                    padding-bottom: 1.5cm;
                 }}
             }}
         </style>

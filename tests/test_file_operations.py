@@ -336,9 +336,10 @@ class TestFileExportEmbed:
         assert result == html
 
     def test_write_temp_html(self):
-        """_write_temp_html создаёт временный HTML-файл."""
+        """_write_temp_html_file создаёт временный HTML-файл."""
         self.editor.editor.setPlainText("# Test")
-        tmp_path = self.editor.file_export._write_temp_html()
+        html_content = self.editor.file_export._render_pdf_html()
+        tmp_path = self.editor.file_export._write_temp_html_file(html_content)
         assert os.path.exists(tmp_path)
         with open(tmp_path, encoding="utf-8") as f:
             assert "<h1" in f.read()

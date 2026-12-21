@@ -104,11 +104,9 @@ window.MathJax = {
 </script>"""
 
 _PRINT_STYLES_TEMPLATE: str = ""
-_PAGE_NUMBERING_JS: str = ""
 
 try:
     _PRINT_STYLES_TEMPLATE = _read_template("print_styles.css")
-    _PAGE_NUMBERING_JS = _read_template("page_numbering.js")
 except Exception:
     pass
 
@@ -182,9 +180,6 @@ class MarkdownRenderer:
         theme_css = self.themes.get_preview_css()
         print_styles = _PRINT_STYLES_TEMPLATE.format(theme_css=theme_css)
 
-        show_headers, header_text, footer_text = self._parse_headers(headers)
-        header_html, footer_html = self._build_header_footer(show_headers, header_text, footer_text)
-
         # Инлайним MathJax setup + local script
         mathjax_setup_code = _get_mathjax_setup_js()
         mathjax_lib_js = _read_mathjax_lib()
@@ -193,16 +188,15 @@ class MarkdownRenderer:
         else:
             mathjax_lib_code = f'<script src="{_MATHJAX_LOCAL_PATH}"></script>'
         mathjax_code = f"{mathjax_setup_code}\n{mathjax_lib_code}"
-        page_numbering_js = self._build_page_numbering_js(show_headers)
 
         full_html = self._build_html_document(
             html_content,
             theme_name,
             print_styles,
-            header_html,
-            footer_html,
+            "",  # header_html — Playwright генерирует колонтитулы
+            "",  # footer_html — Playwright генерирует колонтитулы
             mathjax_code,
-            page_numbering_js,
+            "",  # page_numbering_js — не нужен с Playwright
         )
 
         # Встраиваем Prism.js
@@ -344,39 +338,6 @@ class MarkdownRenderer:
         return self.callout_processor.process(html)
 
     # ─── Сборка HTML ────────────────────────────────────────────────────
-
-    @staticmethod
-    def _parse_headers(headers: dict | None) -> tuple[bool, str, str]:
-        """Парсит настройки колонтитулов."""
-        if not headers:
-            return False, "", ""
-        return (
-            headers.get("show_headers", False),
-            headers.get("header_text", ""),
-            headers.get("footer_text", ""),
-        )
-
-    @staticmethod
-    def _build_header_footer(show: bool, header_text: str, footer_text: str) -> tuple[str, str]:
-        """Создаёт HTML колонтитулов."""
-        if not show:
-            return "", ""
-        resolved_footer = footer_text.replace("{page}", "{PAGE_NUM}")
-        header_html = f'<div class="page-header">{header_text}</div>\n'
-        footer_html = f'<div class="page-footer">{resolved_footer}</div>\n'
-        return header_html, footer_html
-
-    @staticmethod
-    def _build_page_numbering_js(enabled: bool) -> str:
-        """Создаёт JavaScript для нумерации страниц (только при включённых колонтитулах).
-
-        Использует CSS @media print для разбивки — безопаснее и проще, чем
-        JS-бинарный поиск, который может разорвать HTML-теги.
-        """
-        if not enabled:
-            return ""
-
-        return _PAGE_NUMBERING_JS
 
     def _build_html_document(
         self,

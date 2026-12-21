@@ -176,61 +176,6 @@ class TestMarkdownRendererHelpers:
         result = os.path.join("/base", "mathjax/tex-chtml-full.js")
         assert result == "/base/mathjax/tex-chtml-full.js"
 
-    def test_parse_headers_none(self):
-        """_parse_headers(None) возвращает выключенные колонтитулы."""
-        show, header, footer = self.renderer._parse_headers(None)
-        assert show is False
-        assert header == ""
-        assert footer == ""
-
-    def test_parse_headers_empty_dict(self):
-        """_parse_headers({}) возвращает выключенные колонтитулы."""
-        show, _header, _footer = self.renderer._parse_headers({})
-        assert show is False
-
-    def test_parse_headers_with_values(self):
-        """_parse_headers извлекает значения из словаря."""
-        headers = {
-            "show_headers": True,
-            "header_text": "Header Text",
-            "footer_text": "Footer Text",
-        }
-        show, header, footer = self.renderer._parse_headers(headers)
-        assert show is True
-        assert header == "Header Text"
-        assert footer == "Footer Text"
-
-    def test_build_header_footer_disabled(self):
-        """_build_header_footer(show=False) возвращает пустые строки."""
-        h, f = self.renderer._build_header_footer(False, "H", "F")
-        assert h == ""
-        assert f == ""
-
-    def test_build_header_footer_enabled(self):
-        """_build_header_footer(show=True) создаёт HTML."""
-        h, f = self.renderer._build_header_footer(True, "MyHeader", "MyFooter {page}")
-        assert '<div class="page-header">MyHeader</div>' in h
-        assert '<div class="page-footer">MyFooter {PAGE_NUM}</div>' in f
-
-    def test_build_page_numbering_js_disabled(self):
-        """_build_page_numbering_js(False) возвращает пустую строку."""
-        result = MarkdownRenderer._build_page_numbering_js(False)
-        assert result == ""
-
-    def test_build_page_numbering_js_enabled(self):
-        """_build_page_numbering_js(True) создаёт скрипт."""
-        result = MarkdownRenderer._build_page_numbering_js(True)
-        assert "<script>" in result
-        assert "page-footer" in result
-        assert "print-page" in result
-        assert "PAGE_NUM" in result
-
-    def test_build_page_numbering_js_no_footers(self):
-        """JS нумерации страниц корректно обрабатывает отсутствие footers."""
-        result = MarkdownRenderer._build_page_numbering_js(True)
-        # Должен содержать querySelectorAll для .page-footer
-        assert ".page-footer" in result
-
     def test_render_preserves_newlines_in_code(self):
         """Фенс-код сохраняет внутренние переносы строк."""
         md = "```\nline1\nline2\nline3\n```"
@@ -272,7 +217,6 @@ class TestMarkdownRendererHelpers:
 
         template = _PRINT_STYLES_TEMPLATE
         assert "@media print" in template
-        assert "@page" in template
 
     def test_render_empty_text(self):
         """Рендеринг пустого текста создаёт валидный HTML."""

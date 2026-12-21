@@ -335,11 +335,13 @@ class FileExport:
             )
 
     def export_to_pdf(self) -> None:
-        """Экспортировать Markdown в PDF через QWebEngineView.
+        """Экспортировать Markdown в PDF через Playwright.
 
-        Генерирует временный HTML-файл, загружает его в preview и вызывает
-        page.printToPdf() для записи PDF в выбранный файл.
+        Генерирует временный HTML-файл, открывает его через Playwright Chromium
+        и записывает PDF с колонтитулами и нумерацией страниц.
         """
+        from datetime import date
+
         filepath, _ = QFileDialog.getSaveFileName(
             self._editor,
             tr("Export to PDF"),
@@ -355,40 +357,70 @@ class FileExport:
         self._status_msg(tr("Exporting to PDF... Generating PDF"))
 
         try:
-            tmp_path = self._write_temp_html()
-            self._editor.preview.setUrl(QUrl.fromLocalFile(tmp_path))
+            html_content = self._render_pdf_html()
+            tmp_path = self._write_temp_html_file(html_content)
 
-            def on_load_finished(ok: bool) -> None:
-                if not ok:
-                    self._error_msg(tr("Error"), tr("Failed to load HTML for export."))
-                    self._status_msg("")
-                    self._cleanup_temp_file(tmp_path)
-                    return
+            # Playwright header/footer templates
+            header_template = (
+                '<div style="font-size: 9pt; width: 100%; padding: 0 1.8cm; '
+                'display: flex; justify-content: space-between; color: #888; '
+                'border-bottom: 0.5pt solid #ddd;">'
+                '<span class="title"></span>'
+                '<span>' + date.today().strftime("%d.%m.%Y") + '</span>'
+                '</div>'
+            )
+            footer_template = (
+                '<div style="font-size: 9pt; width: 100%; text-align: center; '
+                'color: #888; border-top: 0.5pt solid #ddd; padding-top: 2px;">'
+                'Стр. <span class="pageNumber"></span> из <span class="totalPages"></span>'
+                '</div>'
+            )
 
-                try:
-                    self._editor.preview.page().loadFinished.disconnect(on_load_finished)
-                except TypeError:
-                    pass
+            from playwright.sync_api import sync_playwright
 
-                page = self._editor.preview.page()
-                if page is None:
-                    self._error_msg(tr("Error"), tr("Preview page not initialized."))
-                    self._status_msg("")
-                    self._cleanup_temp_file(tmp_path)
-                    return
+            with sync_playwright() as p:
+                browser = p.chromium.launch()
+                page = browser.new_page()
+                page.goto(QUrl.fromLocalFile(tmp_path).toString())
+                page.wait_for_timeout(300)
 
-                QTimer.singleShot(500, lambda: self._do_pdf_write(page, filepath, tmp_path))
+                page.pdf(
+                    path=filepath,
+                    format="A4",
+                    print_background=True,
+                    display_header_footer=True,
+                    header_template=header_template,
+                    footer_template=footer_template,
+                    margin={
+                        "top": "2.5cm",
+                        "bottom": "2.5cm",
+                        "left": "1.8cm",
+                        "right": "1.8cm",
+                    },
+                )
+                browser.close()
 
-            self._editor.preview.page().loadFinished.connect(on_load_finished)
-
-        except Exception as e:
-            self._error_msg(tr("Error"), tr("Failed to start PDF export:\n{e}").format(e=str(e)))
+            self._status_msg(tr("PDF export completed: {path}").format(path=filepath))
+            logger.info("PDF export completed: %s", filepath)
+        except ImportError:
+            self._error_msg(
+                tr("Error"),
+                tr(
+                    "Playwright is not installed. "
+                    "Install it with: pip install playwright && playwright install chromium"
+                ),
+            )
             self._status_msg("")
+        except Exception as e:
+            logger.exception("Failed to export PDF: %s", filepath)
+            self._error_msg(tr("Error"), tr("Failed to export to PDF:\n{e}").format(e=str(e)))
+            self._status_msg("")
+        finally:
             if "tmp_path" in locals() and tmp_path and os.path.exists(tmp_path):
-                self._cleanup_temp_file(tmp_path)
+                os.unlink(tmp_path)
 
-    def _write_temp_html(self) -> str:
-        """Создаёт временный HTML-файл и возвращает его путь."""
+    def _render_pdf_html(self) -> str:
+        """Генерирует HTML для PDF-экспорта."""
         headers = self._get_pdf_headers()
         html_content = self._renderer.render(
             self._editor.editor.toPlainText(),
@@ -397,14 +429,17 @@ class FileExport:
             headers=headers,
         )
 
-        # Встраиваем изображения как data URI — file:// не работает из temp-файла
+        # Встраиваем изображения как data URI
         current_file = self._editor.current_file
         file_dir = ""
         if current_file:
             file_dir = os.path.dirname(os.path.abspath(current_file))
 
         html_content = embed_images(html_content, file_dir)
+        return html_content
 
+    def _write_temp_html_file(self, html_content: str) -> str:
+        """Записывает HTML-контент во временный файл и возвращает его путь."""
         tmp_path: str | None = None
         with tempfile.NamedTemporaryFile(
             suffix=".html", delete=False, mode="w", encoding="utf-8"
@@ -413,29 +448,6 @@ class FileExport:
             tmp_path = tmp.name
 
         return tmp_path  # type: ignore[return-value]
-
-    def _do_pdf_write(self, page, filepath: str, tmp_path: str) -> None:
-        """Выполняет запись PDF из страницы."""
-        try:
-
-            def callback(pdf_data) -> None:
-                try:
-                    with open(filepath, "wb") as f:
-                        f.write(bytes(pdf_data))
-                    self._status_msg(tr("PDF export completed: {path}").format(path=filepath))
-                except Exception as e:
-                    self._error_msg(
-                        tr("Error"), tr("Failed to write PDF file: {e}").format(e=str(e))
-                    )
-                    self._status_msg("")
-                finally:
-                    self._cleanup_temp_file(tmp_path)
-
-            page.printToPdf(callback)
-        except Exception as e:
-            self._error_msg(tr("Error"), tr("Print error: {e}").format(e=str(e)))
-            self._status_msg("")
-            self._cleanup_temp_file(tmp_path)
 
     @staticmethod
     def _cleanup_temp_file(path: str | None) -> None:
