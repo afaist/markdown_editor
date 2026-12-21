@@ -7,6 +7,8 @@ import logging
 import os
 from typing import TYPE_CHECKING, ClassVar
 
+from markdown_editor_pkg.editor_markdown_menu import MarkdownMenuBuilder
+
 logger = logging.getLogger(__name__)
 
 from PyQt6.QtCore import Qt, QTimer
@@ -18,8 +20,6 @@ from markdown_editor_pkg.editor_components import MenuBuilder, ToolbarBuilder, U
 from markdown_editor_pkg.editor_events import EventHandler
 from markdown_editor_pkg.editor_find import FindReplaceHandler
 from markdown_editor_pkg.editor_help import HelpHandler
-from markdown_editor_pkg.editor_markdown_menu import MarkdownMenuBuilder
-from markdown_editor_pkg.editor_pdf import PDFHandler
 from markdown_editor_pkg.editor_session import SessionHandler
 from markdown_editor_pkg.editor_themes import ThemeFontHandler
 from markdown_editor_pkg.file_operations import EditorState, FileExport, FileIO
@@ -135,7 +135,6 @@ class MarkdownEditorPyQt(QMainWindow):
         self.menu_builder = MenuBuilder(self)
         self.markdown_menu_builder = MarkdownMenuBuilder(self)
         self.event_handler = EventHandler(self)
-        self.pdf_handler = PDFHandler(self)
         self.session_handler = SessionHandler(self)
         self.help_handler = HelpHandler(self)
         self.theme_font_handler = ThemeFontHandler(self)
@@ -346,10 +345,6 @@ class MarkdownEditorPyQt(QMainWindow):
         picker = EmojiPickerDialog(self)
         picker.emoji_selected.connect(self.text_insertions.insert_emoji)
         picker.exec()
-
-    # PDF
-    def _show_pdf_settings(self) -> None:
-        self.pdf_handler.show_pdf_settings()
 
     # Поиск
     def _find_replace(self) -> None:

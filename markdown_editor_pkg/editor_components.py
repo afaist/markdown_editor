@@ -656,7 +656,6 @@ class MenuBuilder:
         file_menu.addSeparator()
         self._add_action(file_menu, tr("Export to HTML"), parent.file_export.export_to_html)
         self._add_action(file_menu, tr("Export to PDF"), parent.file_export.export_to_pdf)
-        self._add_action(file_menu, tr("PDF Export Settings..."), parent._show_pdf_settings)
         file_menu.addSeparator()
         self._add_action(
             file_menu,

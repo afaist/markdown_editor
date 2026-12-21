@@ -270,12 +270,6 @@ class FileExport:
         self._statusbar = statusbar
         self._renderer = renderer
         self._state = state
-        # Настройки колонтитулов PDF (None = использовать значения по умолчанию)
-        self._pdf_headers: dict | None = None
-
-    def set_pdf_headers(self, headers: dict) -> None:
-        """Установить пользовательские настройки колонтитулов PDF."""
-        self._pdf_headers = headers
 
     # ─── Вспомогательные методы ─────────────────────────────────────────
 
@@ -291,14 +285,11 @@ class FileExport:
             f.write(content)
 
     def _get_pdf_headers(self) -> dict:
-        """Возвращает настройки колонтитулов для PDF-экспорта."""
-        if self._pdf_headers is not None:
-            return self._pdf_headers
-
+        """Возвращает настройки колонтитулов для PDF-экспорта (Playwright генерирует автоматически)."""
         return {
-            "show_headers": False,
-            "header_text": "",
-            "footer_text": "",
+            "show_headers": True,
+            "header_text": "Markdown Editor — {theme}",
+            "footer_text": "Стр. {page} из {total}",
         }
 
     def _embed_images(self, html: str, file_dir: str) -> str:

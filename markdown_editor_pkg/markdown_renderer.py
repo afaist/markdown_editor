@@ -354,7 +354,7 @@ class MarkdownRenderer:
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>Markdown Preview — {theme_name}</title>
+    <title>Markdown Editor — {theme_name}</title>
     {print_styles}
 </head>
 <body>

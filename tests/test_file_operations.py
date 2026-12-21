@@ -22,20 +22,20 @@ class TestFileOperationsHeaders:
         self.editor.deleteLater()
 
     def test_get_pdf_headers_no_file(self):
-        """Колонтитулы без открытого файла выключены по умолчанию."""
+        """Колонтитулы включены по умолчанию (Playwright)."""
         self.editor.current_file = None
         headers = self.editor.file_export._get_pdf_headers()
-        assert headers["show_headers"] is False
-        assert headers["header_text"] == ""
-        assert headers["footer_text"] == ""
+        assert headers["show_headers"] is True
+        assert headers["header_text"] == "Markdown Editor — {theme}"
+        assert headers["footer_text"] == "Стр. {page} из {total}"
 
     def test_get_pdf_headers_with_file(self):
-        """Колонтитулы с открытым файлом выключены по умолчанию."""
+        """Колонтитулы с открытым файлом включены по умолчанию."""
         self.editor.current_file = "/home/user/my_document.md"
         headers = self.editor.file_export._get_pdf_headers()
-        assert headers["show_headers"] is False
-        assert headers["header_text"] == ""
-        assert headers["footer_text"] == ""
+        assert headers["show_headers"] is True
+        assert headers["header_text"] == "Markdown Editor — {theme}"
+        assert headers["footer_text"] == "Стр. {page} из {total}"
 
 
 class TestFileOperationsIO:
@@ -149,33 +149,19 @@ class TestFileOperationsExport:
         if os.path.exists(temp_path):
             os.unlink(temp_path)
 
-    def test_set_pdf_headers(self):
-        """set_pdf_headers устанавливает пользовательские колонтитулы."""
-        self.editor.file_export.set_pdf_headers(
-            {
-                "show_headers": False,
-                "header_text": "",
-                "footer_text": "",
-            }
-        )
-        headers = self.editor.file_export._get_pdf_headers()
-        assert headers["show_headers"] is False
-        assert headers["header_text"] == ""
-        assert headers["footer_text"] == ""
-
-    def test_set_pdf_headers_preserves_show_flags(self):
-        """set_pdf_headers с show_headers=True."""
-        self.editor.file_export.set_pdf_headers(
-            {
-                "show_headers": True,
-                "header_text": "My Doc",
-                "footer_text": "Page ",
-            }
-        )
+    def test_get_pdf_headers_default(self):
+        """_get_pdf_headers возвращает настройки по умолчанию."""
         headers = self.editor.file_export._get_pdf_headers()
         assert headers["show_headers"] is True
-        assert headers["header_text"] == "My Doc"
-        assert "Page" in headers["footer_text"]
+        assert headers["header_text"] == "Markdown Editor — {theme}"
+        assert headers["footer_text"] == "Стр. {page} из {total}"
+
+    def test_get_pdf_headers_with_handler(self):
+        """_get_pdf_headers возвращает корректный словарь."""
+        headers = self.editor.file_export._get_pdf_headers()
+        assert "show_headers" in headers
+        assert "header_text" in headers
+        assert "footer_text" in headers
 
 
 class TestEditorState:
