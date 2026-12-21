@@ -15,6 +15,11 @@ hiddenimports = [
     'markdown_editor_pkg.themes_data',
     'spellchecker',
     'pyspellchecker',
+    'playwright',
+    'playwright.sync_api',
+    'playwright._impl',
+    'playwright._impl._api',
+    'playwright._impl._transport',
 ]
 
 # Collect all markdown_editor_pkg files
@@ -80,6 +85,10 @@ if libpython:
 # Collect spellchecker data files (language dictionaries)
 spellchecker_ret = collect_data_files('spellchecker')
 datas += spellchecker_ret
+
+# Collect playwright data files
+playwright_ret = collect_data_files('playwright')
+datas += playwright_ret
 locales_dir = Path("locales")
 if locales_dir.is_dir():
     for qm in locales_dir.glob("*.qm"):
