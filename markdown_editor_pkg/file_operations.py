@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 logger = logging.getLogger(__name__)
 
-from PyQt6.QtCore import QTimer, QUrl
+from PyQt6.QtCore import QUrl
 from PyQt6.QtWidgets import QFileDialog, QMessageBox
 
 from markdown_editor_pkg.i18n import tr
@@ -363,17 +363,17 @@ class FileExport:
             # Playwright header/footer templates
             header_template = (
                 '<div style="font-size: 9pt; width: 100%; padding: 0 1.8cm; '
-                'display: flex; justify-content: space-between; color: #888; '
+                "display: flex; justify-content: space-between; color: #888; "
                 'border-bottom: 0.5pt solid #ddd;">'
                 '<span class="title"></span>'
-                '<span>' + date.today().strftime("%d.%m.%Y") + '</span>'
-                '</div>'
+                "<span>" + date.today().strftime("%d.%m.%Y") + "</span>"
+                "</div>"
             )
             footer_template = (
                 '<div style="font-size: 9pt; width: 100%; text-align: center; '
                 'color: #888; border-top: 0.5pt solid #ddd; padding-top: 2px;">'
                 'Стр. <span class="pageNumber"></span> из <span class="totalPages"></span>'
-                '</div>'
+                "</div>"
             )
 
             from playwright.sync_api import sync_playwright
