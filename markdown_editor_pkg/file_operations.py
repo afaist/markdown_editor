@@ -347,6 +347,7 @@ class FileExport:
 
         self._status_msg(tr("Exporting to PDF... Generating PDF"))
 
+        tmp_path: str | None = None
         try:
             html_content = self._render_pdf_html()
             tmp_path = self._write_temp_html_file(html_content)
@@ -407,7 +408,7 @@ class FileExport:
             self._error_msg(tr("Error"), tr("Failed to export to PDF:\n{e}").format(e=str(e)))
             self._status_msg("")
         finally:
-            if "tmp_path" in locals() and tmp_path and os.path.exists(tmp_path):
+            if tmp_path is not None and os.path.exists(tmp_path):
                 os.unlink(tmp_path)
 
     def _render_pdf_html(self) -> str:
