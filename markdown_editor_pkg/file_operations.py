@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 logger = logging.getLogger(__name__)
 
-from PyQt6.QtCore import QUrl
+from PyQt6.QtCore import QStandardPaths, QUrl
 from PyQt6.QtWidgets import QFileDialog, QMessageBox
 
 from markdown_editor_pkg.i18n import tr
@@ -125,12 +125,14 @@ class FileIO:
         settings = Settings()
         default_dir = settings.get("default_directory", "")
         if not default_dir or not os.path.isdir(default_dir):
-            # Fallback: используем последний открытый файл
+            # Fallback: используем последний открытый файл или Documents
             last_file = settings.get("last_file", "")
             if last_file:
                 default_dir = os.path.dirname(os.path.abspath(last_file))
             else:
-                default_dir = ""
+                default_dir = QStandardPaths.writableLocation(
+                    QStandardPaths.StandardLocation.DocumentsLocation
+                )
 
         filepath, _ = QFileDialog.getOpenFileName(
             self._editor,
@@ -199,11 +201,13 @@ class FileIO:
         settings = Settings()
         default_dir = settings.get("default_directory", "")
         if not default_dir or not os.path.isdir(default_dir):
-            # Fallback: используем текущий открытый файл или его папку
+            # Fallback: используем текущий открытый файл или Documents
             if self._state.current_file:
                 default_dir = os.path.dirname(os.path.abspath(self._state.current_file))
             else:
-                default_dir = ""
+                default_dir = QStandardPaths.writableLocation(
+                    QStandardPaths.StandardLocation.DocumentsLocation
+                )
 
         filepath, _ = QFileDialog.getSaveFileName(
             self._editor,

@@ -1060,6 +1060,7 @@ class MenuBuilder:
         self._add_action(help_menu, tr("About"), parent._show_about)
         self._add_action(help_menu, tr("Keyboard Shortcuts"), parent._show_shortcuts)
         self._add_action(help_menu, tr("Markdown Help"), parent._show_markdown_help)
+        self._add_action(help_menu, tr("Download Examples"), parent._show_download_examples)
 
     def _update_recent_files_menu(self, parent: MarkdownEditorPyQt) -> None:
         """Обновить подменю Open Recent списками файлов."""

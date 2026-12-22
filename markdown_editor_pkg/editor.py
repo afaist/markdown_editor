@@ -22,6 +22,7 @@ from markdown_editor_pkg.editor_find import FindReplaceHandler
 from markdown_editor_pkg.editor_help import HelpHandler
 from markdown_editor_pkg.editor_session import SessionHandler
 from markdown_editor_pkg.editor_themes import ThemeFontHandler
+from markdown_editor_pkg.examples_downloader import ExamplesDownloader
 from markdown_editor_pkg.file_operations import EditorState, FileExport, FileIO
 from markdown_editor_pkg.i18n import tr
 from markdown_editor_pkg.latex_processor import LaTeXProcessor
@@ -137,6 +138,7 @@ class MarkdownEditorPyQt(QMainWindow):
         self.event_handler = EventHandler(self)
         self.session_handler = SessionHandler(self)
         self.help_handler = HelpHandler(self)
+        self.examples_downloader = ExamplesDownloader(self)
         self.theme_font_handler = ThemeFontHandler(self)
         self.find_replace_handler = FindReplaceHandler(self)
         self.close_handler = CloseHandler(self)
@@ -373,6 +375,9 @@ class MarkdownEditorPyQt(QMainWindow):
 
     def _show_markdown_help(self) -> None:
         self.help_handler.show_markdown_help()
+
+    def _show_download_examples(self) -> None:
+        self.examples_downloader.download_examples()
 
     def _show_restart_notification(self) -> None:
         """Show a notification that UI text will update on next restart."""
