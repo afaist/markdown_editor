@@ -34,6 +34,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+pdf = [
+    "playwright>=1.40.0",
+]
 dev = [
     "mypy>=2.4",
     "ruff",
