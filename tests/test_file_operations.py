@@ -27,7 +27,7 @@ class TestFileOperationsHeaders:
         headers = self.editor.file_export._get_pdf_headers()
         assert headers["show_headers"] is True
         assert headers["header_text"] == "Markdown Editor — {theme}"
-        assert headers["footer_text"] == "Стр. {page} из {total}"
+        assert headers["footer_text"] == "Page {page} of {total}"
 
     def test_get_pdf_headers_with_file(self):
         """Колонтитулы с открытым файлом включены по умолчанию."""
@@ -35,7 +35,7 @@ class TestFileOperationsHeaders:
         headers = self.editor.file_export._get_pdf_headers()
         assert headers["show_headers"] is True
         assert headers["header_text"] == "Markdown Editor — {theme}"
-        assert headers["footer_text"] == "Стр. {page} из {total}"
+        assert headers["footer_text"] == "Page {page} of {total}"
 
 
 class TestFileOperationsIO:
@@ -154,7 +154,7 @@ class TestFileOperationsExport:
         headers = self.editor.file_export._get_pdf_headers()
         assert headers["show_headers"] is True
         assert headers["header_text"] == "Markdown Editor — {theme}"
-        assert headers["footer_text"] == "Стр. {page} из {total}"
+        assert headers["footer_text"] == "Page {page} of {total}"
 
     def test_get_pdf_headers_with_handler(self):
         """_get_pdf_headers возвращает корректный словарь."""

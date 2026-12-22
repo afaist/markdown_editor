@@ -292,8 +292,8 @@ class FileExport:
         """Возвращает настройки колонтитулов для PDF-экспорта (Playwright генерирует автоматически)."""
         return {
             "show_headers": True,
-            "header_text": "Markdown Editor — {theme}",
-            "footer_text": "Стр. {page} из {total}",
+            "header_text": tr("Markdown Editor — {theme}"),
+            "footer_text": tr("Page {page} of {total}"),
         }
 
     def _embed_images(self, html: str, file_dir: str) -> str:
@@ -368,7 +368,7 @@ class FileExport:
             footer_template = (
                 '<div style="font-size: 9pt; width: 100%; text-align: center; '
                 'color: #888; border-top: 0.5pt solid #ddd; padding-top: 2px;">'
-                'Стр. <span class="pageNumber"></span> из <span class="totalPages"></span>'
+                f'{tr("Page")} <span class="pageNumber"></span> {tr("of")} <span class="totalPages"></span>'
                 "</div>"
             )
 

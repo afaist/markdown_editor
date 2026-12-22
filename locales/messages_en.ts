@@ -1108,5 +1108,15 @@ LaTeX and Markdown support.</source>
         <source>Log file: &lt;a href=&quot;{}&quot;&gt;{}&lt;/a&gt;</source>
         <translation>Log file: &lt;a href=&quot;{}&quot;&gt;{}&lt;/a&gt;</translation>
     </message>
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="295"/>
+        <source>Markdown Editor — {theme}</source>
+        <translation>Markdown Editor — {theme}</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="296"/>
+        <source>Page {page} of {total}</source>
+        <translation>Page {page} of {total}</translation>
+    </message>
 </context>
 </TS>

@@ -1626,5 +1626,25 @@ LaTeX and Markdown support.</source>
         <source>Markdown Help</source>
         <translation>Справка по Markdown</translation>
     </message>
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="371"/>
+        <source>Page</source>
+        <translation>Стр.</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="371"/>
+        <source>of</source>
+        <translation>из</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="295"/>
+        <source>Markdown Editor — {theme}</source>
+        <translation>Markdown Editor — {theme}</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/file_operations.py" line="296"/>
+        <source>Page {page} of {total}</source>
+        <translation>Стр. {page} из {total}</translation>
+    </message>
 </context>
 </TS>
