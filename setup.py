@@ -3,6 +3,8 @@
 import subprocess
 import sys
 
+from setuptools import setup
+
 
 def post_install():
     """Install Playwright browsers after pip install."""
@@ -27,3 +29,4 @@ def post_install():
 
 if __name__ == "__main__":
     post_install()
+    setup()
