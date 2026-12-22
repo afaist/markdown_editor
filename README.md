@@ -8,7 +8,7 @@ A simple and functional Markdown editor with real-time preview and LaTeX formula
 
 Markdown Editor is a desktop application for creating and editing Markdown documents with instant preview. It supports inline and block LaTeX formulas via MathJax, multiple themes, HTML and PDF export, GitHub Callouts, strikethrough text, task lists, and numerous formatting tools.
 
-**Version:** 1.3.1  
+**Version:** 1.3.3  
 **Technologies:** Python 3.12+, PyQt6, QtWebEngine, MathJax, Python-Markdown, Prism.js
 
 ## 📝 Examples
@@ -21,7 +21,7 @@ Markdown Editor is a desktop application for creating and editing Markdown docum
 - ✏️ **Markdown Editor** — convenient text editor based on QTextEdit with formatting support
 - 👀 **Real-time Preview** — automatic HTML preview update on text input (with 300ms delay)
 - 📐 **LaTeX Formulas** — support for inline (`$...$`) and block (`$$...$$`) formulas via MathJax
-- 📤 **Export** — save in HTML and PDF formats with customizable headers/footers
+- 📤 **Export** — save in HTML and PDF formats via Playwright (bundled browsers in AppImage/PyInstaller builds)
 - 🖼️ **Images** — insert images via file selection dialog
 - 🎨 **Themes** — eight themes for preview and eight themes for editor (light, dark, contrast, monokai, dracula, one-dark, github-dark, solarized-dark)
 - 💾 **Auto-save** — automatic file saving every 3 seconds after changes
@@ -46,6 +46,9 @@ Markdown Editor is a desktop application for creating and editing Markdown docum
 - ✅ **Markdown Validation** — syntax validation with detailed error/warning/info report dialog, colored severity levels, and auto-fix suggestions
 - 🖥️ **QPlainTextEdit** — editor based on QPlainTextEdit for better performance with large files and native line number support
 - ✅ **Spell Check** — Russian + English spell checking with custom dictionary, on-demand check (selection or entire document), click on misspelled word for suggestions and "Add to dictionary", state persisted in settings (`~/.markdown_editor_config.json`). Hotkeys: `Ctrl+Shift+S` (check selection), `Ctrl+Shift+A` (check all). Context menu includes all standard Qt actions plus spell check controls.
+- ⚙️ **Options Menu** — centralized settings: language, GPU acceleration toggle, spell check toggle, default directory, open last file on startup, reset settings
+- 📂 **Documents Folder Default** — when no default directory is set, file dialogs open in the system Documents folder
+- 📥 **Download Examples** — Help menu item to download example Markdown files from the GitHub repository
 
 ## 🚀 Installation
 
@@ -84,6 +87,17 @@ pip install -e .
 ```bash
 python main.py
 ```
+
+### PDF Export
+
+PDF export uses **Playwright** (Chromium) for proper headers, footers, and page numbering.
+
+```bash
+pip install playwright
+playwright install chromium
+```
+
+> **Note:** In AppImage and PyInstaller builds, Chromium browsers are bundled automatically. No additional installation is needed.
 
 ### Installation from Releases
 
@@ -252,12 +266,14 @@ All formatting tools with hotkeys are available in the **Markdown** menu:
 **Help:**
 
 - About
+- Keyboard Shortcuts
+- Markdown Help
+- Download Examples
 
 #### Export
 
 - **Export to HTML**: menu **File → Export to HTML**
-- **Export to PDF**: **Export to PDF** button on the toolbar or menu **File → Export to PDF**
-- **PDF Export Settings**: menu **File → PDF Export Settings** — enable/disable headers, header and footer text, automatic page numbering
+- **Export to PDF**: **Export to PDF** button on the toolbar or menu **File → Export to PDF** — uses Playwright Chromium (browsers bundled in AppImage/PyInstaller builds)
 
 #### Validation
 
@@ -335,7 +351,7 @@ markdown_editor/
 │   ├── editor_help.py           # HelpHandler — help information
 │   ├── editor_keypress.py       # MarkdownTextEdit — custom QPlainTextEdit with line numbers
 │   ├── editor_markdown_menu.py  # MarkdownMenuBuilder — formatting menu
-│   ├── editor_pdf.py            # PDFHandler — PDF export processing
+│   ├── editor_pdf.py            # ~~PDFHandler~~ — PDF export processing (replaced by Playwright)
 │   ├── editor_session.py        # SessionHandler — session save/load
 │   ├── editor_themes.py         # ThemeFontHandler — font management
 │   ├── editor_close.py          # CloseHandler — window close handling
@@ -417,9 +433,10 @@ markdown_editor/
 16. **FindReplaceDialog** (`find_replace.py`) — find and replace dialog (for backward compatibility).
 17. **SessionHandler** (`editor_session.py`) — save/load last session.
 18. **SessionManager** (`session_manager.py`) — session management.
-19. **PDFHandler** (`editor_pdf.py`) — PDF export processing.
-20. **HelpHandler** (`editor_help.py`) — help information (About).
+19. **PDFHandler** (`editor_pdf.py`) — ~~PDF export processing~~ (replaced by Playwright in `file_operations.py`).
+20. **HelpHandler** (`editor_help.py`) — help information (About, Keyboard Shortcuts, Markdown Help).
 21. **CloseHandler** (`editor_close.py`) — window close handling.
+22. **ExamplesDownloader** (`examples_downloader.py`) — downloads example Markdown files from GitHub.
 22. **MarkdownTextEdit** (`editor_keypress.py`) — custom `QPlainTextEdit` with line numbers, auto-continuation of lists/quotes, and custom keyboard handling.
 23. **HeaderFooterDialog** (`header_footer_dialog.py`) — PDF header/footer settings dialog.
 24. **Settings** (`settings.py`) — centralized settings storage (JSON-backed): language, theme, font, font size, last file.
@@ -430,7 +447,7 @@ markdown_editor/
 29. **SpellCheckerHandler** (`spell_checker.py`) — spell checker for Russian + English text with custom dictionary, on-demand check, and click-to-suggest functionality.
 30. **Editor** — `QPlainTextEdit` (`MarkdownTextEdit`) with the current theme's highlighting.
 30. **Preview** — `QWebEngineView` for displaying HTML.
-31. **Export** — `export_to_pdf()` uses `QWebEngineView.page().printToPdf()` for PDF generation.
+31. **Export** — `export_to_pdf()` uses Playwright Chromium for PDF generation.
 
 ### Markdown Extensions Used
 
@@ -460,9 +477,10 @@ All Prism.js resources are downloaded by the `download_prism.py` script into the
 
 | Package | Purpose |
 | ------- | ----------- |
-| `PyQt6>=6.6.0` | GUI framework |
-| `PyQt6-WebEngine>=6.6.0` | `QWebEngineView` for preview and PDF export |
-| `markdown>=3.4.0` | Markdown to HTML conversion |
+| `PyQt6>=6.12.0` | GUI framework |
+| `PyQt6-WebEngine>=6.140.0` | `QWebEngineView` for preview and PDF export |
+| `markdown>=3.11.0` | Markdown to HTML conversion |
+| `playwright>=1.40.0` | **Optional** — PDF export (`pip install markdown-editor[pdf]`) |
 
 **Python requirements:** 3.12+
 
@@ -669,7 +687,7 @@ The application is built into a standalone binary using PyInstaller.
 | ---------- | --------- |
 | PyQt6 module not found | `pip install PyQt6 PyQt6-WebEngine` |
 | LaTeX formulas not displayed | Check that files exist in `markdown_editor_pkg/mathjax/` (`tex-mml-chtml.js`) |
-| Error during PDF export | Ensure `PyQt6-WebEngine` is installed |
+| Error during PDF export | Ensure `playwright` is installed and Chromium browsers are available (`playwright install chromium`) |
 | Preview not updating | Check that MathJax JavaScript is loaded correctly |
 | GIO/GVFS errors in AppImage | Use `tar.gz` release instead, or install `libglib2.0-0` matching your system |
 | Syntax highlighting not working | Check that files exist in `markdown_editor_pkg/prism/` |

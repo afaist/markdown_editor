@@ -91,6 +91,9 @@
       ["Horizontal Rule (---)", "Ctrl+Shift+H"],
       ["Table", "Ctrl+Shift+Tab"],
       ["HTML Comment", "Ctrl+Shift+/"]
+    ],
+    "Help": [
+      ["Download Examples", ""]
     ]
   },
   "markdown_help": {
