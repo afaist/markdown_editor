@@ -98,6 +98,18 @@ build() {
                     log_info "  Браузер упакован: $(basename "$browser_dir")"
                 fi
             done
+
+            # Копируем браузеры в кэш Playwright внутри сборки
+            # Playwright хранит жёстко закодированный путь к браузерам в
+            # _internal/playwright/driver/package/.local-browsers/
+            local pw_internal_browsers="$dist_dir/_internal/playwright/driver/package/.local-browsers"
+            mkdir -p "$pw_internal_browsers"
+            for browser_dir in "$playwright_cache"/chromium* "$playwright_cache"/firefox* "$playwright_cache"/webkit*; do
+                if [ -d "$browser_dir" ]; then
+                    cp -r "$browser_dir"/* "$pw_internal_browsers/" 2>/dev/null || true
+                    log_info "  Браузер скопирован в кэш: $(basename "$browser_dir")"
+                fi
+            done
         fi
 
         # Создаём обёртку с PLAYWRIGHT_BROWSERS_PATH

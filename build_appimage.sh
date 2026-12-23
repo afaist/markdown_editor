@@ -133,6 +133,26 @@ except Exception:
         log_warn "PDF-экспорт может не работать. Установите: playwright install"
     fi
 
+    # ─── Копирование браузеров в кэш Playwright внутри AppImage ──────────
+    # Playwright хранит жёстко закодированный путь к браузерам в
+    # _internal/playwright/driver/package/.local-browsers/.
+    # PLAYWRIGHT_BROWSERS_PATH не работает внутри AppImage.
+    # Копируем браузеры в ожидаемую структуру.
+    local pw_internal_browsers="$appimage_dir/${app_name}.appdir/usr/bin/_internal/playwright/driver/package/.local-browsers"
+    if [ -d "$playwright_cache" ]; then
+        mkdir -p "$pw_internal_browsers"
+        for browser_dir in "$playwright_cache"/chromium* "$playwright_cache"/firefox* "$playwright_cache"/webkit*; do
+            if [ -d "$browser_dir" ]; then
+                local bname
+                bname=$(basename "$browser_dir")
+                # Копируем содержимое (chrome-linux64/, chrome-headless-shell-linux64/ и т.д.)
+                cp -r "$browser_dir"/* "$pw_internal_browsers/" 2>/dev/null || true
+                log_info "  Браузер скопирован в кэш: $bname"
+            fi
+        done
+        log_info "Браузеры скопированы в $pw_internal_browsers"
+    fi
+
     # ─── Создание обёртки ────────────────────────────────────────────────
     local orig_bin="$appimage_dir/${app_name}.appdir/usr/bin/${app_name}"
     if [ -f "$orig_bin" ]; then
