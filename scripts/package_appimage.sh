@@ -118,6 +118,8 @@ echo "[OK] Metainfo создан"
 
 # Устанавливаем RPATH
 echo "[INFO] Настройка RPATH..."
+# RPATH: $ORIGIN — относительный путь к бинарнику при запуске из AppImage
+# shellcheck disable=SC2016
 RPATH_VAL='$ORIGIN/../lib/qt6:$ORIGIN'
 patchelf --set-rpath "$RPATH_VAL" "$APPDIR/usr/bin/${APP_NAME}.bin" || true
 echo "[OK] RPATH настроен"
@@ -198,59 +200,6 @@ if pyqt6_internal.exists():
 print("Qt6 libraries copied successfully")
 PYEOF
 
-# Desktop file
-cp markdown-editor.desktop "$APPDIR/usr/share/applications/${APP_NAME}.desktop"
-sed -i 's|Exec=/opt/markdown-editor/markdown-editor|Exec=markdown-editor|' \
-    "$APPDIR/usr/share/applications/${APP_NAME}.desktop"
-echo "[OK] Desktop файл создан"
-
-# ─── Упаковка браузеров Playwright ─────────────────────────────────────
-echo "[INFO] Упаковка браузеров Playwright..."
-
-PLAYWRIGHT_CACHE="${HOME}/.cache/ms-playwright"
-if [ -d "$PLAYWRIGHT_CACHE" ]; then
-    # Копируем браузеры в кэш Playwright внутри AppImage
-    # Playwright хранит жёстко закодированный путь к браузерам в
-    # _internal/playwright/driver/package/.local-browsers/
-    local_pw_browsers="$APPDIR/usr/bin/_internal/playwright/driver/package/.local-browsers"
-    mkdir -p "$local_pw_browsers"
-    for browser_dir in "$PLAYWRIGHT_CACHE"/chromium* "$PLAYWRIGHT_CACHE"/firefox* "$PLAYWRIGHT_CACHE"/webkit*; do
-        if [ -d "$browser_dir" ]; then
-            bname=$(basename "$browser_dir")
-            cp -r "$browser_dir" "$local_pw_browsers/"
-            echo "[OK]  Браузер упакован: $bname"
-        fi
-    done
-    echo "[OK] Браузеры скопированы в $local_pw_browsers"
-else
-    echo "[WARN] Кэш Playwright не найден: $PLAYWRIGHT_CACHE"
-fi
-
-# ─── Создание обёртки ─────────────────────────────────────────────────
-ORIG_BIN="$APPDIR/usr/bin/${APP_NAME}"
-if [ -f "$ORIG_BIN" ]; then
-    mv "$ORIG_BIN" "${ORIG_BIN}.bin"
-    cat > "$ORIG_BIN" << WRAPPER
-#!/bin/bash
-# Обёртка для предотвращения конфликтов тем интеграции
-# QT_QPA_PLATFORMTHEME=none — отключить тему интеграции (GTK/Qt конфликт)
-export QT_QPA_PLATFORMTHEME=none
-export QT_QPA_PLATFORM=xcb
-# QTWEBENGINE_RESOURCES_PATH — icudtl.dat, qtwebengine_resources.pak
-# QTWEBENGINE_LOCALES_PATH   — qtwebengine_locales/ (директория с en-US.pak)
-# Структура: usr/lib/qt6/resources/ и usr/lib/qt6/translations/qtwebengine_locales/
-_SCRIPT_DIR="\$(cd "\$(dirname "\$(readlink -f "\$0")")" && pwd)"
-export QTWEBENGINE_RESOURCES_PATH="\${_SCRIPT_DIR}/../lib/qt6/resources"
-export QTWEBENGINE_LOCALES_PATH="\${_SCRIPT_DIR}/../lib/qt6/translations/qtwebengine_locales"
-exec "\${_SCRIPT_DIR}/${APP_NAME}.bin" "\$@"
-WRAPPER
-    chmod +x "$ORIG_BIN"
-    echo "[OK] Обёртка создана"
-else
-    echo "[WARN] Бинарник не найден: $ORIG_BIN"
-fi
-echo "[OK] Файлы скопированы"
-
 # Сборка AppImage
 echo "[INFO] Сборка AppImage через linuxdeploy..."
 export APPIMAGE_EXTRACT_AND_RUN=1
@@ -278,7 +227,7 @@ linuxdeploy \
 # Переименовываем — ищем любой .AppImage файл в текущей директории
 OUTPUT_FILE="${OUTPUT_DIR}/${APP_NAME}-x86_64.appimage"
 echo "[INFO] Поиск созданного AppImage..."
-APPIMAGE_SRC=$(ls -1 *.AppImage 2>/dev/null | head -1)
+APPIMAGE_SRC=$(find . -maxdepth 1 -name '*.AppImage' -print -quit 2>/dev/null)
 if [ -z "$APPIMAGE_SRC" ]; then
     echo "[ERROR] AppImage файл не найден!"
     ls -la
