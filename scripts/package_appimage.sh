@@ -69,24 +69,6 @@ fi
 echo "[OK] Файлы скопированы"
 
 # ─── Упаковка браузеров Playwright ─────────────────────────────────────
-echo "[INFO] Упаковка браузеров Playwright..."
-PLAYWRIGHT_CACHE="${HOME}/.cache/ms-playwright"
-if [ -d "$PLAYWRIGHT_CACHE" ]; then
-    local_pw_browsers="$APPDIR/usr/bin/_internal/playwright/driver/package/.local-browsers"
-    mkdir -p "$local_pw_browsers"
-    for browser_dir in "$PLAYWRIGHT_CACHE"/chromium* "$PLAYWRIGHT_CACHE"/firefox* "$PLAYWRIGHT_CACHE"/webkit*; do
-        if [ -d "$browser_dir" ]; then
-            bname=$(basename "$browser_dir")
-            cp -a "$browser_dir" "$local_pw_browsers/"
-            echo "[OK]  Браузер упакован: $bname"
-        fi
-    done
-    echo "[OK] Браузеры скопированы в $local_pw_browsers"
-else
-    echo "[WARN] Кэш Playwright не найден: $PLAYWRIGHT_CACHE"
-fi
-
-# Icon — resize to 256x256 square
 if [ -f "icon.png" ]; then
     python3 -c '
 from PIL import Image
@@ -208,6 +190,12 @@ if pyqt6_internal.exists():
 
 print("Qt6 libraries copied successfully")
 PYEOF
+
+# Desktop file
+cp markdown-editor.desktop "$APPDIR/usr/share/applications/${APP_NAME}.desktop"
+sed -i 's|Exec=/opt/markdown-editor/markdown-editor|Exec=markdown-editor|' \
+    "$APPDIR/usr/share/applications/${APP_NAME}.desktop"
+echo "[OK] Desktop файл создан"
 
 # Сборка AppImage
 echo "[INFO] Сборка AppImage через linuxdeploy..."
