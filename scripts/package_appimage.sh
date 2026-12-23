@@ -28,7 +28,16 @@ mkdir -p "$APPDIR/usr/share/metainfo"
 
 # Копируем собранные файлы
 echo "[INFO] Подготовка бинарника..."
-cp -r "$SOURCE_DIR"/* "$APPDIR/usr/bin/"
+cp -a "$SOURCE_DIR"/* "$APPDIR/usr/bin/"
+
+# Проверяем, что бинарник — ELF-файл
+if grep -q "ELF" <(file "$APPDIR/usr/bin/${APP_NAME}"); then
+    echo "[OK] Бинарник является ELF-файлом"
+else
+    echo "[ERROR] Бинарник не является ELF-файлом!"
+    file "$APPDIR/usr/bin/${APP_NAME}"
+    exit 1
+fi
 
 # Переименовываем оригинальный бинарник и создаём обёртку
 # Обёртка устанавливает переменные окружения для предотвращения конфликтов
@@ -68,7 +77,7 @@ if [ -d "$PLAYWRIGHT_CACHE" ]; then
     for browser_dir in "$PLAYWRIGHT_CACHE"/chromium* "$PLAYWRIGHT_CACHE"/firefox* "$PLAYWRIGHT_CACHE"/webkit*; do
         if [ -d "$browser_dir" ]; then
             bname=$(basename "$browser_dir")
-            cp -r "$browser_dir" "$local_pw_browsers/"
+            cp -a "$browser_dir" "$local_pw_browsers/"
             echo "[OK]  Браузер упакован: $bname"
         fi
     done
