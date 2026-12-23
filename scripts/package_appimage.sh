@@ -191,11 +191,103 @@ if pyqt6_internal.exists():
 print("Qt6 libraries copied successfully")
 PYEOF
 
-# Desktop file
+# Desktop file (создаём ДО секции Playwright, чтобы добавить Environment)
 cp markdown-editor.desktop "$APPDIR/usr/share/applications/${APP_NAME}.desktop"
 sed -i 's|Exec=/opt/markdown-editor/markdown-editor|Exec=markdown-editor|' \
     "$APPDIR/usr/share/applications/${APP_NAME}.desktop"
 echo "[OK] Desktop файл создан"
+
+# ─── Упаковка Playwright и браузеров ─────────────────────────────────────
+echo "[INFO] Упаковка Playwright и браузеров..."
+python3 << 'PYEOF'
+import os
+import shutil
+from pathlib import Path
+
+appdir = Path("appimage-build") / "markdown-editor.appdir"
+
+# Находим установленный playwright
+import playwright
+playwright_base = Path(playwright.__file__).parent
+
+# Структура внутри playwright: playwright/_internal/driver/package/
+# Playwright ищет браузеры в: <driver_package>/.local-browsers/
+driver_package = playwright_base / "_internal" / "driver" / "package"
+
+# Создаём структуру в AppImage:
+#   usr/bin/_internal/playwright/driver/package/  — playwright driver
+#   usr/bin/_internal/playwright/.local-browsers/  — браузеры
+playwright_app_path = appdir / "usr" / "bin" / "_internal" / "playwright"
+driver_app_path = playwright_app_path / "driver" / "package"
+browsers_app_path = playwright_app_path / ".local-browsers"
+
+driver_app_path.mkdir(parents=True, exist_ok=True)
+browsers_app_path.mkdir(parents=True, exist_ok=True)
+
+# Копируем playwright driver package
+for item in driver_package.iterdir():
+    if item.is_dir():
+        shutil.copytree(item, driver_app_path / item.name, dirs_exist_ok=True)
+    else:
+        shutil.copy2(item, driver_app_path)
+
+print(f"[OK] Playwright driver copied to {driver_app_path}")
+
+# Копируем браузеры из кэша Playwright
+cache_base = Path.home() / ".cache" / "ms-playwright"
+if not cache_base.exists():
+    # Пробуем альтернативные места
+    cache_base = Path.home() / ".local" / "ms-playwright"
+if not cache_base.exists():
+    # Пробуем найти через playwright CLI
+    import subprocess
+    try:
+        result = subprocess.run(
+            ["python", "-m", "playwright", "install", "--list"],
+            capture_output=True, text=True, timeout=30
+        )
+        print(f"[WARN] Cache not found at ~/.cache/ms-playwright, output: {result.stdout[:200]}")
+    except Exception as e:
+        print(f"[WARN] Could not list browsers: {e}")
+
+if cache_base.exists():
+    for browser_dir in cache_base.iterdir():
+        if browser_dir.is_dir():
+            target = browsers_app_path / browser_dir.name
+            if not target.exists():
+                shutil.copytree(browser_dir, target)
+                print(f"  Copied browser: {browser_dir.name}")
+            else:
+                print(f"  Skipped (exists): {browser_dir.name}")
+    print(f"[OK] Browsers copied from {cache_base}")
+else:
+    print(f"[WARN] Playwright browser cache not found at {cache_base}")
+    print("[WARN] Browsers will not be bundled — PDF export will fail")
+    print("[INFO] Install browsers before building: playwright install")
+
+# Устанавливаем переменную окружения для поиска браузеров
+# PLAYWRIGHT_BROWSERS_PATH=0 говорит Playwright искать в .local-browsers
+# относительно директории driver package
+desktop_file = appdir / "usr" / "share" / "applications" / "markdown-editor.desktop"
+if desktop_file.exists():
+    # Добавляем Environment в desktop file
+    with open(desktop_file, "r") as f:
+        content = f.read()
+    if "PLAYWRIGHT_BROWSERS_PATH" not in content:
+        # Вставляем Environment перед Terminal
+        if "Terminal=true" in content:
+            content = content.replace(
+                "Terminal=true",
+                "Environment=PLAYWRIGHT_BROWSERS_PATH=0\nTerminal=true"
+            )
+        else:
+            content += "\nEnvironment=PLAYWRIGHT_BROWSERS_PATH=0"
+        with open(desktop_file, "w") as f:
+            f.write(content)
+        print("[OK] PLAYWRIGHT_BROWSERS_PATH=0 added to desktop file")
+
+print("Playwright bundling completed")
+PYEOF
 
 # Сборка AppImage
 echo "[INFO] Сборка AppImage через linuxdeploy..."
