@@ -216,7 +216,6 @@ if [ -d "$PLAYWRIGHT_CACHE" ]; then
     mkdir -p "$local_pw_browsers"
     for browser_dir in "$PLAYWRIGHT_CACHE"/chromium* "$PLAYWRIGHT_CACHE"/firefox* "$PLAYWRIGHT_CACHE"/webkit*; do
         if [ -d "$browser_dir" ]; then
-            local bname
             bname=$(basename "$browser_dir")
             cp -r "$browser_dir" "$local_pw_browsers/"
             echo "[OK]  Браузер упакован: $bname"
