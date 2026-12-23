@@ -38,7 +38,7 @@ Architecture: ${ARCH}
 Depends: libgl1, libxkbcommon-x11-0, libegl1, libxcb-cursor0, libfontconfig1, libfreetype6
 Maintainer: afaist <afaist@github.com>
 Description: Простой редактор Markdown с предпросмотром и поддержкой LaTeX
-  Markdown-редактор с live-предпросмотром, поддержкой LaTeX-формул (KaTeX),
+  Markdown-редактор с live-предпросмотром, поддержкой LaTeX-формул (MathJax),
   синтаксическим выделением (Prism.js) и экспортом в PDF/HTML.
 EOF
 

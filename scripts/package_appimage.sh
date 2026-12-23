@@ -168,7 +168,7 @@ cat > "$APPDIR/usr/share/metainfo/${APP_NAME}.metainfo.xml" <<EOF
   <name>Markdown Editor</name>
   <summary>Простой редактор Markdown с предпросмотром и поддержкой LaTeX</summary>
   <description>
-    <p>Markdown-редактор с live-предпросмотром, поддержкой LaTeX-формул (KaTeX),
+    <p>Markdown-редактор с live-предпросмотром, поддержкой LaTeX-формул (MathJax),
     синтаксическим выделением (Prism.js) и экспортом в PDF/HTML.</p>
   </description>
   <url type="homepage">https://github.com/afaist/markdown_editor</url>

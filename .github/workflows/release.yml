@@ -77,9 +77,6 @@ jobs:
       - name: Install package
         run: pip install -e .
 
-      - name: Download KaTeX resources
-        run: python markdown_editor_pkg/download_katex.py
-
       - name: Download MathJax resources
         run: python markdown_editor_pkg/download_mathjax.py
 
@@ -179,9 +176,6 @@ jobs:
 
       - name: Install package
         run: pip install -e .
-
-      - name: Download KaTeX resources
-        run: python markdown_editor_pkg\download_katex.py
 
       - name: Download MathJax resources
         run: python markdown_editor_pkg\download_mathjax.py
