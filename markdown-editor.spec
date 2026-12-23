@@ -87,8 +87,11 @@ spellchecker_ret = collect_data_files('spellchecker')
 datas += spellchecker_ret
 
 # Collect playwright data files
-playwright_ret = collect_data_files('playwright')
-datas += playwright_ret
+# NOTE: collect_data_files('playwright') bundles the driver with hardcoded
+# browser paths that break inside AppImage. Instead, we bundle browsers
+# separately and set PLAYWRIGHT_BROWSERS_PATH in the wrapper script.
+# playwright_ret = collect_data_files('playwright')
+# datas += playwright_ret
 locales_dir = Path("locales")
 if locales_dir.is_dir():
     for qm in locales_dir.glob("*.qm"):

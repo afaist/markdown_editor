@@ -106,8 +106,11 @@ build() {
             mkdir -p "$pw_internal_browsers"
             for browser_dir in "$playwright_cache"/chromium* "$playwright_cache"/firefox* "$playwright_cache"/webkit*; do
                 if [ -d "$browser_dir" ]; then
-                    cp -r "$browser_dir"/* "$pw_internal_browsers/" 2>/dev/null || true
-                    log_info "  Браузер скопирован в кэш: $(basename "$browser_dir")"
+                    local bname
+                    bname=$(basename "$browser_dir")
+                    # Копируем каталог с версией целиком
+                    cp -r "$browser_dir" "$pw_internal_browsers/"
+                    log_info "  Скопирован: $bname"
                 fi
             done
         fi

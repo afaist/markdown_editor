@@ -59,6 +59,69 @@ else
 fi
 echo "[OK] Файлы скопированы"
 
+# ─── Упаковка браузеров Playwright ─────────────────────────────────────
+echo "[INFO] Упаковка браузеров Playwright..."
+PLAYWRIGHT_CACHE="${HOME}/.cache/ms-playwright"
+if [ -d "$PLAYWRIGHT_CACHE" ]; then
+    local_pw_browsers="$APPDIR/usr/bin/_internal/playwright/driver/package/.local-browsers"
+    mkdir -p "$local_pw_browsers"
+    for browser_dir in "$PLAYWRIGHT_CACHE"/chromium* "$PLAYWRIGHT_CACHE"/firefox* "$PLAYWRIGHT_CACHE"/webkit*; do
+        if [ -d "$browser_dir" ]; then
+            bname=$(basename "$browser_dir")
+            cp -r "$browser_dir" "$local_pw_browsers/"
+            echo "[OK]  Браузер упакован: $bname"
+        fi
+    done
+    echo "[OK] Браузеры скопированы в $local_pw_browsers"
+else
+    echo "[WARN] Кэш Playwright не найден: $PLAYWRIGHT_CACHE"
+fi
+
+# Icon — resize to 256x256 square
+if [ -f "icon.png" ]; then
+    python3 -c '
+from PIL import Image
+src = Image.open("icon.png")
+w, h = src.size
+print(f"Icon original size: {w}x{h}")
+src.thumbnail((256, 256), Image.LANCZOS)
+if w != h:
+    x = (w - h) // 2 if w > h else 0
+    y = (h - w) // 2 if h > w else 0
+    src = src.crop((x, y, x + min(w,h), y + min(w,h)))
+    src = src.resize((256, 256), Image.LANCZOS)
+src.save("appimage-build/markdown-editor.appdir/usr/share/icons/hicolor/256x256/apps/markdown-editor.png")
+print("Icon resized to 256x256")
+'
+fi
+echo "[OK] Иконка обработана"
+
+# Metainfo
+cat > "$APPDIR/usr/share/metainfo/${APP_NAME}.metainfo.xml" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>${APP_NAME}</id>
+  <name>Markdown Editor</name>
+  <summary>Простой редактор Markdown с предпросмотром и поддержкой LaTeX</summary>
+  <description>
+    <p>Markdown-редактор с live-предпросмотром, поддержкой LaTeX-формул (MathJax),
+    синтаксическим выделением (Prism.js) и экспортом в PDF/HTML.</p>
+  </description>
+  <url type="homepage">https://github.com/afaist/markdown_editor</url>
+  <provides>
+    <binary>${APP_NAME}</binary>
+  </provides>
+  <launchable type="desktop-id">${APP_NAME}.desktop</launchable>
+</component>
+EOF
+echo "[OK] Metainfo создан"
+
+# Устанавливаем RPATH
+echo "[INFO] Настройка RPATH..."
+RPATH_VAL='$ORIGIN/../lib/qt6:$ORIGIN'
+patchelf --set-rpath "$RPATH_VAL" "$APPDIR/usr/bin/${APP_NAME}.bin" || true
+echo "[OK] RPATH настроен"
+
 # Копируем Qt6 библиотеки из pip-пакета
 echo "[INFO] Копирование Qt6 библиотек..."
 python3 << 'PYEOF'
@@ -141,50 +204,53 @@ sed -i 's|Exec=/opt/markdown-editor/markdown-editor|Exec=markdown-editor|' \
     "$APPDIR/usr/share/applications/${APP_NAME}.desktop"
 echo "[OK] Desktop файл создан"
 
-# Icon — resize to 256x256 square
-if [ -f "icon.png" ]; then
-    python3 -c '
-from PIL import Image
-src = Image.open("icon.png")
-w, h = src.size
-print(f"Icon original size: {w}x{h}")
-src.thumbnail((256, 256), Image.LANCZOS)
-if w != h:
-    x = (w - h) // 2 if w > h else 0
-    y = (h - w) // 2 if h > w else 0
-    src = src.crop((x, y, x + min(w,h), y + min(w,h)))
-    src = src.resize((256, 256), Image.LANCZOS)
-src.save("appimage-build/markdown-editor.appdir/usr/share/icons/hicolor/256x256/apps/markdown-editor.png")
-print("Icon resized to 256x256")
-'
+# ─── Упаковка браузеров Playwright ─────────────────────────────────────
+echo "[INFO] Упаковка браузеров Playwright..."
+
+PLAYWRIGHT_CACHE="${HOME}/.cache/ms-playwright"
+if [ -d "$PLAYWRIGHT_CACHE" ]; then
+    # Копируем браузеры в кэш Playwright внутри AppImage
+    # Playwright хранит жёстко закодированный путь к браузерам в
+    # _internal/playwright/driver/package/.local-browsers/
+    local_pw_browsers="$APPDIR/usr/bin/_internal/playwright/driver/package/.local-browsers"
+    mkdir -p "$local_pw_browsers"
+    for browser_dir in "$PLAYWRIGHT_CACHE"/chromium* "$PLAYWRIGHT_CACHE"/firefox* "$PLAYWRIGHT_CACHE"/webkit*; do
+        if [ -d "$browser_dir" ]; then
+            local bname
+            bname=$(basename "$browser_dir")
+            cp -r "$browser_dir" "$local_pw_browsers/"
+            echo "[OK]  Браузер упакован: $bname"
+        fi
+    done
+    echo "[OK] Браузеры скопированы в $local_pw_browsers"
+else
+    echo "[WARN] Кэш Playwright не найден: $PLAYWRIGHT_CACHE"
 fi
-echo "[OK] Иконка обработана"
 
-# Metainfo
-cat > "$APPDIR/usr/share/metainfo/${APP_NAME}.metainfo.xml" <<EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<component type="desktop-application">
-  <id>${APP_NAME}</id>
-  <name>Markdown Editor</name>
-  <summary>Простой редактор Markdown с предпросмотром и поддержкой LaTeX</summary>
-  <description>
-    <p>Markdown-редактор с live-предпросмотром, поддержкой LaTeX-формул (MathJax),
-    синтаксическим выделением (Prism.js) и экспортом в PDF/HTML.</p>
-  </description>
-  <url type="homepage">https://github.com/afaist/markdown_editor</url>
-  <provides>
-    <binary>${APP_NAME}</binary>
-  </provides>
-  <launchable type="desktop-id">${APP_NAME}.desktop</launchable>
-</component>
-EOF
-echo "[OK] Metainfo создан"
-
-# Устанавливаем RPATH
-echo "[INFO] Настройка RPATH..."
-RPATH_VAL='$ORIGIN/../lib/qt6:$ORIGIN'
-patchelf --set-rpath "$RPATH_VAL" "$APPDIR/usr/bin/${APP_NAME}.bin" || true
-echo "[OK] RPATH настроен"
+# ─── Создание обёртки ─────────────────────────────────────────────────
+ORIG_BIN="$APPDIR/usr/bin/${APP_NAME}"
+if [ -f "$ORIG_BIN" ]; then
+    mv "$ORIG_BIN" "${ORIG_BIN}.bin"
+    cat > "$ORIG_BIN" << WRAPPER
+#!/bin/bash
+# Обёртка для предотвращения конфликтов тем интеграции
+# QT_QPA_PLATFORMTHEME=none — отключить тему интеграции (GTK/Qt конфликт)
+export QT_QPA_PLATFORMTHEME=none
+export QT_QPA_PLATFORM=xcb
+# QTWEBENGINE_RESOURCES_PATH — icudtl.dat, qtwebengine_resources.pak
+# QTWEBENGINE_LOCALES_PATH   — qtwebengine_locales/ (директория с en-US.pak)
+# Структура: usr/lib/qt6/resources/ и usr/lib/qt6/translations/qtwebengine_locales/
+_SCRIPT_DIR="\$(cd "\$(dirname "\$(readlink -f "\$0")")" && pwd)"
+export QTWEBENGINE_RESOURCES_PATH="\${_SCRIPT_DIR}/../lib/qt6/resources"
+export QTWEBENGINE_LOCALES_PATH="\${_SCRIPT_DIR}/../lib/qt6/translations/qtwebengine_locales"
+exec "\${_SCRIPT_DIR}/${APP_NAME}.bin" "\$@"
+WRAPPER
+    chmod +x "$ORIG_BIN"
+    echo "[OK] Обёртка создана"
+else
+    echo "[WARN] Бинарник не найден: $ORIG_BIN"
+fi
+echo "[OK] Файлы скопированы"
 
 # Сборка AppImage
 echo "[INFO] Сборка AppImage через linuxdeploy..."
