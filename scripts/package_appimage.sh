@@ -56,9 +56,11 @@ export QT_QPA_PLATFORM=xcb
 # QTWEBENGINE_RESOURCES_PATH — icudtl.dat, qtwebengine_resources.pak
 # QTWEBENGINE_LOCALES_PATH   — qtwebengine_locales/ (директория с en-US.pak)
 # Структура: usr/lib/qt6/resources/ и usr/lib/qt6/translations/qtwebengine_locales/
+# PLAYWRIGHT_BROWSERS_PATH=0 — искать браузеры в .local-browsers/
 _SCRIPT_DIR="\$(cd "\$(dirname "\$(readlink -f "\$0")")" && pwd)"
 export QTWEBENGINE_RESOURCES_PATH="\${_SCRIPT_DIR}/../lib/qt6/resources"
 export QTWEBENGINE_LOCALES_PATH="\${_SCRIPT_DIR}/../lib/qt6/translations/qtwebengine_locales"
+export PLAYWRIGHT_BROWSERS_PATH=0
 exec "\${_SCRIPT_DIR}/${APP_NAME}.bin" "\$@"
 WRAPPER
     chmod +x "$ORIG_BIN"
@@ -283,27 +285,6 @@ else:
     print(f"[WARN] Playwright browser cache not found at {cache_base}")
     print("[WARN] Browsers will not be bundled — PDF export will fail")
     print("[INFO] Install browsers before building: playwright install")
-
-# Устанавливаем переменную окружения для поиска браузеров
-# PLAYWRIGHT_BROWSERS_PATH=0 говорит Playwright искать в .local-browsers
-# относительно директории driver package
-desktop_file = appdir / "usr" / "share" / "applications" / "markdown-editor.desktop"
-if desktop_file.exists():
-    # Добавляем Environment в desktop file
-    with open(desktop_file, "r") as f:
-        content = f.read()
-    if "PLAYWRIGHT_BROWSERS_PATH" not in content:
-        # Вставляем Environment перед Terminal
-        if "Terminal=true" in content:
-            content = content.replace(
-                "Terminal=true",
-                "Environment=PLAYWRIGHT_BROWSERS_PATH=0\nTerminal=true"
-            )
-        else:
-            content += "\nEnvironment=PLAYWRIGHT_BROWSERS_PATH=0"
-        with open(desktop_file, "w") as f:
-            f.write(content)
-        print("[OK] PLAYWRIGHT_BROWSERS_PATH=0 added to desktop file")
 
 print("Playwright bundling completed")
 PYEOF
