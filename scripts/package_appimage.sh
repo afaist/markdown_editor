@@ -188,6 +188,25 @@ if pyqt6_internal.exists():
         if item.is_file():
             shutil.copy2(item, appdir / "usr" / "bin")
 
+# PIL (Pillow) — используется для обработки иконки AppImage
+try:
+    import PIL
+    pil_base = Path(PIL.__file__).parent
+    pil_dest = appdir / "usr" / "bin" / "_internal"
+    pil_dest.mkdir(parents=True, exist_ok=True)
+    for item in pil_base.iterdir():
+        if item.is_file():
+            shutil.copy2(item, pil_dest)
+    # pillow.libs (shared libs)
+    pil_libs = pil_base / ".." / "pillow.libs"
+    if pil_libs.exists():
+        for item in pil_libs.iterdir():
+            if item.is_file():
+                shutil.copy2(item, pil_dest)
+    print("[OK] PIL (Pillow) copied")
+except ImportError:
+    print("[WARN] PIL not installed, skipping")
+
 print("Qt6 libraries copied successfully")
 PYEOF
 
@@ -210,16 +229,16 @@ appdir = Path("appimage-build") / "markdown-editor.appdir"
 import playwright
 playwright_base = Path(playwright.__file__).parent
 
-# Структура внутри playwright: playwright/_internal/driver/package/
-# Playwright ищет браузеры в: <driver_package>/.local-browsers/
-driver_package = playwright_base / "_internal" / "driver" / "package"
+# Структура внутри playwright: playwright/driver/package/
+# Playwright ищет браузеры в: <driver_package_parent>/.local-browsers/
+driver_package = playwright_base / "driver" / "package"
 
 # Создаём структуру в AppImage:
-#   usr/bin/_internal/playwright/driver/package/  — playwright driver
-#   usr/bin/_internal/playwright/.local-browsers/  — браузеры
-playwright_app_path = appdir / "usr" / "bin" / "_internal" / "playwright"
+#   usr/bin/playwright/driver/package/  — playwright driver
+#   usr/bin/playwright/driver/.local-browsers/  — браузеры
+playwright_app_path = appdir / "usr" / "bin" / "playwright"
 driver_app_path = playwright_app_path / "driver" / "package"
-browsers_app_path = playwright_app_path / ".local-browsers"
+browsers_app_path = playwright_app_path / "driver" / ".local-browsers"
 
 driver_app_path.mkdir(parents=True, exist_ok=True)
 browsers_app_path.mkdir(parents=True, exist_ok=True)
