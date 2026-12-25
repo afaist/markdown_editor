@@ -238,6 +238,8 @@ driver_package = playwright_base / "driver" / "package"
 # Создаём структуру в AppImage:
 #   usr/bin/playwright/driver/package/  — playwright driver
 #   usr/bin/playwright/driver/.local-browsers/  — браузеры
+# (Playwright с PLAYWRIGHT_BROWSERS_PATH=0 ищет .local-browsers
+#  в родителе директории package/, т.е. в driver/)
 playwright_app_path = appdir / "usr" / "bin" / "playwright"
 driver_app_path = playwright_app_path / "driver" / "package"
 browsers_app_path = playwright_app_path / "driver" / ".local-browsers"
