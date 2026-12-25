@@ -56,11 +56,9 @@ export QT_QPA_PLATFORM=xcb
 # QTWEBENGINE_RESOURCES_PATH — icudtl.dat, qtwebengine_resources.pak
 # QTWEBENGINE_LOCALES_PATH   — qtwebengine_locales/ (директория с en-US.pak)
 # Структура: usr/lib/qt6/resources/ и usr/lib/qt6/translations/qtwebengine_locales/
-# PLAYWRIGHT_BROWSERS_PATH=0 — искать браузеры в .local-browsers/
 _SCRIPT_DIR="\$(cd "\$(dirname "\$(readlink -f "\$0")")" && pwd)"
 export QTWEBENGINE_RESOURCES_PATH="\${_SCRIPT_DIR}/../lib/qt6/resources"
 export QTWEBENGINE_LOCALES_PATH="\${_SCRIPT_DIR}/../lib/qt6/translations/qtwebengine_locales"
-export PLAYWRIGHT_BROWSERS_PATH=0
 exec "\${_SCRIPT_DIR}/${APP_NAME}.bin" "\$@"
 WRAPPER
     chmod +x "$ORIG_BIN"
@@ -232,17 +230,15 @@ import playwright
 playwright_base = Path(playwright.__file__).parent
 
 # Структура внутри playwright: playwright/driver/package/
-# Playwright ищет браузеры в: <driver_package_parent>/.local-browsers/
+# Playwright ищет браузеры в: <driver_package>/.local-browsers/
 driver_package = playwright_base / "driver" / "package"
 
 # Создаём структуру в AppImage:
-#   usr/bin/playwright/driver/package/  — playwright driver
-#   usr/bin/playwright/driver/.local-browsers/  — браузеры
-# (Playwright с PLAYWRIGHT_BROWSERS_PATH=0 ищет .local-browsers
-#  в родителе директории package/, т.е. в driver/)
-playwright_app_path = appdir / "usr" / "bin" / "playwright"
+#   usr/bin/_internal/playwright/driver/package/  — playwright driver
+#   usr/bin/_internal/playwright/driver/package/.local-browsers/  — браузеры
+playwright_app_path = appdir / "usr" / "bin" / "_internal" / "playwright"
 driver_app_path = playwright_app_path / "driver" / "package"
-browsers_app_path = playwright_app_path / "driver" / ".local-browsers"
+browsers_app_path = driver_app_path / ".local-browsers"
 
 driver_app_path.mkdir(parents=True, exist_ok=True)
 browsers_app_path.mkdir(parents=True, exist_ok=True)
