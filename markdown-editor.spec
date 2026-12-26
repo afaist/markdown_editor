@@ -4,6 +4,9 @@ from pathlib import Path
 import sysconfig
 from PyInstaller.utils.hooks import collect_all, collect_data_files, collect_submodules
 
+# Version from environment (set by build script) or fallback
+_version = os.environ.get('MARKDOWN_EDITOR_VERSION', '1.3.3')
+
 datas = []
 binaries = []
 hiddenimports = [
@@ -142,6 +145,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
+    env=[('MARKDOWN_EDITOR_VERSION', _version)],
 )
 coll = COLLECT(
     exe,

@@ -3,6 +3,11 @@
 
 from __future__ import annotations
 
+import os
+
 __all__: list[str] = []
 
-__version__ = "1.3.1"
+__version__ = os.environ.get(
+    "MARKDOWN_EDITOR_VERSION",
+    "1.3.3",
+)

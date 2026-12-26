@@ -84,6 +84,8 @@ jobs:
         run: python markdown_editor_pkg/download_prism.py
 
       - name: Build with PyInstaller
+        env:
+          MARKDOWN_EDITOR_VERSION: "${{ steps.getver.outputs.VERSION }}"
         run: |
           pyinstaller --clean --noconfirm markdown-editor.spec
 
@@ -95,6 +97,11 @@ jobs:
       - name: Get version helper
         id: getver
         run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            VERSION=$(python3 /tmp/get_version.py)
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
           cat > /tmp/get_version.py << 'SCRIPTEND'
           import sys
           try:
@@ -184,6 +191,8 @@ jobs:
         run: python markdown_editor_pkg\download_prism.py
 
       - name: Build with PyInstaller
+        env:
+          MARKDOWN_EDITOR_VERSION: "${{ steps.getver.outputs.VERSION }}"
         run: |
           pyinstaller --clean --noconfirm markdown-editor.spec
 
