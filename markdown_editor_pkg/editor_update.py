@@ -44,8 +44,8 @@ DOWNLOAD_DIR = Path.home() / ".local" / "share" / "markdown_editor" / "downloads
 class _UpdateCheckThread(QThread):
     """Background thread for checking GitHub API."""
 
-    result_signal = pyqtSignal(object, arguments=["info"])  # type: ignore[misc]  # UpdateInfo | None
-    error_signal = pyqtSignal(str, arguments=["msg"])  # type: ignore[misc]
+    result_signal = pyqtSignal(object, arguments=["info"])  # type: ignore[misc,call-arg]  # UpdateInfo | None
+    error_signal = pyqtSignal(str, arguments=["msg"])  # type: ignore[misc,call-arg]
     no_update_signal = pyqtSignal()  # type: ignore[misc,call-arg]  # no update available
 
     def __init__(self, current_version: str, parent: QThread | None = None) -> None:
@@ -107,9 +107,9 @@ class _UpdateCheckThread(QThread):
 class _DownloadThread(QThread):
     """Background thread for downloading an update file."""
 
-    progress_signal = pyqtSignal(int, arguments=["pct"])  # type: ignore[misc]  # percentage
-    finished_signal = pyqtSignal(str, arguments=["path"])  # type: ignore[misc]  # file path
-    error_signal = pyqtSignal(str, arguments=["msg"])  # type: ignore[misc]
+    progress_signal = pyqtSignal(int, arguments=["pct"])  # type: ignore[misc,call-arg]  # percentage
+    finished_signal = pyqtSignal(str, arguments=["path"])  # type: ignore[misc,call-arg]  # file path
+    error_signal = pyqtSignal(str, arguments=["msg"])  # type: ignore[misc,call-arg]
 
     def __init__(self, download_url: str, parent: QThread | None = None) -> None:
         super().__init__(parent)
