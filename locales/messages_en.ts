@@ -1118,5 +1118,287 @@ LaTeX and Markdown support.</source>
         <source>Page {page} of {total}</source>
         <translation>Page {page} of {total}</translation>
     </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="1061"/>
+        <source>Check for Updates...</source>
+        <translation>Check for Updates...</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_components.py" line="1064"/>
+        <source>Download Examples</source>
+        <translation>Download Examples</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="232"/>
+        <source>Update Available</source>
+        <translation>Update Available</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="236"/>
+        <source>Version {} is available!</source>
+        <translation>Version {} is available!</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="278"/>
+        <source>Download</source>
+        <translation>Download</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="280"/>
+        <source>Remind Later</source>
+        <translation>Remind Later</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="282"/>
+        <source>Don't Show Again</source>
+        <translation>Don't Show Again</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="299"/>
+        <source>No Asset Found</source>
+        <translation>No Asset Found</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="302"/>
+        <source>No downloadable asset found for your platform. Please download manually from the release page.</source>
+        <translation>No downloadable asset found for your platform. Please download manually from the release page.</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="311"/>
+        <source>No Download URL</source>
+        <translation>No Download URL</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="314"/>
+        <source>Could not determine download URL.</source>
+        <translation>Could not determine download URL.</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="353"/>
+        <source>Downloading update...</source>
+        <translation>Downloading update...</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="355"/>
+        <source>Downloading</source>
+        <translation>Downloading</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="365"/>
+        <source>Download Complete</source>
+        <translation>Download Complete</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="367"/>
+        <source>Update downloaded successfully. Would you like to install it now?</source>
+        <translation>Update downloaded successfully. Would you like to install it now?</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="372"/>
+        <source>Download Error</source>
+        <translation>Download Error</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="375"/>
+        <source>Download failed: {}</source>
+        <translation>Download failed: {}</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="288"/>
+        <source>Update Failed</source>
+        <translation>Update Failed</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="291"/>
+        <source>Update file not found: {}</source>
+        <translation>Update file not found: {}</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="303"/>
+        <source>Unsupported Format</source>
+        <translation>Unsupported Format</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="306"/>
+        <source>Unsupported update format: {}</source>
+        <translation>Unsupported update format: {}</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="317"/>
+        <source>Unsupported Platform</source>
+        <translation>Unsupported Platform</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="320"/>
+        <source>Automatic update is not supported on this platform.</source>
+        <translation>Automatic update is not supported on this platform.</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="329"/>
+        <source>AppImage Update</source>
+        <translation>AppImage Update</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="332"/>
+        <source>AppImage cannot be replaced while running.
+Would you like to close the editor and replace the AppImage file?</source>
+        <translation>AppImage cannot be replaced while running.
+Would you like to close the editor and replace the AppImage file?</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="341"/>
+        <source>Update Ready</source>
+        <translation>Update Ready</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="344"/>
+        <source>Update applied. Please restart the application.</source>
+        <translation>Update applied. Please restart the application.</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="349"/>
+        <source>AppImage Not Detected</source>
+        <translation>AppImage Not Detected</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="352"/>
+        <source>Could not detect the AppImage path. Please replace the file manually.</source>
+        <translation>Could not detect the AppImage path. Please replace the file manually.</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="351"/>
+        <source>Copy Failed</source>
+        <translation>Copy Failed</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="350"/>
+        <source>Failed to replace AppImage: {}</source>
+        <translation>Failed to replace AppImage: {}</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="363"/>
+        <source>Install Update</source>
+        <translation>Install Update</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="366"/>
+        <source>Installing the update requires administrator privileges.
+Do you want to install {} now?</source>
+        <translation>Installing the update requires administrator privileges.
+Do you want to install {} now?</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="383"/>
+        <source>Update Installed</source>
+        <translation>Update Installed</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="386"/>
+        <source>Update installed successfully. Please restart the application.</source>
+        <translation>Update installed successfully. Please restart the application.</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="390"/>
+        <source>Installation Failed</source>
+        <translation>Installation Failed</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="393"/>
+        <source>dpkg failed:
+{}</source>
+        <translation>dpkg failed:
+{}</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="398"/>
+        <source>dpkg Not Found</source>
+        <translation>dpkg Not Found</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="401"/>
+        <source>dpkg command not found. Please install manually:
+ sudo dpkg -i {}</source>
+        <translation>dpkg command not found. Please install manually:
+ sudo dpkg -i {}</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="405"/>
+        <source>Installation Timeout</source>
+        <translation>Installation Timeout</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="408"/>
+        <source>Installation took too long.</source>
+        <translation>Installation took too long.</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="412"/>
+        <source>Installation Error</source>
+        <translation>Installation Error</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="415"/>
+        <source>Failed to run dpkg: {}</source>
+        <translation>Failed to run dpkg: {}</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="424"/>
+        <source>Manual Update Required</source>
+        <translation>Manual Update Required</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="427"/>
+        <source>Please extract {} to your installation directory manually.
+The file is located at:
+{}</source>
+        <translation>Please extract {} to your installation directory manually.
+The file is located at:
+{}</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="435"/>
+        <source>Update</source>
+        <translation>Update</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="438"/>
+        <source>The application will be updated and restarted. Continue?</source>
+        <translation>The application will be updated and restarted. Continue?</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="450"/>
+        <source>Update Complete</source>
+        <translation>Update Complete</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="453"/>
+        <source>Update applied successfully. Please restart the application.</source>
+        <translation>Update applied successfully. Please restart the application.</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="457"/>
+        <source>Corrupted File</source>
+        <translation>Corrupted File</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="460"/>
+        <source>The downloaded file is corrupted. Please try downloading again.</source>
+        <translation>The downloaded file is corrupted. Please try downloading again.</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="464"/>
+        <source>Failed to apply update: {}</source>
+        <translation>Failed to apply update: {}</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="392"/>
+        <source>No Update Available</source>
+        <translation>No Update Available</translation>
+    </message>
+    <message>
+        <location filename="../markdown_editor_pkg/editor_update.py" line="395"/>
+        <source>You are using the latest version ({}).</source>
+        <translation>You are using the latest version ({}).</translation>
+    </message>
 </context>
 </TS>

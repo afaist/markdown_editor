@@ -22,6 +22,7 @@ from markdown_editor_pkg.editor_find import FindReplaceHandler
 from markdown_editor_pkg.editor_help import HelpHandler
 from markdown_editor_pkg.editor_session import SessionHandler
 from markdown_editor_pkg.editor_themes import ThemeFontHandler
+from markdown_editor_pkg.editor_update import UpdateHandler
 from markdown_editor_pkg.examples_downloader import ExamplesDownloader
 from markdown_editor_pkg.file_operations import EditorState, FileExport, FileIO
 from markdown_editor_pkg.i18n import tr
@@ -145,6 +146,14 @@ class MarkdownEditorPyQt(QMainWindow):
         # SpellCheckerHandler создаём до init_ui() — MenuBuilder читает is_enabled
         self.spell_checker = SpellCheckerHandler(self)
 
+        # Update handler
+        self.update_handler = UpdateHandler(self)
+
+        # Auto-check updates timer (5 seconds after start)
+        self._update_check_timer = QTimer()
+        self._update_check_timer.setSingleShot(True)
+        self._update_check_timer.timeout.connect(self._check_for_updates)
+
         # Инициализация
         try:
             self.init_ui()
@@ -170,6 +179,9 @@ class MarkdownEditorPyQt(QMainWindow):
             self.session_handler.load_session()
         except Exception:
             logger.warning("Failed to load session", exc_info=True)
+
+        # Auto-check updates after 5 seconds
+        self._update_check_timer.start(5000)
 
         logger.info("Editor initialization complete")
 
@@ -378,6 +390,13 @@ class MarkdownEditorPyQt(QMainWindow):
 
     def _show_download_examples(self) -> None:
         self.examples_downloader.download_examples()
+
+    def _check_for_updates(self) -> None:
+        """Check for updates (called by QTimer)."""
+        try:
+            self.update_handler.check_for_updates()
+        except Exception:
+            logger.warning("Update check failed", exc_info=True)
 
     def _show_restart_notification(self) -> None:
         """Show a notification that UI text will update on next restart."""

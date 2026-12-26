@@ -39,6 +39,9 @@ DEFAULTS: dict[str, Any] = {
     "disable_gpu": False,
     "show_line_numbers": False,
     "spell_check_enabled": False,
+    "auto_check_updates": True,
+    "last_update_check": "",
+    "update_remind_days": 7,
 }
 
 

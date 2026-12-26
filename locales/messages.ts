@@ -1551,5 +1551,225 @@ LaTeX and Markdown support.</source>
         <translation type="vanished">Разработано на Python 3.12+, PyQt6, QtWebEngine
 Поддержка LaTeX и Markdown.</translation>
     </message>
+    <message>
+        <source>Check for Updates...</source>
+        <translation>Проверка обновлений...</translation>
+    </message>
+    <message>
+        <source>Download Examples</source>
+        <translation>Скачать примеры</translation>
+    </message>
+    <message>
+        <source>Update Available</source>
+        <translation>Доступно обновление</translation>
+    </message>
+    <message>
+        <source>Version {} is available!</source>
+        <translation>Доступна версия {}!</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Скачать</translation>
+    </message>
+    <message>
+        <source>Remind Later</source>
+        <translation>Напомнить позже</translation>
+    </message>
+    <message>
+        <source>Don't Show Again</source>
+        <translation>Больше не показывать</translation>
+    </message>
+    <message>
+        <source>No Asset Found</source>
+        <translation>Файл не найден</translation>
+    </message>
+    <message>
+        <source>No downloadable asset found for your platform. Please download manually from the release page.</source>
+        <translation>Не найден файл для вашей платформы. Скачайте вручную со страницы релизов.</translation>
+    </message>
+    <message>
+        <source>No Download URL</source>
+        <translation>Нет ссылки для скачивания</translation>
+    </message>
+    <message>
+        <source>Could not determine download URL.</source>
+        <translation>Не удалось определить ссылку для скачивания.</translation>
+    </message>
+    <message>
+        <source>Downloading update...</source>
+        <translation>Скачивание обновления...</translation>
+    </message>
+    <message>
+        <source>Downloading</source>
+        <translation>Скачивание</translation>
+    </message>
+    <message>
+        <source>Download Complete</source>
+        <translation>Скачивание завершено</translation>
+    </message>
+    <message>
+        <source>Update downloaded successfully. Would you like to install it now?</source>
+        <translation>Обновление успешно скачано. Хотите установить сейчас?</translation>
+    </message>
+    <message>
+        <source>Download Error</source>
+        <translation>Ошибка скачивания</translation>
+    </message>
+    <message>
+        <source>Download failed: {}</source>
+        <translation>Ошибка скачивания: {}</translation>
+    </message>
+    <message>
+        <source>Update Failed</source>
+        <translation>Ошибка обновления</translation>
+    </message>
+    <message>
+        <source>Update file not found: {}</source>
+        <translation>Файл обновления не найден: {}</translation>
+    </message>
+    <message>
+        <source>Unsupported Format</source>
+        <translation>Неподдерживаемый формат</translation>
+    </message>
+    <message>
+        <source>Unsupported update format: {}</source>
+        <translation>Неподдерживаемый формат обновления: {}</translation>
+    </message>
+    <message>
+        <source>Unsupported Platform</source>
+        <translation>Неподдерживаемая платформа</translation>
+    </message>
+    <message>
+        <source>Automatic update is not supported on this platform.</source>
+        <translation>Автоматическое обновление не поддерживается на этой платформе.</translation>
+    </message>
+    <message>
+        <source>AppImage Update</source>
+        <translation>Обновление AppImage</translation>
+    </message>
+    <message>
+        <source>AppImage cannot be replaced while running.
+Would you like to close the editor and replace the AppImage file?</source>
+        <translation>AppImage нельзя заменить во время работы.
+Закрыть редактор и заменить файл AppImage?</translation>
+    </message>
+    <message>
+        <source>Update Ready</source>
+        <translation>Обновление готово</translation>
+    </message>
+    <message>
+        <source>Update applied. Please restart the application.</source>
+        <translation>Обновление применено. Перезапустите приложение.</translation>
+    </message>
+    <message>
+        <source>AppImage Not Detected</source>
+        <translation>AppImage не обнаружен</translation>
+    </message>
+    <message>
+        <source>Could not detect the AppImage path. Please replace the file manually.</source>
+        <translation>Не удалось определить путь к AppImage. Замените файл вручную.</translation>
+    </message>
+    <message>
+        <source>Copy Failed</source>
+        <translation>Ошибка копирования</translation>
+    </message>
+    <message>
+        <source>Failed to replace AppImage: {}</source>
+        <translation>Не удалось заменить AppImage: {}</translation>
+    </message>
+    <message>
+        <source>Install Update</source>
+        <translation>Установить обновление</translation>
+    </message>
+    <message>
+        <source>Installing the update requires administrator privileges.
+Do you want to install {} now?</source>
+        <translation>Для установки обновления нужны права администратора.
+Установить {} сейчас?</translation>
+    </message>
+    <message>
+        <source>Update Installed</source>
+        <translation>Обновление установлено</translation>
+    </message>
+    <message>
+        <source>Update installed successfully. Please restart the application.</source>
+        <translation>Обновление успешно установлено. Перезапустите приложение.</translation>
+    </message>
+    <message>
+        <source>Installation Failed</source>
+        <translation>Ошибка установки</translation>
+    </message>
+    <message>
+        <source>dpkg failed:
+{}</source>
+        <translation>dpkg завершился ошибкой:
+{}</translation>
+    </message>
+    <message>
+        <source>dpkg Not Found</source>
+        <translation>dpkg не найден</translation>
+    </message>
+    <message>
+        <source>dpkg command not found. Please install manually:
+ sudo dpkg -i {}</source>
+        <translation>Команда dpkg не найдена. Установите вручную:
+ sudo dpkg -i {}</translation>
+    </message>
+    <message>
+        <source>Installation Timeout</source>
+        <translation>Таймаут установки</translation>
+    </message>
+    <message>
+        <source>Installation took too long.</source>
+        <translation>Установка заняла слишком много времени.</translation>
+    </message>
+    <message>
+        <source>Installation Error</source>
+        <translation>Ошибка установки</translation>
+    </message>
+    <message>
+        <source>Failed to run dpkg: {}</source>
+        <translation>Не удалось выполнить dpkg: {}</translation>
+    </message>
+    <message>
+        <source>Manual Update Required</source>
+        <translation>Требуется ручное обновление</translation>
+    </message>
+    <message>
+        <source>Please extract {} to your installation directory manually.
+The file is located at:
+{}</source>
+        <translation>Извлеките {} в папку установки вручную.
+Файл находится по адресу:
+{}</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Обновление</translation>
+    </message>
+    <message>
+        <source>The application will be updated and restarted. Continue?</source>
+        <translation>Приложение будет обновлено и перезапущено. Продолжить?</translation>
+    </message>
+    <message>
+        <source>Update Complete</source>
+        <translation>Обновление завершено</translation>
+    </message>
+    <message>
+        <source>Update applied successfully. Please restart the application.</source>
+        <translation>Обновление применено. Перезапустите приложение.</translation>
+    </message>
+    <message>
+        <source>Corrupted File</source>
+        <translation>Файл повреждён</translation>
+    </message>
+    <message>
+        <source>The downloaded file is corrupted. Please try downloading again.</source>
+        <translation>Скачанный файл повреждён. Попробуйте скачать снова.</translation>
+    </message>
+    <message>
+        <source>Failed to apply update: {}</source>
+        <translation>Не удалось применить обновление: {}</translation>
+    </message>
 </context>
 </TS>

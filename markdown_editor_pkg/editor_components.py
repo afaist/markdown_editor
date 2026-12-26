@@ -1058,6 +1058,7 @@ class MenuBuilder:
         assert help_menu is not None
 
         self._add_action(help_menu, tr("About"), parent._show_about)
+        self._add_action(help_menu, tr("Check for Updates..."), parent._check_for_updates)
         self._add_action(help_menu, tr("Keyboard Shortcuts"), parent._show_shortcuts)
         self._add_action(help_menu, tr("Markdown Help"), parent._show_markdown_help)
         self._add_action(help_menu, tr("Download Examples"), parent._show_download_examples)
