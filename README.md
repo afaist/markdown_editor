@@ -8,7 +8,7 @@ A simple and functional Markdown editor with real-time preview and LaTeX formula
 
 Markdown Editor is a desktop application for creating and editing Markdown documents with instant preview. It supports inline and block LaTeX formulas via MathJax, multiple themes, HTML and PDF export, GitHub Callouts, strikethrough text, task lists, and numerous formatting tools.
 
-**Version:** 1.3.3  
+**Version:** 1.3.4  
 **Technologies:** Python 3.12+, PyQt6, QtWebEngine, MathJax, Python-Markdown, Prism.js
 
 ## 📝 Examples
@@ -46,6 +46,7 @@ Markdown Editor is a desktop application for creating and editing Markdown docum
 - ✅ **Markdown Validation** — syntax validation with detailed error/warning/info report dialog, colored severity levels, and auto-fix suggestions
 - 🖥️ **QPlainTextEdit** — editor based on QPlainTextEdit for better performance with large files and native line number support
 - ✅ **Spell Check** — Russian + English spell checking with custom dictionary, on-demand check (selection or entire document), click on misspelled word for suggestions and "Add to dictionary", state persisted in settings (`~/.markdown_editor_config.json`). Hotkeys: `Ctrl+Shift+S` (check selection), `Ctrl+Shift+A` (check all). Context menu includes all standard Qt actions plus spell check controls.
+- 🔄 **Check for Updates** — automatic GitHub Releases check on startup (5s delay, 7-day cache), manual check via Help menu, platform-aware download/install (AppImage/DEB/tar.gz/ZIP)
 - ⚙️ **Options Menu** — centralized settings: language, GPU acceleration toggle, spell check toggle, default directory, open last file on startup, reset settings
 - 📂 **Documents Folder Default** — when no default directory is set, file dialogs open in the system Documents folder
 - 📥 **Download Examples** — Help menu item to download example Markdown files from the GitHub repository
@@ -266,6 +267,7 @@ All formatting tools with hotkeys are available in the **Markdown** menu:
 **Help:**
 
 - About
+- **Check for Updates...** — checks GitHub Releases for new versions
 - Keyboard Shortcuts
 - Markdown Help
 - Download Examples
@@ -445,6 +447,7 @@ markdown_editor/
 27. **EmojiPickerDialog** (`emoji_picker.py`) — emoji picker dialog with categories, grid display, and search.
 28. **resource_path** (`resource_path.py`) — helper for resolving resource paths (works in both development mode and PyInstaller binary).
 29. **SpellCheckerHandler** (`spell_checker.py`) — spell checker for Russian + English text with custom dictionary, on-demand check, and click-to-suggest functionality.
+30. **UpdateHandler** (`editor_update.py`) — automatic GitHub Releases check, platform-aware download/install (AppImage/DEB/tar.gz/ZIP), 7-day cache.
 30. **Editor** — `QPlainTextEdit` (`MarkdownTextEdit`) with the current theme's highlighting.
 30. **Preview** — `QWebEngineView` for displaying HTML.
 31. **Export** — `export_to_pdf()` uses Playwright Chromium for PDF generation.
@@ -480,6 +483,7 @@ All Prism.js resources are downloaded by the `download_prism.py` script into the
 | `PyQt6>=6.12.0` | GUI framework |
 | `PyQt6-WebEngine>=6.140.0` | `QWebEngineView` for preview and PDF export |
 | `markdown>=3.11.0` | Markdown to HTML conversion |
+| `packaging>=24.0` | Version comparison for update checks |
 | `playwright>=1.40.0` | **Optional** — PDF export (`pip install markdown-editor[pdf]`) |
 
 **Python requirements:** 3.12+
@@ -554,6 +558,7 @@ The pytest configuration is in `pyproject.toml` — a single `QApplication` inst
 | `test_pdf_headers.py` | PDF headers |
 | `test_editor_ui.py` | Editor UI |
 | `test_spell_checker.py` | SpellCheckerHandler |
+| `test_update_handler.py` | UpdateHandler |
 
 ### Internationalization (i18n)
 
