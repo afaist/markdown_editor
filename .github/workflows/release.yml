@@ -190,6 +190,17 @@ jobs:
       - name: Download Prism.js resources
         run: python markdown_editor_pkg\download_prism.py
 
+      - name: Bundle Playwright browsers for Windows
+        run: |
+          $cache = "$env:USERPROFILE\.cache\ms-playwright"
+          if (Test-Path $cache) {
+            New-Item -ItemType Directory -Force -Path "bundled-browsers" | Out-Null
+            Get-ChildItem $cache -Directory | ForEach-Object {
+              Copy-Item -Recurse -Force $_.FullName "bundled-browsers\$($_.Name)"
+              Write-Host "Bundled browser: $($_.Name)"
+            }
+          }
+
       - name: Build with PyInstaller
         env:
           MARKDOWN_EDITOR_VERSION: "${{ steps.getver.outputs.VERSION }}"

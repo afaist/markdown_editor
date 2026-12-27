@@ -60,6 +60,32 @@ os.environ["QT_LOGGING_RULES"] = "qt.webengine.services=false"
 if "QT_QPA_PLATFORM" not in os.environ and os.name == "posix":
     os.environ["QT_QPA_PLATFORM"] = "xcb"
 
+
+# ── Bundle Playwright browsers (Windows / PyInstaller) ────────────────────
+# Playwright looks for browsers in ~/.cache/ms-playwright by default.
+# In a PyInstaller bundle, browsers are shipped inside the app directory.
+# We set PLAYWRIGHT_BROWSERS_PATH so playwright.sync_api finds them.
+def _bundle_playwright_browsers() -> None:
+    """Bundle Playwright Chromium browsers inside the PyInstaller bundle.
+
+    On Windows the browsers are copied to dist/markdown-editor/_internal/
+    ms-playwright/.  We set PLAYWRIGHT_BROWSERS_PATH so the playwright
+    driver discovers them at runtime.
+    """
+    import sys
+
+    meipass = getattr(sys, "_MEIPASS", None)  # PyInstaller temp extract
+    if meipass is None:
+        meipass = str(Path(__file__).resolve().parent)
+
+    bundled_path = Path(meipass) / "_internal" / "ms-playwright"
+    if bundled_path.is_dir():
+        os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(bundled_path)
+        logger.info("PLAYWRIGHT_BROWSERS_PATH set to %s", bundled_path)
+
+
+_bundle_playwright_browsers()
+
 # ── Suppress Chromium/Mesa stderr messages (GBM, GPUInfo, etc.) ──────────
 # These messages come from Mesa/Chromium directly to stderr, not via Qt.
 # Redirect stderr to /dev/null before QApplication initialization,

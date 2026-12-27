@@ -95,6 +95,39 @@ datas += spellchecker_ret
 # separately and set PLAYWRIGHT_BROWSERS_PATH in the wrapper script.
 # playwright_ret = collect_data_files('playwright')
 # datas += playwright_ret
+
+# Bundle Playwright Chromium browsers for PyInstaller (Windows / onedir)
+# Browsers are placed in _internal/ms-playwright/ and discovered via
+# PLAYWRIGHT_BROWSERS_PATH set in main.py at startup.
+import playwright
+import os
+_playwright_base = Path(playwright.__file__).parent
+_driver_pkg = _playwright_base / "driver" / "package"
+if _driver_pkg.is_dir():
+    for item in _driver_pkg.iterdir():
+        if item.is_file():
+            datas.append((str(item), "_internal/ms-playwright/driver/package"))
+        elif item.is_dir():
+            dst = os.path.join("_internal", "ms-playwright", "driver", "package", item.name)
+            for root, _, files in os.walk(str(item)):
+                for f in files:
+                    src = os.path.join(root, f)
+                    rel = os.path.relpath(root, str(item))
+                    datas.append((src, os.path.join(dst, rel)))
+
+# Copy bundled browser directories from the CI-managed cache
+# These are placed in _internal/ms-playwright/ by the build script
+_browsers_src = Path("bundled-browsers")
+if _browsers_src.is_dir():
+    for browser_dir in _browsers_src.iterdir():
+        if browser_dir.is_dir():
+            dst = os.path.join("_internal", "ms-playwright", browser_dir.name)
+            for root, _, files in os.walk(str(browser_dir)):
+                for f in files:
+                    src = os.path.join(root, f)
+                    rel = os.path.relpath(root, str(browser_dir))
+                    datas.append((src, os.path.join(dst, rel)))
+            logger.info("Bundling browser: %s", browser_dir.name)
 locales_dir = Path("locales")
 if locales_dir.is_dir():
     for qm in locales_dir.glob("*.qm"):
