@@ -83,18 +83,7 @@ jobs:
       - name: Download Prism.js resources
         run: python markdown_editor_pkg/download_prism.py
 
-      - name: Build with PyInstaller
-        env:
-          MARKDOWN_EDITOR_VERSION: "${{ steps.getver.outputs.VERSION }}"
-        run: |
-          pyinstaller --clean --noconfirm markdown-editor.spec
-
-      - name: Package Linux binary (tar.gz)
-        run: |
-          cd dist
-          tar -czf markdown-editor-linux-x86_64.tar.gz markdown-editor/
-
-      - name: Get version helper
+      - name: Get version
         id: getver
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
@@ -110,6 +99,17 @@ jobs:
           except Exception:
               print("0.0.0")
           SCRIPTEND
+
+      - name: Build with PyInstaller
+        env:
+          MARKDOWN_EDITOR_VERSION: "${{ steps.getver.outputs.VERSION }}"
+        run: |
+          pyinstaller --clean --noconfirm markdown-editor.spec
+
+      - name: Package Linux binary (tar.gz)
+        run: |
+          cd dist
+          tar -czf markdown-editor-linux-x86_64.tar.gz markdown-editor/
 
       - name: Package Linux binary (DEB)
         run: |
