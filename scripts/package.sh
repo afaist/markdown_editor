@@ -289,6 +289,12 @@ build_appimage() {
         DEPLOY_CMD=(linuxdeploy)
     fi
 
+    # Патчим desktop ДО linuxdeploy — он ищет Exec= в AppDir
+    sed -i 's|Exec=/opt/markdown-editor/markdown-editor|Exec=markdown-editor|' \
+        "${REPO_ROOT}/markdown-editor.desktop"
+    sed -i 's|Icon=/.*|Icon=markdown-editor|' \
+        "${REPO_ROOT}/markdown-editor.desktop"
+
     # Запускаем linuxdeploy только для бинаря — он создаст AppRun и
     # установит RPATH. Все Qt-библиотеки пока НЕ видны.
     "${DEPLOY_CMD[@]}" \
@@ -296,10 +302,6 @@ build_appimage() {
         --executable "${STAGE}/bin/${APP_NAME}.bin" \
         --desktop-file "${REPO_ROOT}/markdown-editor.desktop" \
         --icon-file "${STAGE}/${APP_NAME}.png"
-
-    # Патчим desktop (Exec=/opt/... → Exec=markdown-editor)
-    sed -i 's|Exec=/opt/markdown-editor/markdown-editor|Exec=markdown-editor|' \
-        "${APPDIR}/usr/share/applications/${APP_NAME}.desktop"
 
     # ─── Фаза 2: докладываем Qt, бинарь, метаданные ───
     # Теперь linuxdeploy их не увидит — сканирование уже прошло.
