@@ -45,6 +45,8 @@ trap cleanup EXIT
 
 echo "[INFO] Сборка v${VERSION}, формат: ${FORMAT}"
 
+mkdir -p "${BUILD_ROOT}"
+
 # --- Проверка окружения и входных файлов ---
 for f in "${SOURCE_DIR}/${APP_NAME}" "icon.png" "markdown-editor.desktop"; do
     if [ ! -e "${f}" ]; then
@@ -299,7 +301,7 @@ build_appimage() {
     # Плагин пишет результат в текущий каталог — собираем в BUILD_ROOT,
     # чтобы не путать с бинарниками
     (
-        cd "${BUILD_ROOT}"
+        cd "${BUILD_ROOT}" || exit 1
         "${DEPLOY_CMD[@]}" \
             --appdir "${APPDIR}" \
             --desktop-file "${APPDIR}/usr/share/applications/${APP_NAME}.desktop" \
