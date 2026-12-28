@@ -325,6 +325,7 @@ build_deb() {
     echo "[INFO] Сборка .deb..."
     PKG_DIR="${BUILD_ROOT}/${APP_NAME}-deb/${APP_NAME}"
     mkdir -p "${PKG_DIR}/DEBIAN" \
+        "${PKG_DIR}/opt/${APP_NAME}" \
         "${PKG_DIR}/usr/share/applications" \
         "${PKG_DIR}/usr/share/icons/hicolor/256x256/apps" \
         "${PKG_DIR}/usr/share/metainfo"
