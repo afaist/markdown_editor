@@ -153,8 +153,6 @@ import PyQt6.QtWebEngineCore
 
 stage = Path(os.environ["STAGE_DIR"])
 pyqt6_base = Path(PyQt6.__file__).parent
-qt_lib_dir = stage / "lib" / "qt6"
-qt_lib_dir.mkdir(parents=True, exist_ok=True)
 
 def copytree_flat(src: Path, dst: Path):
     dst.mkdir(parents=True, exist_ok=True)
@@ -164,21 +162,43 @@ def copytree_flat(src: Path, dst: Path):
         else:
             shutil.copy2(item, dst)
 
-copytree_flat(pyqt6_base / "Qt" / "lib", qt_lib_dir)
-for sub in (pyqt6_base / "Qt" / "plugins").iterdir() if (pyqt6_base / "Qt" / "plugins").exists() else []:
-    if sub.is_dir():
-        copytree_flat(sub, qt_lib_dir / "plugins" / sub.name)
-if (pyqt6_base / "Qt" / "qml").exists():
-    copytree_flat(pyqt6_base / "Qt" / "qml", qt_lib_dir / "qml")
-if (pyqt6_base / "Qt" / "translations").exists():
-    shutil.copytree(pyqt6_base / "Qt" / "translations", qt_lib_dir / "translations", dirs_exist_ok=True)
+# PyQt6 <= 6.7: Qt/lib, PyQt6 >= 6.8: Qt6/lib
+qt6_lib_old = pyqt6_base / "Qt" / "lib"
+qt6_lib_new = pyqt6_base / "Qt6" / "lib"
+qt_lib_dir = stage / "lib" / "qt6"
+qt_lib_dir.mkdir(parents=True, exist_ok=True)
+
+if qt6_lib_old.exists():
+    copytree_flat(qt6_lib_old, qt_lib_dir)
+elif qt6_lib_new.exists():
+    copytree_flat(qt6_lib_new, qt_lib_dir)
+else:
+    print("[ERROR] Neither Qt/lib nor Qt6/lib found")
+    exit(1)
+qt_plugins = pyqt6_base / "Qt" / "plugins"
+if qt_plugins.exists():
+    for sub in qt_plugins.iterdir():
+        if sub.is_dir():
+            copytree_flat(sub, qt_lib_dir / "plugins" / sub.name)
+qt_qml = pyqt6_base / "Qt" / "qml"
+if qt_qml.exists():
+    copytree_flat(qt_qml, qt_lib_dir / "qml")
+qt_trans = pyqt6_base / "Qt" / "translations"
+if qt_trans.exists():
+    shutil.copytree(qt_trans, qt_lib_dir / "translations", dirs_exist_ok=True)
+
 # PyQt6 >= 6.8: ресурсы и локали WebEngine переехали в Qt6/
-if (pyqt6_base / "Qt6" / "translations").exists():
-    shutil.copytree(pyqt6_base / "Qt6" / "translations", qt_lib_dir / "translations", dirs_exist_ok=True)
-if (pyqt6_base / "Qt6" / "resources").exists():
-    shutil.copytree(pyqt6_base / "Qt6" / "resources", qt_lib_dir / "resources", dirs_exist_ok=True)
-if (pyqt6_base / "Qt" / "bin").exists():
-    for item in (pyqt6_base / "Qt" / "bin").iterdir():
+qt6_trans = pyqt6_base / "Qt6" / "translations"
+if qt6_trans.exists():
+    shutil.copytree(qt6_trans, qt_lib_dir / "translations", dirs_exist_ok=True)
+
+qt6_resources = pyqt6_base / "Qt6" / "resources"
+if qt6_resources.exists():
+    shutil.copytree(qt6_resources, qt_lib_dir / "resources", dirs_exist_ok=True)
+
+qt6_bin = pyqt6_base / "Qt" / "bin"
+if qt6_bin.exists():
+    for item in qt6_bin.iterdir():
         if item.is_file():
             shutil.copy2(item, qt_lib_dir / item.name)
 
