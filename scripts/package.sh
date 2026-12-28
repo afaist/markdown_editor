@@ -306,8 +306,6 @@ build_appimage() {
             --appdir "${APPDIR}" \
             --desktop-file "${APPDIR}/usr/share/applications/${APP_NAME}.desktop" \
             --icon-file "${APPDIR}/usr/share/icons/hicolor/256x256/apps/${APP_NAME}.png" \
-            --executable "${APPDIR}/usr/bin/${APP_NAME}.bin" \
-            --exclude-library="*" \
             --output appimage
     )
 
