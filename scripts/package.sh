@@ -307,6 +307,7 @@ build_appimage() {
             --desktop-file "${APPDIR}/usr/share/applications/${APP_NAME}.desktop" \
             --icon-file "${APPDIR}/usr/share/icons/hicolor/256x256/apps/${APP_NAME}.png" \
             --executable "${APPDIR}/usr/bin/${APP_NAME}.bin" \
+            --no-deploy \
             --output appimage
     )
 
