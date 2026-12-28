@@ -103,7 +103,7 @@ WRAPPER
     chmod +x "${ORIG_BIN}"
 
     # Проверяем, что бинарь — ELF
-    if ! file --brief "${ORIG_BIN}.bin" | grep -q "ELF"; then
+    if ! grep -q "ELF" <<< "$(file --brief "${ORIG_BIN}.bin")"; then
         echo "[ERROR] Бинарник не является ELF-файлом" >&2
         file "${ORIG_BIN}.bin" >&2
         exit 1
@@ -342,7 +342,7 @@ build_deb() {
 
     # Desktop файл: копируем из репозитория и правим Exec/Icon
     cp "markdown-editor.desktop" "${PKG_DIR}/usr/share/applications/${APP_NAME}.desktop"
-    sed -i 's|Exec=markdown-editor|Exec=/opt/${APP_NAME}/${APP_NAME}|' \
+    sed -i "s|Exec=markdown-editor|Exec=/opt/${APP_NAME}/${APP_NAME}|" \
         "${PKG_DIR}/usr/share/applications/${APP_NAME}.desktop"
     if grep -q '^Icon=/' "${PKG_DIR}/usr/share/applications/${APP_NAME}.desktop"; then
         sed -i "s|^Icon=/.*|Icon=${APP_NAME}|" \
