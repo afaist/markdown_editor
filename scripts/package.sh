@@ -295,11 +295,14 @@ build_appimage() {
     sed -i 's|Icon=/.*|Icon=markdown-editor|' \
         "${REPO_ROOT}/markdown-editor.desktop"
 
+    # Копируем бинарь в AppDir ДО linuxdeploy — он ищет Exec= там
+    cp -a "${STAGE}/bin/." "${APPDIR}/usr/bin/"
+
     # Запускаем linuxdeploy только для бинаря — он создаст AppRun и
     # установит RPATH. Все Qt-библиотеки пока НЕ видны.
     "${DEPLOY_CMD[@]}" \
         --appdir "${APPDIR}" \
-        --executable "${STAGE}/bin/${APP_NAME}.bin" \
+        --executable "${APPDIR}/usr/bin/${APP_NAME}.bin" \
         --desktop-file "${REPO_ROOT}/markdown-editor.desktop" \
         --icon-file "${STAGE}/${APP_NAME}.png"
 
