@@ -254,15 +254,16 @@ if cache_base.exists():
             shutil.copytree(browser_dir, browsers_app_path / browser_dir.name)
             copied += 1
             print(f"  Copied browser: {browser_dir.name}")
-    # Фикс: .deps файлы имеют 0600, но AppImage запускается от разных пользователей
-    chmod -R a+rX "${browsers_app_path}" 2>/dev/null || true
     print(f"[OK] Copied {copied} chromium dirs from {cache_base}")
 else:
     print("[WARN] Playwright browser cache not found — PDF export will fail")
     print("[INFO] Установите браузеры до сборки: playwright install")
 PYEOF
 
-    echo "[OK] Staging готов: ${STAGE}"
+# Фикс: .deps файлы имеют 0600, но AppImage запускается от разных пользователей
+chmod -R a+rX "${STAGE}/bin/_internal/playwright/driver/package/.local-browsers" 2>/dev/null || true
+
+echo "[OK] Staging готов: ${STAGE}"
 }
 
 # ════════════════════════════════════════════════════════════════════════
