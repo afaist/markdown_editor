@@ -254,6 +254,8 @@ if cache_base.exists():
             shutil.copytree(browser_dir, browsers_app_path / browser_dir.name)
             copied += 1
             print(f"  Copied browser: {browser_dir.name}")
+    # Фикс: .deps файлы имеют 0600, но AppImage запускается от разных пользователей
+    chmod -R a+rX "${browsers_app_path}" 2>/dev/null || true
     print(f"[OK] Copied {copied} chromium dirs from {cache_base}")
 else:
     print("[WARN] Playwright browser cache not found — PDF export will fail")
@@ -310,6 +312,8 @@ build_appimage() {
     # Теперь linuxdeploy их не увидит — сканирование уже прошло.
     cp -a "${STAGE}/bin/." "${APPDIR}/usr/bin/"
     cp -a "${STAGE}/lib/." "${APPDIR}/usr/lib/"
+    # Фикс: гарантируем читаемость для всех пользователей AppImage
+    chmod -R a+rX "${APPDIR}/usr/bin/_internal" 2>/dev/null || true
     cp "${STAGE}/${APP_NAME}.png" \
         "${APPDIR}/usr/share/icons/hicolor/256x256/apps/${APP_NAME}.png"
     cp "${STAGE}/${APP_NAME}.metainfo.xml" \
