@@ -111,27 +111,17 @@ jobs:
           cd dist
           tar -czf markdown-editor-linux-x86_64.tar.gz markdown-editor/
 
-      - name: Package Linux binary (DEB)
+      - name: Package Linux binary (DEB + AppImage)
         run: |
-          chmod +x scripts/package_deb.sh
-          mkdir -p dist/deb
+          chmod +x scripts/package.sh
+          mkdir -p dist/deb dist/appimage
           VERSION="${GITHUB_REF_NAME}"
           if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
             VERSION=$(python3 /tmp/get_version.py)
           fi
           VERSION="${VERSION#v}"
-          ./scripts/package_deb.sh dist/markdown-editor dist/deb "$VERSION"
-
-      - name: Package Linux binary (AppImage)
-        run: |
-          chmod +x scripts/package_appimage.sh
-          mkdir -p dist/appimage
-          VERSION="${GITHUB_REF_NAME}"
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            VERSION=$(python3 /tmp/get_version.py)
-          fi
-          VERSION="${VERSION#v}"
-          ./scripts/package_appimage.sh dist/markdown-editor dist/appimage "$VERSION"
+          ./scripts/package.sh dist/markdown-editor dist/deb "$VERSION" deb
+          ./scripts/package.sh dist/markdown-editor dist/appimage "$VERSION" appimage
 
       - name: Upload Linux artifact (tar.gz)
         uses: actions/upload-artifact@v4
