@@ -70,9 +70,6 @@ mkdir -p "${OUTPUT_DIR}"
 
 # ════════════════════════════════════════════════════════════════════════
 # Общая подготовка: staging со структурой bin/ + lib/qt6
-# Обёртка считает _SCRIPT_DIR от своего расположения, поэтому относительный
-# путь ../lib/qt6 работает одинаково в /opt/markdown-editor (deb)
-# и в usr/ внутри AppImage.
 # ════════════════════════════════════════════════════════════════════════
 
 prepare_stage() {
@@ -109,9 +106,15 @@ WRAPPER
         exit 1
     fi
 
-    # RPATH: $ORIGIN — каталог бинаря; в обоих форматах ../lib/qt6 рядом
+    # RPATH: $ORIGIN/../lib/qt6 — ../lib/qt6 рядом с бинарём
     # shellcheck disable=SC2016
     patchelf --set-rpath '$ORIGIN/../lib/qt6:$ORIGIN' "${ORIG_BIN}.bin"
+
+    # ─── Пункт 4: RPATH на все Qt-библиотеки ───
+    # Когда libQt6Multimedia подгружает libavutil, загрузчик смотрит RPATH
+    # той библиотеки — ставим $ORIGIN чтобы она искала в той же папке.
+    find "${STAGE}/lib/qt6" -type f -name '*.so*' -print0 | xargs -0 -I{} \
+        patchelf --set-rpath '$ORIGIN' "{}" 2>/dev/null || true
 
     # Иконка: кадрирование до квадрата + ресайз одним корректным шагом
     ICON_SRC="$(pwd)/icon.png" \
@@ -177,14 +180,17 @@ elif qt6_lib_new.exists():
 else:
     print("[ERROR] Neither Qt/lib nor Qt6/lib found")
     exit(1)
+
 qt_plugins = pyqt6_base / "Qt" / "plugins"
 if qt_plugins.exists():
     for sub in qt_plugins.iterdir():
         if sub.is_dir():
             copytree_flat(sub, qt_lib_dir / "plugins" / sub.name)
+
 qt_qml = pyqt6_base / "Qt" / "qml"
 if qt_qml.exists():
     copytree_flat(qt_qml, qt_lib_dir / "qml")
+
 qt_trans = pyqt6_base / "Qt" / "translations"
 if qt_trans.exists():
     shutil.copytree(qt_trans, qt_lib_dir / "translations", dirs_exist_ok=True)
@@ -213,7 +219,7 @@ if internal.exists():
 print("[OK] Qt6 libraries copied")
 PYEOF
 
-    # Playwright: только driver + chromium (headless-shell и ffmpeg не нужны)
+    # Playwright: только driver + chromium
     STAGE_DIR="${STAGE}" python3 << 'PYEOF'
 import os
 import shutil
@@ -258,7 +264,7 @@ PYEOF
 }
 
 # ════════════════════════════════════════════════════════════════════════
-# AppImage
+# AppImage — двухфазная сборка (пункт 2)
 # ════════════════════════════════════════════════════════════════════════
 
 build_appimage() {
@@ -269,24 +275,9 @@ build_appimage() {
         "${APPDIR}/usr/share/icons/hicolor/256x256/apps" \
         "${APPDIR}/usr/share/metainfo"
 
-    cp -a "${STAGE}/bin/." "${APPDIR}/usr/bin/"
-    cp -a "${STAGE}/lib/." "${APPDIR}/usr/lib/"
-    cp "${STAGE}/${APP_NAME}.png" \
-        "${APPDIR}/usr/share/icons/hicolor/256x256/apps/${APP_NAME}.png"
-    cp "${STAGE}/${APP_NAME}.metainfo.xml" \
-        "${APPDIR}/usr/share/metainfo/${APP_NAME}.metainfo.xml"
-
-    # Desktop файл: копируем из репозитория и правим Exec
-    cp "markdown-editor.desktop" "${APPDIR}/usr/share/applications/${APP_NAME}.desktop"
-    sed -i 's|Exec=/opt/markdown-editor/markdown-editor|Exec=markdown-editor|' \
-        "${APPDIR}/usr/share/applications/${APP_NAME}.desktop"
-    sed -i 's|Icon=/.*|Icon=markdown-editor|' \
-        "${APPDIR}/usr/share/applications/${APP_NAME}.desktop"
-
+    # ─── Фаза 1: linuxdeploy видит ТОЛЬКО основной бинарь ───
+    # Скачиваем linuxdeploy если нет в PATH
     export APPIMAGE_EXTRACT_AND_RUN=1
-    export LDAI_VERSION="${VERSION}"
-    export LDAI_OUTPUT="${APP_NAME}-${VERSION}-${ARCH_AI}.AppImage"
-
     if ! command -v linuxdeploy >/dev/null 2>&1; then
         echo "[INFO] linuxdeploy не найден в PATH, скачиваю..."
         LINUXDEPLOY_BIN="${TMP_DIR}/linuxdeploy-${ARCH_AI}.AppImage"
@@ -298,19 +289,47 @@ build_appimage() {
         DEPLOY_CMD=(linuxdeploy)
     fi
 
-    # Плагин пишет результат в текущий каталог — собираем в BUILD_ROOT,
-    # чтобы не путать с бинарниками
+    # Запускаем linuxdeploy только для бинаря — он создаст AppRun и
+    # установит RPATH. Все Qt-библиотеки пока НЕ видны.
+    "${DEPLOY_CMD[@]}" \
+        --appdir "${APPDIR}" \
+        --executable "${STAGE}/bin/${APP_NAME}.bin" \
+        --desktop-file "${REPO_ROOT}/markdown-editor.desktop" \
+        --icon-file "${STAGE}/${APP_NAME}.png"
+
+    # Патчим desktop (Exec=/opt/... → Exec=markdown-editor)
+    sed -i 's|Exec=/opt/markdown-editor/markdown-editor|Exec=markdown-editor|' \
+        "${APPDIR}/usr/share/applications/${APP_NAME}.desktop"
+
+    # ─── Фаза 2: докладываем Qt, бинарь, метаданные ───
+    # Теперь linuxdeploy их не увидит — сканирование уже прошло.
+    cp -a "${STAGE}/bin/." "${APPDIR}/usr/bin/"
+    cp -a "${STAGE}/lib/." "${APPDIR}/usr/lib/"
+    cp "${STAGE}/${APP_NAME}.png" \
+        "${APPDIR}/usr/share/icons/hicolor/256x256/apps/${APP_NAME}.png"
+    cp "${STAGE}/${APP_NAME}.metainfo.xml" \
+        "${APPDIR}/usr/share/metainfo/${APP_NAME}.metainfo.xml"
+
+    # ─── Фаза 3: бандлинг через standalone-плагин ───
+    export LDAI_VERSION="${VERSION}"
+    export LDAI_OUTPUT="${APP_NAME}-${VERSION}-${ARCH_AI}.AppImage"
+
+    LINUXDEPLOY_PLUGIN="${TMP_DIR}/linuxdeploy-plugin-appimage-${ARCH_AI}.AppImage"
+    if [ ! -f "${LINUXDEPLOY_PLUGIN}" ]; then
+        echo "[INFO] Скачиваю плагин appimage..."
+        curl -fsSL "https://github.com/linuxdeploy/linuxdeploy-plugin-appimage/releases/download/continuous/linuxdeploy-plugin-appimage-${ARCH_AI}.AppImage" \
+            -o "${LINUXDEPLOY_PLUGIN}"
+        chmod +x "${LINUXDEPLOY_PLUGIN}"
+    fi
+
     (
         cd "${BUILD_ROOT}" || exit 1
-        "${DEPLOY_CMD[@]}" \
-            --appdir "${APPDIR}" \
-            --desktop-file "${APPDIR}/usr/share/applications/${APP_NAME}.desktop" \
-            --icon-file "${APPDIR}/usr/share/icons/hicolor/256x256/apps/${APP_NAME}.png" \
-            --output appimage
+        "${LINUXDEPLOY_PLUGIN}" --appdir "${APPDIR}"
     )
 
     if [ ! -f "${BUILD_ROOT}/${LDAI_OUTPUT}" ]; then
         echo "[ERROR] AppImage не найден: ${BUILD_ROOT}/${LDAI_OUTPUT}" >&2
+        ls -la >&2
         exit 1
     fi
     mv "${BUILD_ROOT}/${LDAI_OUTPUT}" "${OUTPUT_DIR}/${LDAI_OUTPUT}"
@@ -319,20 +338,22 @@ build_appimage() {
 }
 
 # ════════════════════════════════════════════════════════════════════════
-# DEB
+# DEB — структура bin/ + lib/ (пункт 3)
 # ════════════════════════════════════════════════════════════════════════
 
 build_deb() {
     echo "[INFO] Сборка .deb..."
     PKG_DIR="${BUILD_ROOT}/${APP_NAME}-deb/${APP_NAME}"
     mkdir -p "${PKG_DIR}/DEBIAN" \
-        "${PKG_DIR}/opt/${APP_NAME}" \
         "${PKG_DIR}/usr/share/applications" \
         "${PKG_DIR}/usr/share/icons/hicolor/256x256/apps" \
         "${PKG_DIR}/usr/share/metainfo"
 
-    cp -a "${STAGE}/bin/." "${PKG_DIR}/opt/${APP_NAME}/"
-    mkdir -p "${PKG_DIR}/opt/${APP_NAME}/lib"
+    # ─── Пункт 3: deb-раскладка bin/ + lib/ ───
+    # В deb бинарь лежит в /opt/markdown-editor/bin/, lib — в /opt/markdown-editor/lib/
+    # Тогда wrapper в bin/ вычисляет ../lib/qt6 = /opt/markdown-editor/lib/qt6 — всё сходится.
+    mkdir -p "${PKG_DIR}/opt/${APP_NAME}/bin" "${PKG_DIR}/opt/${APP_NAME}/lib"
+    cp -a "${STAGE}/bin/." "${PKG_DIR}/opt/${APP_NAME}/bin/"
     cp -a "${STAGE}/lib/." "${PKG_DIR}/opt/${APP_NAME}/lib/"
 
     cp "${STAGE}/${APP_NAME}.png" \
@@ -342,7 +363,8 @@ build_deb() {
 
     # Desktop файл: копируем из репозитория и правим Exec/Icon
     cp "markdown-editor.desktop" "${PKG_DIR}/usr/share/applications/${APP_NAME}.desktop"
-    sed -i "s|Exec=markdown-editor|Exec=/opt/${APP_NAME}/${APP_NAME}|" \
+    # Exec=/opt/markdown-editor/bin/markdown-editor (bin/ + lib/ раскладка)
+    sed -i "s|Exec=markdown-editor|Exec=/opt/${APP_NAME}/bin/${APP_NAME}|" \
         "${PKG_DIR}/usr/share/applications/${APP_NAME}.desktop"
     if grep -q '^Icon=/' "${PKG_DIR}/usr/share/applications/${APP_NAME}.desktop"; then
         sed -i "s|^Icon=/.*|Icon=${APP_NAME}|" \
