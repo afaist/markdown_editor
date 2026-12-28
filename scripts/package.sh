@@ -317,7 +317,7 @@ build_appimage() {
 
     # ─── Фаза 3: бандлинг через standalone-плагин ───
     export LDAI_VERSION="${VERSION}"
-    export LDAI_OUTPUT="${APP_NAME}-${VERSION}-${ARCH_AI}.AppImage"
+    export LDAI_OUTPUT="${APP_NAME}-${VERSION}-${ARCH_AI}.appimage"
 
     LINUXDEPLOY_PLUGIN="${TMP_DIR}/linuxdeploy-plugin-appimage-${ARCH_AI}.AppImage"
     if [ ! -f "${LINUXDEPLOY_PLUGIN}" ]; then
