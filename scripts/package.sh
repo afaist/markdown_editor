@@ -113,6 +113,7 @@ WRAPPER
     # ─── Пункт 4: RPATH на все Qt-библиотеки ───
     # Когда libQt6Multimedia подгружает libavutil, загрузчик смотрит RPATH
     # той библиотеки — ставим $ORIGIN чтобы она искала в той же папке.
+    # shellcheck disable=SC2016
     find "${STAGE}/lib/qt6" -type f -name '*.so*' -print0 | xargs -0 -I{} \
         patchelf --set-rpath '$ORIGIN' "{}" 2>/dev/null || true
 
@@ -320,7 +321,13 @@ build_appimage() {
     cp "${STAGE}/${APP_NAME}.metainfo.xml" \
         "${APPDIR}/usr/share/metainfo/${APP_NAME}.metainfo.xml"
 
-    # ─── Фаза 3: бандлинг через standalone-плагин ───
+    # ─── Фаза 3: конфигурация бандлинга (extra_dirs для playwright browsers) ───
+    cat > "${APPDIR}/linuxdeploy.conf" <<EOF
+[Bundled]
+extra_dirs=usr/bin/_internal/playwright/driver/package/.local-browsers
+EOF
+
+    # ─── Фаза 4: бандлинг через standalone-плагин ───
     export LDAI_VERSION="${VERSION}"
     export LDAI_OUTPUT="${APP_NAME}-${VERSION}-${ARCH_AI}.appimage"
 
