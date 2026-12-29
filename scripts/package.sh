@@ -221,6 +221,8 @@ print("[OK] Qt6 libraries copied")
 PYEOF
 
     # Playwright: только driver + chromium
+    # Playwright driver ищет браузеры по пути _internal/ms-playwright/
+    # относительно корня AppDir (bin/_internal/ms-playwright/)
     STAGE_DIR="${STAGE}" python3 << 'PYEOF'
 import os
 import shutil
@@ -233,7 +235,8 @@ playwright_base = Path(playwright.__file__).parent
 driver_package = playwright_base / "driver" / "package"
 
 driver_app_path = stage / "bin" / "_internal" / "playwright" / "driver" / "package"
-browsers_app_path = driver_app_path / ".local-browsers"
+# Путь, который ожидает Playwright driver: bin/_internal/ms-playwright/
+browsers_app_path = stage / "bin" / "_internal" / "ms-playwright"
 driver_app_path.mkdir(parents=True, exist_ok=True)
 browsers_app_path.mkdir(parents=True, exist_ok=True)
 
@@ -262,7 +265,7 @@ else:
 PYEOF
 
 # Фикс: .deps файлы имеют 0600, но AppImage запускается от разных пользователей
-chmod -R a+rX "${STAGE}/bin/_internal/playwright/driver/package/.local-browsers" 2>/dev/null || true
+chmod -R a+rX "${STAGE}/bin/_internal/ms-playwright" 2>/dev/null || true
 
 echo "[OK] Staging готов: ${STAGE}"
 }
@@ -321,13 +324,7 @@ build_appimage() {
     cp "${STAGE}/${APP_NAME}.metainfo.xml" \
         "${APPDIR}/usr/share/metainfo/${APP_NAME}.metainfo.xml"
 
-    # ─── Фаза 3: конфигурация бандлинга (extra_dirs для playwright browsers) ───
-    cat > "${APPDIR}/linuxdeploy.conf" <<EOF
-[Bundled]
-extra_dirs=usr/bin/_internal/playwright/driver/package/.local-browsers
-EOF
-
-    # ─── Фаза 4: бандлинг через standalone-плагин ───
+    # ─── Фаза 3: бандлинг через standalone-плагин ───
     export LDAI_VERSION="${VERSION}"
     export LDAI_OUTPUT="${APP_NAME}-${VERSION}-${ARCH_AI}.appimage"
 
