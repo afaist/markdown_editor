@@ -15,7 +15,7 @@ def _get_version() -> str:
     Приоритет:
     1. Переменная окружения MARKDOWN_EDITOR_VERSION (передаётся CI/сборкой)
     2. Git-тег (git describe --tags)
-    3. Fallback (пустая строка — покажет «unknown»)
+    3. Fallback (строка "unknown")
     """
     env_ver = os.environ.get("MARKDOWN_EDITOR_VERSION")
     if env_ver:
@@ -34,7 +34,7 @@ def _get_version() -> str:
     except (FileNotFoundError, subprocess.TimeoutExpired):
         pass
 
-    return ""
+    return "unknown"
 
 
 __version__: str = _get_version()
