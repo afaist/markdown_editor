@@ -65,12 +65,17 @@ if "QT_QPA_PLATFORM" not in os.environ and os.name == "posix":
 # Playwright looks for browsers in ~/.cache/ms-playwright by default.
 # In a PyInstaller bundle, browsers are shipped inside the app directory.
 # We set PLAYWRIGHT_BROWSERS_PATH so playwright.sync_api finds them.
+#
+# Важно: используем os.environ.setdefault(), чтобы значение из обёртки
+# (PLAYWRIGHT_BROWSERS_PATH=/usr/bin/ms-playwright) не перезаписывалось.
+# В AppImage sys._MEIPASS указывает на squashfs-root/usr/bin/_internal,
+# и жёсткое присваивание давало бы удвоение: _internal/_internal/ms-playwright.
 def _bundle_playwright_browsers() -> None:
     """Bundle Playwright Chromium browsers inside the PyInstaller bundle.
 
-    On Windows the browsers are copied to dist/markdown-editor/_internal/
-    ms-playwright/.  We set PLAYWRIGHT_BROWSERS_PATH so the playwright
-    driver discovers them at runtime.
+    On Windows/AppImage the browsers are placed in ms-playwright/
+    relative to the app directory. We set PLAYWRIGHT_BROWSERS_PATH
+    so the playwright driver discovers them at runtime.
     """
     import sys
 
@@ -78,9 +83,12 @@ def _bundle_playwright_browsers() -> None:
     if meipass is None:
         meipass = str(Path(__file__).resolve().parent)
 
-    bundled_path = Path(meipass) / "_internal" / "ms-playwright"
+    bundled_path = Path(meipass) / "ms-playwright"
     if bundled_path.is_dir():
-        os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(bundled_path)
+        os.environ.setdefault(
+            "PLAYWRIGHT_BROWSERS_PATH",
+            str(bundled_path),
+        )
         logger.info("PLAYWRIGHT_BROWSERS_PATH set to %s", bundled_path)
 
 

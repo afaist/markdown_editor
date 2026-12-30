@@ -367,22 +367,23 @@ build_appimage() {
         DEPLOY_CMD=(linuxdeploy)
     fi
 
-    # Патчим desktop-файл ДО linuxdeploy — он ищет Exec= в AppDir
-    # Убираем абсолютные пути /opt/..., заменяем на относительные
+    # Копируем desktop-файл в AppDir и патчим копию — не трогаем оригинал в репозитории
+    cp "${REPO_ROOT}/markdown-editor.desktop" "${APPDIR}/usr/share/applications/${APP_NAME}.desktop"
     sed -i 's|Exec=/opt/markdown-editor/markdown-editor|Exec=markdown-editor|' \
-        "${REPO_ROOT}/markdown-editor.desktop"
+        "${APPDIR}/usr/share/applications/${APP_NAME}.desktop"
     sed -i 's|Icon=/.*|Icon=markdown-editor|' \
-        "${REPO_ROOT}/markdown-editor.desktop"
+        "${APPDIR}/usr/share/applications/${APP_NAME}.desktop"
 
-    # Копируем бинарь в AppDir ДО linuxdeploy — он ищет Exec= там
-    cp -a "${STAGE}/bin/." "${APPDIR}/usr/bin/"
+    # Фаза 1: копируем в AppDir только обёртку и .bin — linuxdeploy сканирует их
+    cp "${STAGE}/bin/${APP_NAME}" "${APPDIR}/usr/bin/"
+    cp "${STAGE}/bin/${APP_NAME}.bin" "${APPDIR}/usr/bin/"
 
     # Запускаем linuxdeploy только для бинаря — он создаст AppRun и
     # установит RPATH. Все Qt-библиотеки пока НЕ видны.
     "${DEPLOY_CMD[@]}" \
         --appdir "${APPDIR}" \
         --executable "${APPDIR}/usr/bin/${APP_NAME}.bin" \
-        --desktop-file "${REPO_ROOT}/markdown-editor.desktop" \
+        --desktop-file "${APPDIR}/usr/share/applications/${APP_NAME}.desktop" \
         --icon-file "${STAGE}/${APP_NAME}.png"
 
     # ─── Фаза 2: докладываем Qt, бинарь, метаданные ───
@@ -401,7 +402,7 @@ build_appimage() {
     # ─── Фаза 3: бандлинг через standalone-плагин ───
     # linuxdeploy-plugin-appimage собирает AppDir в единый .AppImage файл
     export LDAI_VERSION="${VERSION}"
-    export LDAI_OUTPUT="${APP_NAME}-${VERSION}-${ARCH_AI}.appimage"
+    export LDAI_OUTPUT="${APP_NAME}-${VERSION}-${ARCH_AI}.AppImage"
 
     LINUXDEPLOY_PLUGIN="${TMP_DIR}/linuxdeploy-plugin-appimage-${ARCH_AI}.AppImage"
     if [ ! -f "${LINUXDEPLOY_PLUGIN}" ]; then
@@ -450,14 +451,21 @@ build_deb() {
     cp "${STAGE}/${APP_NAME}.metainfo.xml" \
         "${PKG_DIR}/usr/share/metainfo/${APP_NAME}.metainfo.xml"
 
-    # Desktop файл: копируем из репозитория и правим Exec/Icon
-    # В deb Exec указывает на абсолютный путь /opt/markdown-editor/bin/markdown-editor
+    # Desktop файл: копируем в пакет и патчим копию — не трогаем оригинал
+    # sed покрывает ОБА варианта исходного Exec (из репозитория или из appimage)
     cp "markdown-editor.desktop" "${PKG_DIR}/usr/share/applications/${APP_NAME}.desktop"
-    sed -i "s|Exec=markdown-editor|Exec=/opt/${APP_NAME}/bin/${APP_NAME}|" \
+    sed -i -e 's|Exec=/opt/markdown-editor/markdown-editor|Exec=/opt/${APP_NAME}/bin/${APP_NAME}|' \
+           -e 's|^Exec=markdown-editor|Exec=/opt/${APP_NAME}/bin/${APP_NAME}|' \
         "${PKG_DIR}/usr/share/applications/${APP_NAME}.desktop"
     if grep -q '^Icon=/' "${PKG_DIR}/usr/share/applications/${APP_NAME}.desktop"; then
         sed -i "s|^Icon=/.*|Icon=${APP_NAME}|" \
             "${PKG_DIR}/usr/share/applications/${APP_NAME}.desktop"
+    fi
+    # Проверка: убеждаемся, что Exec исправлен корректно
+    if grep -q 'Exec=/opt/markdown-editor/markdown-editor$' \
+        "${PKG_DIR}/usr/share/applications/${APP_NAME}.desktop"; then
+        echo "[ERROR] В desktop-файле DEB остался старый Exec — проверьте sed-паттерны" >&2
+        exit 1
     fi
 
     # Control-файл DEB-пакета: метаданные и зависимости
