@@ -15,6 +15,18 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
+# ─── Цвета для вывода ──────────────────────────────────────────────────
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+log_info()  { echo -e "${BLUE}[INFO]${NC} $1"; }
+log_success() { echo -e "${GREEN}[OK]${NC} $1"; }
+log_warn()  { echo -e "${YELLOW}[WARN]${NC} $1"; }
+log_error() { echo -e "${RED}[ERROR]${NC} $1"; }
+
 # ─── Определение версии из git-тега ─────────────────────────────────────
 get_version() {
     local ver
@@ -29,18 +41,6 @@ get_version() {
 APP_VERSION="$(get_version)"
 log_info "Версия: $APP_VERSION"
 export MARKDOWN_EDITOR_VERSION="$APP_VERSION"
-
-# ─── Цвета для вывода ──────────────────────────────────────────────────
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-NC='\033[0m' # No Color
-
-log_info()  { echo -e "${BLUE}[INFO]${NC} $1"; }
-log_success() { echo -e "${GREEN}[OK]${NC} $1"; }
-log_warn()  { echo -e "${YELLOW}[WARN]${NC} $1"; }
-log_error() { echo -e "${RED}[ERROR]${NC} $1"; }
 
 # ─── Проверка зависимостей ─────────────────────────────────────────────
 check_dependencies() {
@@ -94,7 +94,7 @@ build() {
 
     # Запуск PyInstaller
     log_info "Запуск PyInstaller..."
-    pyinstaller --clean --noconfirm markdown-editor.spec
+    pyinstaller --clean --noconfirm $extra_args markdown-editor.spec
 
     log_success "Сборка завершена!"
     log_info "Артефакты в: dist/"
@@ -109,7 +109,7 @@ build() {
             mkdir -p "$bundled_browsers"
             for browser_dir in "$playwright_cache"/chromium* "$playwright_cache"/firefox* "$playwright_cache"/webkit*; do
                 if [ -d "$browser_dir" ]; then
-                    cp -r "$browser_dir" "$bundled_browsers/"
+                    cp -a "$browser_dir" "$bundled_browsers/"
                     log_info "  Браузер упакован: $(basename "$browser_dir")"
                 fi
             done
@@ -124,7 +124,7 @@ build() {
                     local bname
                     bname=$(basename "$browser_dir")
                     # Копируем каталог с версией целиком
-                    cp -r "$browser_dir" "$pw_internal_browsers/"
+                    cp -a "$browser_dir" "$pw_internal_browsers/"
                     log_info "  Скопирован: $bname"
                 fi
             done
@@ -184,10 +184,10 @@ build_deb() {
         --depends "libegl1" \
         --depends "libxcb-cursor0" \
         --deb-systemd-template "markdown-editor.service" \
-        --package "dist/markdown-editor_${version}_$(dpkg --print-architecture).deb" \
+        --package "dist/markdown-editor_${APP_VERSION}_$(dpkg --print-architecture).deb" \
         "dist/markdown-editor/=/opt/markdown-editor"
 
-    log_success ".deb пакет создан: dist/markdown-editor_${version}_$(dpkg --print-architecture).deb"
+    log_success ".deb пакет создан: dist/markdown-editor_${APP_VERSION}_$(dpkg --print-architecture).deb"
 }
 
 # ─── Ручная сборка .deb ────────────────────────────────────────────────
@@ -198,7 +198,7 @@ build_deb_manual() {
     mkdir -p "$deb_dir"
 
     # Копируем собранные файлы
-    cp -r dist/markdown-editor/* "$deb_dir/"
+    cp -a dist/markdown-editor/* "$deb_dir/"
 
     # Создаём .desktop файл
     mkdir -p "deb-build/markdown-editor/DEBIAN"
