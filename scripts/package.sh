@@ -31,6 +31,8 @@ if [[ ! "${VERSION}" =~ ^[0-9][0-9A-Za-z.+~]*$ ]]; then
     exit 1
 fi
 
+export MARKDOWN_EDITOR_VERSION="${VERSION}"
+
 APP_NAME="markdown-editor"
 APP_ID="io.github.afaist.MarkdownEditor"
 ARCH_DEB="$(dpkg --print-architecture)"

@@ -4,8 +4,21 @@ from pathlib import Path
 import sysconfig
 from PyInstaller.utils.hooks import collect_all, collect_data_files, collect_submodules
 
-# Version from environment (set by build script) or fallback
-_version = os.environ.get('MARKDOWN_EDITOR_VERSION', '1.3.3')
+# Version from environment (set by build script) or git tag
+_version = os.environ.get('MARKDOWN_EDITOR_VERSION', '')
+if not _version:
+    try:
+        import subprocess
+        _git = subprocess.run(
+            ['git', 'describe', '--tags', '--abbrev=0'],
+            capture_output=True, text=True, timeout=5,
+        )
+        if _git.returncode == 0:
+            _version = _git.stdout.strip().lstrip('v')
+    except Exception:
+        pass
+if not _version:
+    _version = 'unknown'
 
 datas = []
 binaries = []

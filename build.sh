@@ -15,6 +15,21 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
+# ─── Определение версии из git-тега ─────────────────────────────────────
+get_version() {
+    local ver
+    ver=$(git describe --tags --abbrev=0 2>/dev/null | sed 's/^v//') || true
+    if [ -n "$ver" ]; then
+        echo "$ver"
+    else
+        echo "unknown"
+    fi
+}
+
+APP_VERSION="$(get_version)"
+log_info "Версия: $APP_VERSION"
+export MARKDOWN_EDITOR_VERSION="$APP_VERSION"
+
 # ─── Цвета для вывода ──────────────────────────────────────────────────
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -155,13 +170,10 @@ build_deb() {
     fi
 
     # Создаём .deb через fpm
-    local version
-    version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])" 2>/dev/null || echo "1.0.0")
-
     fpm --input-type dir \
         --output-type deb \
         --name "markdown-editor" \
-        --version "$version" \
+        --version "$APP_VERSION" \
         --architecture "$(dpkg --print-architecture)" \
         --description "Простой редактор Markdown с предпросмотром и поддержкой LaTeX" \
         --maintainer "Markdown Editor Authors" \
@@ -182,9 +194,6 @@ build_deb() {
 build_deb_manual() {
     log_info "Создание .deb пакета вручную..."
 
-    local version
-    version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])" 2>/dev/null || echo "1.0.0")
-
     local deb_dir="deb-build/markdown-editor/opt/markdown-editor"
     mkdir -p "$deb_dir"
 
@@ -195,7 +204,7 @@ build_deb_manual() {
     mkdir -p "deb-build/markdown-editor/DEBIAN"
     cat > "deb-build/markdown-editor/DEBIAN/control" <<EOF
 Package: markdown-editor
-Version: $version
+Version: $APP_VERSION
 Section: utils
 Priority: optional
 Architecture: $(dpkg --print-architecture)
@@ -219,9 +228,9 @@ MimeType=text/markdown;text/x-markdown;
 EOF
 
     # Создаём deb
-    dpkg-deb --build "deb-build/markdown-editor" "dist/markdown-editor_${version}_$(dpkg --print-architecture).deb"
+    dpkg-deb --build "deb-build/markdown-editor" "dist/markdown-editor_${APP_VERSION}_$(dpkg --print-architecture).deb"
 
-    log_success ".deb пакет создан: dist/markdown-editor_${version}_$(dpkg --print-architecture).deb"
+    log_success ".deb пакет создан: dist/markdown-editor_${APP_VERSION}_$(dpkg --print-architecture).deb"
 }
 
 # ─── Очистка ───────────────────────────────────────────────────────────
