@@ -144,6 +144,8 @@ prepare_stage() {
 # Обёртка для предотвращения конфликтов тем интеграции и GIO-модулей
 export QT_QPA_PLATFORMTHEME=none
 export QT_QPA_PLATFORM=xcb
+# Версия приложения — передаётся из env var, чтобы __init__.py могла её прочитать
+export MARKDOWN_EDITOR_VERSION="${VERSION}"
 # Пути к ресурсам QtWebEngine (icudtl.dat, qtwebengine_resources.pak, локали)
 _SCRIPT_DIR="\$(cd "\$(dirname "\$(readlink -f "\$0")")" && pwd)"
 export QTWEBENGINE_RESOURCES_PATH="\${_SCRIPT_DIR}/../lib/qt6/resources"
