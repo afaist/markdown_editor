@@ -97,6 +97,8 @@ export QT_QPA_PLATFORM=xcb
 _SCRIPT_DIR="\$(cd "\$(dirname "\$(readlink -f "\$0")")" && pwd)"
 export QTWEBENGINE_RESOURCES_PATH="\${_SCRIPT_DIR}/../lib/qt6/resources"
 export QTWEBENGINE_LOCALES_PATH="\${_SCRIPT_DIR}/../lib/qt6/translations/qtwebengine_locales"
+# Путь к браузерам Playwright для PDF-экспорта
+export PLAYWRIGHT_BROWSERS_PATH="\${_SCRIPT_DIR}/ms-playwright"
 exec "\${_SCRIPT_DIR}/${APP_NAME}.bin" "\$@"
 WRAPPER
     chmod +x "${ORIG_BIN}"
@@ -321,6 +323,7 @@ build_appimage() {
     cp -a "${STAGE}/lib/." "${APPDIR}/usr/lib/"
     # Фикс: гарантируем читаемость для всех пользователей AppImage
     chmod -R a+rX "${APPDIR}/usr/bin/_internal" 2>/dev/null || true
+    chmod -R a+rX "${APPDIR}/usr/bin/ms-playwright" 2>/dev/null || true
     cp "${STAGE}/${APP_NAME}.png" \
         "${APPDIR}/usr/share/icons/hicolor/256x256/apps/${APP_NAME}.png"
     cp "${STAGE}/${APP_NAME}.metainfo.xml" \
