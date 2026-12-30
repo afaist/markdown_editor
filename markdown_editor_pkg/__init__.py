@@ -25,7 +25,9 @@ def _get_version() -> str:
         # Возвращает тег вида v1.3.4 (без .dev суффикса)
         result = subprocess.run(
             ["git", "describe", "--tags", "--abbrev=0"],
-            capture_output=True, text=True, timeout=5,
+            capture_output=True,
+            text=True,
+            timeout=5,
         )
         if result.returncode == 0:
             return result.stdout.strip().lstrip("v")
