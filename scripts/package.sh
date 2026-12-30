@@ -223,8 +223,8 @@ print("[OK] Qt6 libraries copied")
 PYEOF
 
     # Playwright: только driver + chromium
-    # Playwright driver ищет браузеры по пути _internal/ms-playwright/
-    # относительно корня AppDir (bin/_internal/ms-playwright/)
+    # Driver находится в bin/_internal/playwright/driver/package/ и ищет
+    # браузеры в bin/ms-playwright/ (без префикса _internal/).
     STAGE_DIR="${STAGE}" python3 << 'PYEOF'
 import os
 import shutil
@@ -237,8 +237,8 @@ playwright_base = Path(playwright.__file__).parent
 driver_package = playwright_base / "driver" / "package"
 
 driver_app_path = stage / "bin" / "_internal" / "playwright" / "driver" / "package"
-# Путь, который ожидает Playwright driver: bin/_internal/ms-playwright/
-browsers_app_path = stage / "bin" / "_internal" / "ms-playwright"
+# Браузеры: bin/ms-playwright/ (driver сам добавит _internal/ к своему пути)
+browsers_app_path = stage / "bin" / "ms-playwright"
 driver_app_path.mkdir(parents=True, exist_ok=True)
 browsers_app_path.mkdir(parents=True, exist_ok=True)
 
@@ -267,7 +267,7 @@ else:
 PYEOF
 
 # Фикс: .deps файлы имеют 0600, но AppImage запускается от разных пользователей
-chmod -R a+rX "${STAGE}/bin/_internal/ms-playwright" 2>/dev/null || true
+chmod -R a+rX "${STAGE}/bin/ms-playwright" 2>/dev/null || true
 
 echo "[OK] Staging готов: ${STAGE}"
 }
