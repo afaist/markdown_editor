@@ -75,26 +75,9 @@ build() {
 
     log_info "Сборка в режиме: $mode"
 
-    local extra_args=""
-    case "$mode" in
-        onedir)
-            extra_args="--onedir"
-            log_info "Режим: одна папка (рекомендуется для PyQt6-WebEngine)"
-            ;;
-        onefile)
-            extra_args="--onefile"
-            log_warn "Режим: один файл (медленнее старт, больше размер)"
-            ;;
-        *)
-            log_error "Неизвестный режим: $mode"
-            echo "Использование: $0 [onedir|onefile|deb|clean]"
-            exit 1
-            ;;
-    esac
-
-    # Запуск PyInstaller
+    # Режим определяется markdown-editor.spec (COLLECT = onedir)
     log_info "Запуск PyInstaller..."
-    pyinstaller --clean --noconfirm $extra_args markdown-editor.spec
+    pyinstaller --clean --noconfirm markdown-editor.spec
 
     log_success "Сборка завершена!"
     log_info "Артефакты в: dist/"
@@ -130,7 +113,7 @@ build() {
             done
         fi
 
-        # Создаём обёртку с PLAYWRIGHT_BROWSERS_PATH
+        # Создаём обёртку с PLAYWRIGHT_BROWSERS_PATH и MARKDOWN_EDITOR_VERSION
         local orig_bin="$dist_dir/markdown-editor"
         if [ -f "$orig_bin" ]; then
             mv "$orig_bin" "${orig_bin}.bin"
@@ -138,6 +121,7 @@ build() {
 #!/bin/bash
 _SCRIPT_DIR="\$(cd "\$(dirname "\$(readlink -f "\$0")")" && pwd)"
 export PLAYWRIGHT_BROWSERS_PATH="\${_SCRIPT_DIR}/playwright-browsers"
+export MARKDOWN_EDITOR_VERSION="${APP_VERSION}"
 exec "\${_SCRIPT_DIR}/markdown-editor.bin" "\$@"
 WRAPPER
             chmod +x "$orig_bin"
@@ -170,22 +154,41 @@ build_deb() {
     fi
 
     # Создаём .deb через fpm
-    fpm --input-type dir \
-        --output-type deb \
-        --name "markdown-editor" \
-        --version "$APP_VERSION" \
-        --architecture "$(dpkg --print-architecture)" \
-        --description "Простой редактор Markdown с предпросмотром и поддержкой LaTeX" \
-        --maintainer "Markdown Editor Authors" \
-        --url "https://github.com/USER/markdown_editor" \
-        --depends "qtwebengine5-dev" \
-        --depends "libgl1-mesa-glx" \
-        --depends "libxkbcommon-x11-0" \
-        --depends "libegl1" \
-        --depends "libxcb-cursor0" \
-        --deb-systemd-template "markdown-editor.service" \
-        --package "dist/markdown-editor_${APP_VERSION}_$(dpkg --print-architecture).deb" \
-        "dist/markdown-editor/=/opt/markdown-editor"
+    local fpm_args=(
+        --input-type dir
+        --output-type deb
+        --name "markdown-editor"
+        --version "$APP_VERSION"
+        --architecture "$(dpkg --print-architecture)"
+        --description "Простой редактор Markdown с предпросмотром и поддержкой LaTeX"
+        --maintainer "Markdown Editor Authors"
+        --url "https://github.com/USER/markdown_editor"
+        --depends "libgl1"
+        --depends "libxkbcommon0"
+        --depends "libegl1"
+        --depends "libxcb-cursor0"
+        --depends "libwayland-client0"
+        --depends "libxkbcommon-x11-0"
+        --deb-systemd-template "markdown-editor.service"
+        --package "dist/markdown-editor_${APP_VERSION}_$(dpkg --print-architecture).deb"
+    )
+
+    # symlink для терминала
+    ln -sf /opt/markdown-editor/markdown-editor "/tmp/markdown-editor-bin-symlink"
+    fpm_args+=("/tmp/markdown-editor-bin-symlink=/usr/bin/markdown-editor")
+
+    # .desktop файл
+    fpm_args+=("markdown-editor.desktop=/usr/share/applications/markdown-editor.desktop")
+
+    # иконка
+    if [ -f "markdown-editor.png" ]; then
+        fpm_args+=("markdown-editor.png=/usr/share/icons/hicolor/128x128/apps/markdown-editor.png")
+    fi
+
+    # основное приложение
+    fpm_args+=("dist/markdown-editor/=/opt/markdown-editor")
+
+    fpm "${fpm_args[@]}"
 
     log_success ".deb пакет создан: dist/markdown-editor_${APP_VERSION}_$(dpkg --print-architecture).deb"
 }
@@ -208,7 +211,7 @@ Version: $APP_VERSION
 Section: utils
 Priority: optional
 Architecture: $(dpkg --print-architecture)
-Depends: qtwebengine5-dev, libgl1-mesa-glx, libxkbcommon-x11-0, libegl1
+Depends: libgl1, libxkbcommon0, libegl1, libxcb-cursor0, libwayland-client0, libxkbcommon-x11-0
 Maintainer: Markdown Editor Authors
 Description: Простой редактор Markdown с предпросмотром и поддержкой LaTeX
 EOF
@@ -218,14 +221,33 @@ EOF
     cat > "deb-build/markdown-editor/usr/share/applications/markdown-editor.desktop" <<EOF
 [Desktop Entry]
 Name=Markdown Editor
-Comment=Простой редактор Markdown с поддержкой LaTeX
+Name[ru]=Редактор Markdown
+Comment=A simple Markdown editor with preview and LaTeX support
+Comment[ru]=Простой редактор Markdown с предпросмотром и поддержкой LaTeX
 Exec=/opt/markdown-editor/markdown-editor
 Icon=markdown-editor
 Terminal=false
 Type=Application
 Categories=Utility;TextEditor;
 MimeType=text/markdown;text/x-markdown;
+Keywords=markdown;latex;editor;
 EOF
+
+    # Создаём symlink в /usr/bin/ для запуска из терминала
+    mkdir -p "deb-build/markdown-editor/usr/bin"
+    ln -sf /opt/markdown-editor/markdown-editor "deb-build/markdown-editor/usr/bin/markdown-editor"
+
+    # Копируем иконку (markdown-editor.png → icon.png)
+    local icon_src=""
+    if [ -f "markdown-editor.png" ]; then
+        icon_src="markdown-editor.png"
+    elif [ -f "icon.png" ]; then
+        icon_src="icon.png"
+    fi
+    if [ -n "$icon_src" ]; then
+        mkdir -p "deb-build/markdown-editor/usr/share/icons/hicolor/128x128/apps"
+        cp "$icon_src" "deb-build/markdown-editor/usr/share/icons/hicolor/128x128/apps/markdown-editor.png"
+    fi
 
     # Создаём deb
     dpkg-deb --build "deb-build/markdown-editor" "dist/markdown-editor_${APP_VERSION}_$(dpkg --print-architecture).deb"
