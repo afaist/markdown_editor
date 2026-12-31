@@ -456,8 +456,8 @@ build_deb() {
     # Desktop файл: копируем в пакет и патчим копию — не трогаем оригинал
     # sed покрывает ОБА варианта исходного Exec (из репозитория или из appimage)
     cp "markdown-editor.desktop" "${PKG_DIR}/usr/share/applications/${APP_NAME}.desktop"
-    sed -i -e 's|Exec=/opt/markdown-editor/markdown-editor|Exec=/opt/${APP_NAME}/bin/${APP_NAME}|' \
-           -e 's|^Exec=markdown-editor|Exec=/opt/${APP_NAME}/bin/${APP_NAME}|' \
+    sed -i -e "s|Exec=/opt/markdown-editor/markdown-editor|Exec=/opt/${APP_NAME}/bin/${APP_NAME}|" \
+           -e "s|^Exec=markdown-editor|Exec=/opt/${APP_NAME}/bin/${APP_NAME}|" \
         "${PKG_DIR}/usr/share/applications/${APP_NAME}.desktop"
     if grep -q '^Icon=/' "${PKG_DIR}/usr/share/applications/${APP_NAME}.desktop"; then
         sed -i "s|^Icon=/.*|Icon=${APP_NAME}|" \
@@ -496,6 +496,10 @@ fi
 exit 0
 POSTEOF
     chmod 755 "${PKG_DIR}/DEBIAN/postinst"
+
+    # symlink /usr/bin/markdown-editor для запуска из терминала
+    mkdir -p "${PKG_DIR}/usr/bin"
+    ln -sf "/opt/${APP_NAME}/bin/${APP_NAME}" "${PKG_DIR}/usr/bin/${APP_NAME}"
 
     # Создаём DEB-пакет
     DEB_NAME="${APP_NAME}_${VERSION}_${ARCH_DEB}.deb"
