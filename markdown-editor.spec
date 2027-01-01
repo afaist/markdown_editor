@@ -31,11 +31,6 @@ hiddenimports = [
     'markdown_editor_pkg.themes_data',
     'spellchecker',
     'pyspellchecker',
-    'playwright',
-    'playwright.sync_api',
-    'playwright._impl',
-    'playwright._impl._api',
-    'playwright._impl._transport',
 ]
 
 # Collect all markdown_editor_pkg files
@@ -66,24 +61,13 @@ for fname in ('tex-chtml-full.js',):
         datas.append((src, 'markdown_editor_pkg/mathjax'))
 
 # Collect ALL PyQt6 files (submodules + binaries including Qt plugins)
-# NOTE: collect_all('PyQt6') may pull in playwright as a dependency.
-# We filter it out below.
 tmp_ret = collect_all('PyQt6')
 datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
-
-# Filter out playwright from PyQt6 collect_all results
-# collect_all('PyQt6') bundles playwright as a transitive dependency
-import importlib.util
-_pw_spec = importlib.util.find_spec('playwright')
-_pw_base = os.path.dirname(_pw_spec.origin) if _pw_spec else None
-_pw_base_norm = os.path.normpath(_pw_base) if _pw_base else None
-if _pw_base_norm:
-    datas = [(s, d) for s, d in datas if _pw_base_norm not in os.path.normpath(s)]
-    binaries = [(s, d) for s, d in binaries if _pw_base_norm not in os.path.normpath(s)]
 
 # collect_all('PyQt6') only processes the PyQt6/ Python package.
 # The Qt binaries (plugins, icudtl.dat, Qt6Core.dll, etc.) live in
 # a sibling directory — name changed from Qt/ to Qt6/ in PyQt6 >= 6.8.
+import importlib.util
 _pyqt6_spec = importlib.util.find_spec('PyQt6')
 _pyqt6_base = os.path.dirname(_pyqt6_spec.origin) if _pyqt6_spec else None
 if _pyqt6_base:
@@ -113,14 +97,35 @@ if libpython:
 spellchecker_ret = collect_data_files('spellchecker')
 datas += spellchecker_ret
 
-# Collect playwright data files manually (NO collect_all for playwright)
-# collect_all('playwright') would bundle driver into _internal/_internal/
-# because collect_all('PyQt6') already added playwright Python code.
-# We collect playwright manually into _internal/ms-playwright/ to avoid duplication.
+# ═══════════════════════════════════════════════════════════════════════
+# Collect playwright manually — NO collect_all, NO hiddenimports
+#
+# collect_all('playwright') bundles driver into wrong path.
+# hiddenimports=['playwright'] causes PyInstaller to auto-collect
+# the entire playwright package including driver.
+#
+# We collect playwright Python code and driver manually into
+# _internal/ms-playwright/ to have full control.
+# ═══════════════════════════════════════════════════════════════════════
 if not os.environ.get("SKIP_PLAYWRIGHT"):
     import playwright
     _playwright_base = Path(playwright.__file__).parent
     _driver_pkg = _playwright_base / "driver" / "package"
+
+    # Collect playwright Python code (all .py files, .pyi, etc.)
+    # Skip driver/package/ — collected separately below
+    for item in _playwright_base.iterdir():
+        if item.is_file() and item.suffix in ('.py', '.pyi', '.pyd', '.pyx', '.pxd'):
+            datas.append((str(item), "_internal/ms-playwright"))
+        elif item.is_dir() and item.name not in ('driver', '__pycache__', 'tests'):
+            # Collect subpackages (sync_api, _impl, etc.)
+            dst = os.path.join("_internal", "ms-playwright", item.name)
+            for root, _, files in os.walk(str(item)):
+                for f in files:
+                    src = os.path.join(root, f)
+                    rel = os.path.relpath(root, str(item))
+                    if f.endswith(('.py', '.pyi', '.pyd', '.pyx', '.pxd')):
+                        datas.append((src, os.path.join(dst, rel)))
 
     # Collect driver manually into _internal/ms-playwright/driver/package
     if _driver_pkg.is_dir():
@@ -181,7 +186,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=runtime_hooks,
-    excludes=[],
+    excludes=['playwright'],
     noarchive=False,
     optimize=0,
 )
