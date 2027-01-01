@@ -201,10 +201,9 @@ jobs:
             if (-not $VERSION) { $VERSION = "0.0.0" }
           }
           echo "VERSION=$VERSION" | Out-File -Append -FilePath $env:GITHUB_OUTPUT
+          echo "MARKDOWN_EDITOR_VERSION=$VERSION" | Out-File -Append -FilePath $env:GITHUB_ENV
 
       - name: Build with PyInstaller
-        env:
-          MARKDOWN_EDITOR_VERSION: "${{ steps.getver.outputs.VERSION }}"
         run: |
           pyinstaller --clean --noconfirm markdown-editor.spec
 
