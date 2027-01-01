@@ -2,6 +2,7 @@
 Markdown Editor - A simple Markdown editor with preview and LaTeX support.
 """
 
+import argparse
 import json
 import logging
 import os
@@ -151,6 +152,21 @@ def _uncaught_exception_handler(exc_type, exc_value, exc_traceback) -> None:
 sys.excepthook = _uncaught_exception_handler
 
 
+def parse_args() -> argparse.Namespace:
+    """Parse command-line arguments (file paths for "Open with")."""
+    parser = argparse.ArgumentParser(
+        description="Markdown Editor — open markdown files with preview",
+    )
+    parser.add_argument(
+        "files",
+        nargs="*",
+        default=[],
+        metavar="FILE",
+        help="Markdown file(s) to open on startup",
+    )
+    return parser.parse_args()
+
+
 def main() -> None:
     """Main application entry point."""
     # Restore stderr after Qt initialization so Python errors are visible
@@ -163,12 +179,19 @@ def main() -> None:
     # Clean old log files
     clean_old_logs(days=7)
 
+    # Parse CLI arguments (file paths from "Open with")
+    args = parse_args()
+    initial_file: str | None = None
+    if args.files:
+        initial_file = os.path.abspath(args.files[0])
+        logger.info("Opening file from CLI: %s", initial_file)
+
     try:
         app = QApplication(sys.argv)
         app.setApplicationName("Markdown Editor")
         app.setApplicationVersion(__version__)
         setup_translator(app)
-        window = MarkdownEditorPyQt()
+        window = MarkdownEditorPyQt(initial_file=initial_file)
         window.show()
         logger.info("Application started successfully")
         sys.exit(app.exec())

@@ -57,15 +57,15 @@ class MarkdownEditorPyQt(QMainWindow):
     Это тонкая обёртка, которая собирает компоненты и делегирует им работу.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, initial_file: str | None = None) -> None:
         """Инициализация редактора: создание компонентов, таймеров и загрузка сессии.
 
-        Создаёт все подмодули (UI, рендерер, обработчики), настраивает таймеры
-        автосохранения и предпросмотра, затем инициализирует UI и загружает
-        последнюю сессию.
+        Args:
+            initial_file: Путь к файлу для открытия при запуске (из CLI или "Open with").
         """
         super().__init__()
         logger.info("Initializing MarkdownEditorPyQt")
+        self._initial_file: str | None = initial_file
         self.setWindowTitle(tr("Markdown Editor (PyQt6)"))
 
         # Виджеты (заполняются UIBuilder)
@@ -179,6 +179,16 @@ class MarkdownEditorPyQt(QMainWindow):
             self.session_handler.load_session()
         except Exception:
             logger.warning("Failed to load session", exc_info=True)
+
+        # Открытие файла из CLI (переопределяет сессию)
+        if self._initial_file and os.path.exists(self._initial_file):
+            logger.info("Opening initial file from CLI: %s", self._initial_file)
+            try:
+                self.file_io._on_file_opened(self._initial_file)
+            except Exception:
+                logger.exception("Failed to open initial file: %s", self._initial_file)
+        elif self._initial_file:
+            logger.warning("Initial file does not exist: %s", self._initial_file)
 
         # Auto-check updates after 5 seconds
         self._update_check_timer.start(5000)
