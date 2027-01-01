@@ -31,11 +31,6 @@ hiddenimports = [
     'markdown_editor_pkg.themes_data',
     'spellchecker',
     'pyspellchecker',
-    'playwright',
-    'playwright.sync_api',
-    'playwright._impl',
-    'playwright._impl._api',
-    'playwright._impl._transport',
 ]
 
 # Collect all markdown_editor_pkg files
@@ -115,6 +110,21 @@ if not os.environ.get("SKIP_PLAYWRIGHT"):
     import playwright
     _playwright_base = Path(playwright.__file__).parent
     _driver_pkg = _playwright_base / "driver" / "package"
+    _driver_pkg_norm = str(_driver_pkg.resolve()) if _driver_pkg.is_dir() else None
+
+    # Collect playwright Python code (without driver)
+    pw_ret = collect_all('playwright')
+    for src, dst in pw_ret[0]:
+        if _driver_pkg_norm and _driver_pkg_norm in str(Path(src).resolve()):
+            continue
+        datas.append((src, dst))
+    for src, dst in pw_ret[1]:
+        if _driver_pkg_norm and _driver_pkg_norm in str(Path(src).resolve()):
+            continue
+        binaries.append((src, dst))
+    hiddenimports += pw_ret[2]
+
+    # Collect driver manually into _internal/ms-playwright/driver/package
     if _driver_pkg.is_dir():
         for item in _driver_pkg.iterdir():
             if item.is_file():
@@ -173,7 +183,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=runtime_hooks,
-    excludes=['playwright'],
+    excludes=[],
     noarchive=False,
     optimize=0,
 )
