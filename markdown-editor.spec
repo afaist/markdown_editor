@@ -178,6 +178,7 @@ if not os.environ.get("SKIP_PLAYWRIGHT"):
                         datas.append((src, os.path.join(dst, rel)))
 
     # Браузеры из кэша Playwright (стандартные места)
+    # Собираем все браузеры: chromium, firefox, webkit
     _browser_cache_paths = [
         Path.home() / ".cache" / "ms-playwright",
         Path.home() / ".local" / "ms-playwright",
@@ -186,14 +187,13 @@ if not os.environ.get("SKIP_PLAYWRIGHT"):
     for _cache in _browser_cache_paths:
         if _cache.is_dir():
             for browser_dir in _cache.iterdir():
-                if browser_dir.is_dir() and browser_dir.name.startswith("chromium"):
+                if browser_dir.is_dir() and browser_dir.name.startswith(("chromium", "firefox", "webkit")):
                     dst = os.path.join("ms-playwright", browser_dir.name)
                     for root, _, files in os.walk(str(browser_dir)):
                         for f in files:
                             src = os.path.join(root, f)
                             rel = os.path.relpath(root, str(browser_dir))
                             datas.append((src, os.path.join(dst, rel)))
-                    break
 
 # ═══════════════════════════════════════════════════════════════════════
 # Other files

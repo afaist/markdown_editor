@@ -206,6 +206,23 @@ jobs:
         run: |
           pyinstaller --clean --noconfirm markdown-editor.spec
 
+      - name: Bundle Playwright browsers for Windows
+        run: |
+          $dist_dir = "dist\markdown-editor"
+          $cache = "$env:USERPROFILE\.cache\ms-playwright"
+          $browser_dir = "$dist_dir\ms-playwright"
+
+          if (Test-Path $cache) {
+            New-Item -ItemType Directory -Force -Path $browser_dir | Out-Null
+            Get-ChildItem $cache -Directory | ForEach-Object {
+              $bname = $_.Name
+              Copy-Item -Recurse -Force $_.FullName "$browser_dir\$bname"
+              Write-Host "Bundled browser: $bname"
+            }
+          } else {
+            Write-Host "WARN: Playwright browser cache not found at $cache"
+          }
+
       - name: Package Windows binary
         run: |
           Compress-Archive -Path dist\markdown-editor -DestinationPath dist\markdown-editor-win-x86_64.zip
