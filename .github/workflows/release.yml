@@ -209,8 +209,9 @@ jobs:
       - name: Bundle Playwright browsers for Windows
         run: |
           $dist_dir = "dist\markdown-editor"
+          $internal_dir = "$dist_dir\_internal"
           $cache = "$env:USERPROFILE\.cache\ms-playwright"
-          $browser_dir = "$dist_dir\ms-playwright"
+          $browser_dir = "$internal_dir\ms-playwright"
 
           if (Test-Path $cache) {
             New-Item -ItemType Directory -Force -Path $browser_dir | Out-Null
