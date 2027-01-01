@@ -169,17 +169,23 @@ if not os.environ.get("SKIP_PLAYWRIGHT"):
                         rel = os.path.relpath(root, str(item))
                         datas.append((src, os.path.join(dst, rel)))
 
-    # Браузеры из bundled-browsers/ (создаются CI для Windows)
-    _browsers_src = Path("bundled-browsers")
-    if _browsers_src.is_dir():
-        for browser_dir in _browsers_src.iterdir():
-            if browser_dir.is_dir():
-                dst = os.path.join("_internal", "ms-playwright", browser_dir.name)
-                for root, _, files in os.walk(str(browser_dir)):
-                    for f in files:
-                        src = os.path.join(root, f)
-                        rel = os.path.relpath(root, str(browser_dir))
-                        datas.append((src, os.path.join(dst, rel)))
+    # Браузеры из кэша Playwright (стандартные места на Windows)
+    _browser_cache_paths = [
+        Path.home() / ".cache" / "ms-playwright",
+        Path.home() / ".local" / "ms-playwright",
+        Path("bundled-browsers"),
+    ]
+    for _cache in _browser_cache_paths:
+        if _cache.is_dir():
+            for browser_dir in _cache.iterdir():
+                if browser_dir.is_dir() and browser_dir.name.startswith("chromium"):
+                    dst = os.path.join("_internal", "ms-playwright", browser_dir.name)
+                    for root, _, files in os.walk(str(browser_dir)):
+                        for f in files:
+                            src = os.path.join(root, f)
+                            rel = os.path.relpath(root, str(browser_dir))
+                            datas.append((src, os.path.join(dst, rel)))
+                    break  # found browsers, stop searching
 locales_dir = Path("locales")
 if locales_dir.is_dir():
     for qm in locales_dir.glob("*.qm"):
