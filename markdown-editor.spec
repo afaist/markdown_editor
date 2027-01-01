@@ -135,65 +135,15 @@ spellchecker_ret = collect_data_files('spellchecker')
 datas += spellchecker_ret
 
 # ═══════════════════════════════════════════════════════════════════════
-# Collect playwright manually — NO collect_all, NO collect_submodules
+# Playwright driver and browsers are bundled via post-build steps in CI
+# (release.yml), not here. The spec file collects Python code only
+# (via hiddenimports below), and CI copies driver+browsers into the
+# PyInstaller output directory after pyinstaller finishes.
 # ═══════════════════════════════════════════════════════════════════════
-# collect_all('playwright') bundles driver into _internal/_internal/
-# collect_submodules('playwright') adds to hiddenimports (good) but we
-# need to control the file destination.
-#
-# We collect playwright Python code into ms-playwright/ (relative to
-# bundle root). The driver looks for browsers relative to its location.
-# ═══════════════════════════════════════════════════════════════════════
-if not os.environ.get("SKIP_PLAYWRIGHT"):
-    import playwright
-    _playwright_base = Path(playwright.__file__).parent
-    _driver_pkg = _playwright_base / "driver" / "package"
-
-    # Collect playwright Python code (all .py files, .pyi, etc.)
-    # Skip driver/package/ — collected separately below
-    for item in _playwright_base.iterdir():
-        if item.is_file() and item.suffix in ('.py', '.pyi', '.pyd', '.pyx', '.pxd'):
-            datas.append((str(item), "ms-playwright"))
-        elif item.is_dir() and item.name not in ('driver', '__pycache__', 'tests'):
-            # Collect subpackages (sync_api, _impl, etc.)
-            dst = os.path.join("ms-playwright", item.name)
-            for root, _, files in os.walk(str(item)):
-                for f in files:
-                    src = os.path.join(root, f)
-                    rel = os.path.relpath(root, str(item))
-                    if f.endswith(('.py', '.pyi', '.pyd', '.pyx', '.pxd')):
-                        datas.append((src, os.path.join(dst, rel)))
-
-    # Collect driver manually into ms-playwright/driver/package
-    if _driver_pkg.is_dir():
-        for item in _driver_pkg.iterdir():
-            if item.is_file():
-                datas.append((str(item), "ms-playwright/driver/package"))
-            elif item.is_dir():
-                dst = os.path.join("ms-playwright", "driver", "package", item.name)
-                for root, _, files in os.walk(str(item)):
-                    for f in files:
-                        src = os.path.join(root, f)
-                        rel = os.path.relpath(root, str(item))
-                        datas.append((src, os.path.join(dst, rel)))
-
-    # Браузеры из кэша Playwright (стандартные места)
-    # Собираем все браузеры: chromium, firefox, webkit
-    _browser_cache_paths = [
-        Path.home() / ".cache" / "ms-playwright",
-        Path.home() / ".local" / "ms-playwright",
-        Path("bundled-browsers"),
-    ]
-    for _cache in _browser_cache_paths:
-        if _cache.is_dir():
-            for browser_dir in _cache.iterdir():
-                if browser_dir.is_dir() and browser_dir.name.startswith(("chromium", "firefox", "webkit")):
-                    dst = os.path.join("ms-playwright", browser_dir.name)
-                    for root, _, files in os.walk(str(browser_dir)):
-                        for f in files:
-                            src = os.path.join(root, f)
-                            rel = os.path.relpath(root, str(browser_dir))
-                            datas.append((src, os.path.join(dst, rel)))
+# Add playwright to hiddenimports so its Python code is included
+_playwright_submodules = collect_submodules('playwright')
+for mod in _playwright_submodules:
+    hiddenimports.append(mod)
 
 # ═══════════════════════════════════════════════════════════════════════
 # Other files
