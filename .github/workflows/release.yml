@@ -103,7 +103,6 @@ jobs:
       - name: Build with PyInstaller
         env:
           MARKDOWN_EDITOR_VERSION: "${{ steps.getver.outputs.VERSION }}"
-          SKIP_PLAYWRIGHT: "1"
         run: |
           pyinstaller --clean --noconfirm markdown-editor.spec
 
