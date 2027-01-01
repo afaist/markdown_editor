@@ -152,8 +152,12 @@ def _uncaught_exception_handler(exc_type, exc_value, exc_traceback) -> None:
 sys.excepthook = _uncaught_exception_handler
 
 
-def parse_args() -> argparse.Namespace:
-    """Parse command-line arguments (file paths for "Open with")."""
+def parse_args() -> list[str]:
+    """Parse command-line arguments (file paths for "Open with").
+
+    Uses parse_known_args() to ignore Qt/PyQt injected arguments
+    (e.g. --webengine-resources-path) that runtime hooks append to sys.argv.
+    """
     parser = argparse.ArgumentParser(
         description="Markdown Editor — open markdown files with preview",
     )
@@ -164,7 +168,8 @@ def parse_args() -> argparse.Namespace:
         metavar="FILE",
         help="Markdown file(s) to open on startup",
     )
-    return parser.parse_args()
+    known, _ = parser.parse_known_args()
+    return list(known.files)
 
 
 def main() -> None:
@@ -180,10 +185,10 @@ def main() -> None:
     clean_old_logs(days=7)
 
     # Parse CLI arguments (file paths from "Open with")
-    args = parse_args()
+    cli_files = parse_args()
     initial_file: str | None = None
-    if args.files:
-        initial_file = os.path.abspath(args.files[0])
+    if cli_files:
+        initial_file = os.path.abspath(cli_files[0])
         logger.info("Opening file from CLI: %s", initial_file)
 
     try:
