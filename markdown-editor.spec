@@ -66,15 +66,24 @@ for fname in ('tex-chtml-full.js',):
         datas.append((src, 'markdown_editor_pkg/mathjax'))
 
 # Collect ALL PyQt6 files (submodules + binaries including Qt plugins)
-# IMPORTANT: exclude playwright from collect_all to avoid _internal/_internal/ duplication.
-# collect_all('PyQt6') pulls in playwright as a dependency — we handle it manually below.
+# NOTE: collect_all('PyQt6') may pull in playwright as a dependency.
+# We filter it out below.
 tmp_ret = collect_all('PyQt6')
 datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
+
+# Filter out playwright from PyQt6 collect_all results
+# collect_all('PyQt6') bundles playwright as a transitive dependency
+import importlib.util
+_pw_spec = importlib.util.find_spec('playwright')
+_pw_base = os.path.dirname(_pw_spec.origin) if _pw_spec else None
+_pw_base_norm = os.path.normpath(_pw_base) if _pw_base else None
+if _pw_base_norm:
+    datas = [(s, d) for s, d in datas if _pw_base_norm not in os.path.normpath(s)]
+    binaries = [(s, d) for s, d in binaries if _pw_base_norm not in os.path.normpath(s)]
 
 # collect_all('PyQt6') only processes the PyQt6/ Python package.
 # The Qt binaries (plugins, icudtl.dat, Qt6Core.dll, etc.) live in
 # a sibling directory — name changed from Qt/ to Qt6/ in PyQt6 >= 6.8.
-import importlib.util
 _pyqt6_spec = importlib.util.find_spec('PyQt6')
 _pyqt6_base = os.path.dirname(_pyqt6_spec.origin) if _pyqt6_spec else None
 if _pyqt6_base:
@@ -104,30 +113,14 @@ if libpython:
 spellchecker_ret = collect_data_files('spellchecker')
 datas += spellchecker_ret
 
-# Collect playwright data files
-# NOTE: collect_data_files('playwright') bundles the driver with hardcoded
-# browser paths that break inside AppImage.
-#
-# Для Linux (AppImage/DEB) playwright собирается через package.sh → prepare_stage(),
-# поэтому здесь его НЕ собираем (SKIP_PLAYWRIGHT=1).
-# Для Windows (PyInstaller напрямую) playwright собирается здесь.
+# Collect playwright data files manually (NO collect_all for playwright)
+# collect_all('playwright') would bundle driver into _internal/_internal/
+# because collect_all('PyQt6') already added playwright Python code.
+# We collect playwright manually into _internal/ms-playwright/ to avoid duplication.
 if not os.environ.get("SKIP_PLAYWRIGHT"):
     import playwright
     _playwright_base = Path(playwright.__file__).parent
     _driver_pkg = _playwright_base / "driver" / "package"
-    _driver_pkg_norm = str(_driver_pkg.resolve()) if _driver_pkg.is_dir() else None
-
-    # Collect playwright Python code (without driver)
-    pw_ret = collect_all('playwright')
-    for src, dst in pw_ret[0]:
-        if _driver_pkg_norm and _driver_pkg_norm in str(Path(src).resolve()):
-            continue
-        datas.append((src, dst))
-    for src, dst in pw_ret[1]:
-        if _driver_pkg_norm and _driver_pkg_norm in str(Path(src).resolve()):
-            continue
-        binaries.append((src, dst))
-    hiddenimports += pw_ret[2]
 
     # Collect driver manually into _internal/ms-playwright/driver/package
     if _driver_pkg.is_dir():
