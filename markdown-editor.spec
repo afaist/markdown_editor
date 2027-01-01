@@ -2,7 +2,7 @@
 import os
 from pathlib import Path
 import sysconfig
-from PyInstaller.utils.hooks import collect_data_files
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 # Version from environment (set by build script) or git tag
 _version = os.environ.get('MARKDOWN_EDITOR_VERSION', '')
@@ -34,7 +34,7 @@ hiddenimports = [
 ]
 
 # ═══════════════════════════════════════════════════════════════════════
-# Collect markdown_editor_pkg files manually (NO collect_all)
+# Collect markdown_editor_pkg files manually
 # ═══════════════════════════════════════════════════════════════════════
 _pkg_base = Path('markdown_editor_pkg')
 if _pkg_base.is_dir():
@@ -42,8 +42,6 @@ if _pkg_base.is_dir():
         if item.is_file():
             if item.suffix in ('.py', '.pyi', '.pyd', '.pyx', '.pxd'):
                 binaries.append((str(item), '.'))
-            elif item.suffix in ('.css', '.qss', '.json', '.html', '.js', '.md'):
-                datas.append((str(item), 'markdown_editor_pkg'))
             else:
                 datas.append((str(item), 'markdown_editor_pkg'))
         elif item.is_dir() and item.name not in ('__pycache__', 'tests'):
@@ -80,13 +78,23 @@ if themes_data_dir.is_dir():
             datas.append((str(f), "markdown_editor_pkg/themes_data"))
 
 # ═══════════════════════════════════════════════════════════════════════
-# Collect PyQt6 files manually (NO collect_all — avoids playwright)
+# Collect PyQt6 using collect_submodules (NO collect_all — avoids playwright)
+# collect_submodules only collects Python modules, not data files.
+# Qt binaries are collected separately below.
 # ═══════════════════════════════════════════════════════════════════════
+# Collect PyQt6 submodules (Python code only), exclude playwright
+_pyqt6_submodules = collect_submodules(
+    'PyQt6',
+    filter=lambda x: not x.startswith('playwright'),
+)
+for mod in _pyqt6_submodules:
+    hiddenimports.append(mod)
+
+# Collect PyQt6 Python package files
 import importlib.util
 _pyqt6_spec = importlib.util.find_spec('PyQt6')
 _pyqt6_base = os.path.dirname(_pyqt6_spec.origin) if _pyqt6_spec else None
 if _pyqt6_base:
-    # Collect PyQt6 Python package files
     pyqt6_pkg = Path(_pyqt6_base)
     for item in pyqt6_pkg.iterdir():
         if item.is_file():
@@ -127,7 +135,14 @@ spellchecker_ret = collect_data_files('spellchecker')
 datas += spellchecker_ret
 
 # ═══════════════════════════════════════════════════════════════════════
-# Collect playwright manually — NO collect_all, NO hiddenimports
+# Collect playwright manually — NO collect_all, NO collect_submodules
+# ═══════════════════════════════════════════════════════════════════════
+# collect_all('playwright') bundles driver into _internal/_internal/
+# collect_submodules('playwright') adds to hiddenimports (good) but we
+# need to control the file destination.
+#
+# We collect playwright Python code into ms-playwright/ (relative to
+# bundle root). The driver looks for browsers relative to its location.
 # ═══════════════════════════════════════════════════════════════════════
 if not os.environ.get("SKIP_PLAYWRIGHT"):
     import playwright
