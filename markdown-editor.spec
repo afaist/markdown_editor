@@ -2,7 +2,7 @@
 import os
 from pathlib import Path
 import sysconfig
-from PyInstaller.utils.hooks import collect_all, collect_data_files, collect_submodules
+from PyInstaller.utils.hooks import collect_data_files
 
 # Version from environment (set by build script) or git tag
 _version = os.environ.get('MARKDOWN_EDITOR_VERSION', '')
@@ -33,48 +33,82 @@ hiddenimports = [
     'pyspellchecker',
 ]
 
-# Collect all markdown_editor_pkg files
-tmp_ret = collect_all('markdown_editor_pkg')
-datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
+# ═══════════════════════════════════════════════════════════════════════
+# Collect markdown_editor_pkg files manually (NO collect_all)
+# ═══════════════════════════════════════════════════════════════════════
+_pkg_base = Path('markdown_editor_pkg')
+if _pkg_base.is_dir():
+    for item in _pkg_base.iterdir():
+        if item.is_file():
+            if item.suffix in ('.py', '.pyi', '.pyd', '.pyx', '.pxd'):
+                binaries.append((str(item), '.'))
+            elif item.suffix in ('.css', '.qss', '.json', '.html', '.js', '.md'):
+                datas.append((str(item), 'markdown_editor_pkg'))
+            else:
+                datas.append((str(item), 'markdown_editor_pkg'))
+        elif item.is_dir() and item.name not in ('__pycache__', 'tests'):
+            dst = os.path.join('markdown_editor_pkg', item.name)
+            for root, _, files in os.walk(str(item)):
+                for f in files:
+                    src = os.path.join(root, f)
+                    rel = os.path.relpath(root, str(item))
+                    if f.endswith(('.py', '.pyi', '.pyd', '.pyx', '.pxd')):
+                        binaries.append((src, os.path.join(dst, rel)))
+                    else:
+                        datas.append((src, os.path.join(dst, rel)))
 
-# Remove unused mathjax file (tex-mml-chtml.js replaced by tex-chtml-full.js)
+# Remove unused mathjax file
 datas = [(s, d) for s, d in datas if "tex-mml-chtml.js" not in s]
 
-# Explicitly collect themes_data files (PyInstaller collect_all may miss them)
-themes_data_dir = Path("markdown_editor_pkg/themes_data")
-if themes_data_dir.is_dir():
-    for f in themes_data_dir.iterdir():
-        if f.is_file() and f.suffix in ('.css', '.qss'):
-            datas.append((str(f), "markdown_editor_pkg/themes_data"))
-
-# Collect prism/ and mathjax/ as data files (not Python packages)
+# Collect prism/ and mathjax/ as data files
 for root, dirs, files in os.walk('markdown_editor_pkg/prism'):
     for f in files:
         src = os.path.join(root, f)
         dst = os.path.relpath(os.path.dirname(src), 'markdown_editor_pkg')
         datas.append((src, os.path.join('markdown_editor_pkg', dst)))
 
-# Only include tex-chtml-full.js (used by markdown_renderer._read_mathjax_lib)
 for fname in ('tex-chtml-full.js',):
     src = os.path.join('markdown_editor_pkg', 'mathjax', fname)
     if os.path.isfile(src):
         datas.append((src, 'markdown_editor_pkg/mathjax'))
 
-# Collect ALL PyQt6 files (submodules + binaries including Qt plugins)
-tmp_ret = collect_all('PyQt6')
-datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
+# Collect themes_data
+themes_data_dir = Path("markdown_editor_pkg/themes_data")
+if themes_data_dir.is_dir():
+    for f in themes_data_dir.iterdir():
+        if f.is_file() and f.suffix in ('.css', '.qss'):
+            datas.append((str(f), "markdown_editor_pkg/themes_data"))
 
-# collect_all('PyQt6') only processes the PyQt6/ Python package.
-# The Qt binaries (plugins, icudtl.dat, Qt6Core.dll, etc.) live in
-# a sibling directory — name changed from Qt/ to Qt6/ in PyQt6 >= 6.8.
+# ═══════════════════════════════════════════════════════════════════════
+# Collect PyQt6 files manually (NO collect_all — avoids playwright)
+# ═══════════════════════════════════════════════════════════════════════
 import importlib.util
 _pyqt6_spec = importlib.util.find_spec('PyQt6')
 _pyqt6_base = os.path.dirname(_pyqt6_spec.origin) if _pyqt6_spec else None
 if _pyqt6_base:
+    # Collect PyQt6 Python package files
+    pyqt6_pkg = Path(_pyqt6_base)
+    for item in pyqt6_pkg.iterdir():
+        if item.is_file():
+            if item.suffix in ('.py', '.pyi', '.pyd', '.pyx', '.pxd'):
+                binaries.append((str(item), 'PyQt6'))
+            else:
+                datas.append((str(item), 'PyQt6'))
+        elif item.is_dir() and item.name not in ('__pycache__', 'tests'):
+            dst = os.path.join('PyQt6', item.name)
+            for root, _, files in os.walk(str(item)):
+                for f in files:
+                    src = os.path.join(root, f)
+                    rel = os.path.relpath(root, str(item))
+                    if f.endswith(('.py', '.pyi', '.pyd', '.pyx', '.pxd')):
+                        binaries.append((src, os.path.join(dst, rel)))
+                    else:
+                        datas.append((src, os.path.join(dst, rel)))
+
+    # Collect Qt binaries (plugins, lib, bin, translations, etc.)
     for qt_dir_name in ('Qt6', 'Qt'):
         qt_base = os.path.join(_pyqt6_base, qt_dir_name)
         if os.path.isdir(qt_base):
-            # Walk all subdirectories (plugins, lib, bin, translations, etc.)
             for root, dirs, files in os.walk(qt_base):
                 for f in files:
                     src = os.path.join(root, f)
@@ -84,28 +118,16 @@ if _pyqt6_base:
                         binaries.append((src, dst))
                     else:
                         datas.append((src, dst))
-            break  # only one of Qt/ or Qt6/ exists
+            break
 
-# Include libpython shared library (required when building with pyenv)
-libpython = sysconfig.get_config_var('LIBPL')
-if libpython:
-    for f in os.listdir(libpython):
-        if f.startswith('libpython') and (f.endswith('.so') or f.endswith('.so.1.0')):
-            binaries.append((os.path.join(libpython, f), '.'))
-
-# Collect spellchecker data files (language dictionaries)
+# ═══════════════════════════════════════════════════════════════════════
+# Collect spellchecker data files
+# ═══════════════════════════════════════════════════════════════════════
 spellchecker_ret = collect_data_files('spellchecker')
 datas += spellchecker_ret
 
 # ═══════════════════════════════════════════════════════════════════════
 # Collect playwright manually — NO collect_all, NO hiddenimports
-#
-# collect_all('playwright') bundles driver into wrong path.
-# hiddenimports=['playwright'] causes PyInstaller to auto-collect
-# the entire playwright package including driver.
-#
-# We collect playwright Python code and driver manually into
-# _internal/ms-playwright/ to have full control.
 # ═══════════════════════════════════════════════════════════════════════
 if not os.environ.get("SKIP_PLAYWRIGHT"):
     import playwright
@@ -116,10 +138,10 @@ if not os.environ.get("SKIP_PLAYWRIGHT"):
     # Skip driver/package/ — collected separately below
     for item in _playwright_base.iterdir():
         if item.is_file() and item.suffix in ('.py', '.pyi', '.pyd', '.pyx', '.pxd'):
-            datas.append((str(item), "_internal/ms-playwright"))
+            datas.append((str(item), "ms-playwright"))
         elif item.is_dir() and item.name not in ('driver', '__pycache__', 'tests'):
             # Collect subpackages (sync_api, _impl, etc.)
-            dst = os.path.join("_internal", "ms-playwright", item.name)
+            dst = os.path.join("ms-playwright", item.name)
             for root, _, files in os.walk(str(item)):
                 for f in files:
                     src = os.path.join(root, f)
@@ -127,13 +149,13 @@ if not os.environ.get("SKIP_PLAYWRIGHT"):
                     if f.endswith(('.py', '.pyi', '.pyd', '.pyx', '.pxd')):
                         datas.append((src, os.path.join(dst, rel)))
 
-    # Collect driver manually into _internal/ms-playwright/driver/package
+    # Collect driver manually into ms-playwright/driver/package
     if _driver_pkg.is_dir():
         for item in _driver_pkg.iterdir():
             if item.is_file():
-                datas.append((str(item), "_internal/ms-playwright/driver/package"))
+                datas.append((str(item), "ms-playwright/driver/package"))
             elif item.is_dir():
-                dst = os.path.join("_internal", "ms-playwright", "driver", "package", item.name)
+                dst = os.path.join("ms-playwright", "driver", "package", item.name)
                 for root, _, files in os.walk(str(item)):
                     for f in files:
                         src = os.path.join(root, f)
@@ -150,24 +172,33 @@ if not os.environ.get("SKIP_PLAYWRIGHT"):
         if _cache.is_dir():
             for browser_dir in _cache.iterdir():
                 if browser_dir.is_dir() and browser_dir.name.startswith("chromium"):
-                    dst = os.path.join("_internal", "ms-playwright", browser_dir.name)
+                    dst = os.path.join("ms-playwright", browser_dir.name)
                     for root, _, files in os.walk(str(browser_dir)):
                         for f in files:
                             src = os.path.join(root, f)
                             rel = os.path.relpath(root, str(browser_dir))
                             datas.append((src, os.path.join(dst, rel)))
-                    break  # found browsers, stop searching
+                    break
 
+# ═══════════════════════════════════════════════════════════════════════
+# Other files
+# ═══════════════════════════════════════════════════════════════════════
 locales_dir = Path("locales")
 if locales_dir.is_dir():
     for qm in locales_dir.glob("*.qm"):
         datas.append((str(qm), "locales"))
 
-# Include editor help JSON resources
 resources_dir = Path("markdown_editor_pkg/resources")
 if resources_dir.is_dir():
     for json_file in resources_dir.glob("*.json"):
         datas.append((str(json_file), "resources"))
+
+# Include libpython shared library (required when building with pyenv)
+libpython = sysconfig.get_config_var('LIBPL')
+if libpython:
+    for f in os.listdir(libpython):
+        if f.startswith('libpython') and (f.endswith('.so') or f.endswith('.so.1.0')):
+            binaries.append((os.path.join(libpython, f), '.'))
 
 # Include runtime hooks
 runtime_hooks = [
@@ -186,7 +217,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=runtime_hooks,
-    excludes=['playwright'],
+    excludes=[],
     noarchive=False,
     optimize=0,
 )
