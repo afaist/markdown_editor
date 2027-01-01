@@ -31,6 +31,11 @@ hiddenimports = [
     'markdown_editor_pkg.themes_data',
     'spellchecker',
     'pyspellchecker',
+    'playwright',
+    'playwright.sync_api',
+    'playwright._impl',
+    'playwright._impl._api',
+    'playwright._impl._transport',
 ]
 
 # Collect all markdown_editor_pkg files
@@ -63,7 +68,7 @@ for fname in ('tex-chtml-full.js',):
 # Collect ALL PyQt6 files (submodules + binaries including Qt plugins)
 # IMPORTANT: exclude playwright from collect_all to avoid _internal/_internal/ duplication.
 # collect_all('PyQt6') pulls in playwright as a dependency — we handle it manually below.
-tmp_ret = collect_all('PyQt6', excludes=['playwright'])
+tmp_ret = collect_all('PyQt6')
 datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 
 # collect_all('PyQt6') only processes the PyQt6/ Python package.
